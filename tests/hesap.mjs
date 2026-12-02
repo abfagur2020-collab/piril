@@ -57,6 +57,7 @@ try {
   assert.equal(await page.evaluate(() => document.getElementById('hs').contains(document.activeElement)), true, 'odak panele geçer');
   const sheet = await hs.boundingBox(); assert.ok(sheet.height < 844 * .63 && sheet.height > 844 * .4, `yarım ekran: ${sheet.height}`);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'yatay kaydırma yok');
+  await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => {})))); // açılış kayması bitince ölç
   const small = await page.$$eval('#hs .hk', bs => bs.filter(b => { const r = b.getBoundingClientRect(); return r.height < 44 || r.width < 44; }).map(b => b.dataset.k));
   assert.deepEqual(small, [], 'tuşlar ≥ 44 px');
   assert.equal(await page.locator('#hsr').getAttribute('aria-live'), 'polite');
@@ -148,5 +149,14 @@ try {
   assert.deepEqual(await page.evaluate(() => [getComputedStyle(hs).animationName, getComputedStyle(hs.querySelector('[data-k="7"]'), '::after').animationName, HS.t.join('')]), ['none', 'none', '7']);
 
   assert.deepEqual(errors, [], 'konsol hatası yok');
+  // Birim çevirme: soru kΩ isterken 6k∥3k (temel birimde 2000) cevaba 2 olarak yazılır; öneksiz ifade olduğu gibi yazılır.
+  const kid = await page.evaluate(() => Object.keys(QUESTIONS).find(id => QUESTIONS[id].t === 'num' && QUESTIONS[id].u === 'kΩ'));
+  await page.evaluate(id => start([id], null, true), kid); await page.waitForSelector('#hsb');
+  await page.click('#hsb'); for (const k of ['6', 'k', '|', '3', 'k', 'Enter']) await page.keyboard.press(k);
+  assert.match(await page.textContent('#hsw'), /Cevaba yaz: 2 kΩ/, 'düğme birimi gösterir');
+  await page.click('#hsw'); assert.equal(await page.inputValue('#n'), '2', 'kΩ sorusunda 6k∥3k → 2');
+  await page.evaluate(id => start([id], null, true), kid); await page.waitForSelector('#hsb');
+  await page.click('#hsb'); for (const k of ['Delete', '6', '|', '3', 'Enter']) await page.keyboard.press(k);
+  assert.equal(await page.textContent('#hsw'), 'Cevaba yaz'); await page.click('#hsw'); assert.equal(await page.inputValue('#n'), '2', 'öneksiz 6∥3 → 2');
   console.log('hesap: hepsi geçti');
 } finally { await browser.close(); }
