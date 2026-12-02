@@ -3281,17 +3281,26 @@ function snd(name, at = 0) {
   if (!sndOn()) return;
   try {
     const a = audio(), n = SND[name]; if (!a || !n) return;
-    const t0 = a.currentTime + at + .01, out = a.createGain(); out.gain.value = .12; out.connect(a.destination);
+    const t0 = a.currentTime + at + .01, out = a.createGain(), lim = a.createDynamicsCompressor(); // sınırlayıcı: üst üste binen notalar patlamasın
+    lim.threshold.value = -8; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .12;
+    out.gain.value = .7; out.connect(lim); lim.connect(a.destination);
     for (const [f, s, d, w = 'sine', f2] of n) {
-      const o = a.createOscillator(), g = a.createGain(), t = t0 + s, top = w === 'square' ? .35 : 1;
+      const o = a.createOscillator(), g = a.createGain(), t = t0 + s, top = w === 'square' ? .6 : 1;
       o.type = w; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
       g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(top, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d);
       o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .02);
     }
   } catch {}
 }
-const UNLOCK = ['pointerdown', 'keydown', 'touchend'];
-function unlock() { if (!sndOn()) return; try { if (audio()?.state === 'running') UNLOCK.forEach(e => removeEventListener(e, unlock, true)); } catch {} }
+const UNLOCK = ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'];
+function unlock() {
+  if (!sndOn()) return;
+  try {
+    const a = audio(); if (!a) return;
+    const src = a.createBufferSource(); src.buffer = a.createBuffer(1, 1, 22050); src.connect(a.destination); src.start(0); // sessiz tampon: iOS kilidi
+    if (a.state === 'running') UNLOCK.forEach(e => removeEventListener(e, unlock, true));
+  } catch {}
+}
 UNLOCK.forEach(e => addEventListener(e, unlock, true));
 app.addEventListener('change', e => { if (e.target.id !== 'snd') return; S.snd = e.target.checked; setNow(S, 'snd'); save(); snd('dogru'); });
 app.addEventListener('click', e => {

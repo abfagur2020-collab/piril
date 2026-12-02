@@ -16,6 +16,8 @@ const fakeAudio = () => {
   window.AudioContext = class { constructor() { window.__ac++; this.state = 'suspended'; this.currentTime = 0; this.destination = {}; }
     resume() { window.__resume++; this.state = 'running'; return Promise.resolve(); }
     createGain() { return { gain: { value: 1, setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} }; }
+    createDynamicsCompressor() { return { threshold: { value: 0 }, knee: { value: 0 }, ratio: { value: 0 }, attack: { value: 0 }, release: { value: 0 }, connect() {} }; }
+    createBuffer() { return {}; } createBufferSource() { return { connect() {}, start() {} }; }
     createOscillator() { const o = { type: '', frequency: { setValueAtTime(f) { o.f = f; }, exponentialRampToValueAtTime() {} }, connect() {}, start(t) { o.t = t; }, stop(t) { o.e = t; } }; window.__osc.push(o); return o; } };
 };
 const human = () => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false, configurable: true });
