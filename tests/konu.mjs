@@ -43,7 +43,9 @@ if (shots) await page.screenshot({ path: `${shots}/konu-light.png` });
 
 // Sorulara başla: ilk soru gelir; geri tuşu anlatıma, sonra ana sayfaya döner.
 await page.click('button:has-text("Sorulara başla")');
-ok(await at(page, 'ders-1-1', 'h1.q'), 'Sorulara başla ders-1-1\'e gider');
+ok(await at(page, 'ders-1-1', '.rdy #rgo'), 'Sorulara başla ders-1-1\'e gider, önce "Hazır mısın?" sahnesi');
+await page.click('#rgo');
+ok(await at(page, 'ders-1-1', 'h1.q'), 'Başla: ilk soru');
 ok(await page.$eval('h1.q', e => e.textContent) === first.q, '1-1\'in ilk sorusu açık');
 await page.goBack();
 ok(await at(page, 'konu-1-1', '.kart') && await page.$$eval('.kart', s => s.length) === 3, 'geri: konu anlatımı');
@@ -59,8 +61,9 @@ ok(await at(page, 'ana', '.node'), 'X ana sayfaya döner');
 const noK = await page.evaluate(() => { const l = LESSONS.find(x => x.id === '2-1'); delete l.k; route(); return { name: l.name, q: QUESTIONS['2-1-1'].q }; });
 ok(await page.$eval(`.node:has-text("${noK.name}")`, b => b.dataset.go) === 'ders-2-1', 'k olmayan ders pedi ders-2-1');
 await page.click(`.node:has-text("${noK.name}")`);
+await at(page, 'ders-2-1', '.rdy #rgo'); await page.click('#rgo');
 await at(page, 'ders-2-1', 'h1.q');
-ok(await page.$eval('h1.q', e => e.textContent) === noK.q, 'k olmayan ders doğrudan soruda');
+ok(await page.$eval('h1.q', e => e.textContent) === noK.q, 'k olmayan ders sahneden sonra doğrudan soruda');
 await page.evaluate(() => { location.hash = 'ana'; });
 await at(page, 'ana', '.node');
 await page.evaluate(() => { location.hash = 'konu-2-1'; });

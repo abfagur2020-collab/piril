@@ -66,7 +66,7 @@ try {
   assert.equal(await page.getAttribute('#nxl', 'data-go'), 'konu-1-3');
   await ev(page, () => { LESSONS.find(l => l.id === '1-4').k = undefined; __seq(.99, .99); __play('1-3'); });
   assert.equal(await page.getAttribute('#nxl', 'data-go'), 'ders-1-4', 'konusu yoksa doğrudan ders');
-  await page.click('#nxl'); await page.waitForFunction(() => C && C.lid === '1-4');
+  await page.click('#nxl'); await page.click('.rdy #rgo'); await page.waitForFunction(() => C && C.lid === '1-4'); // önce "Hazır mısın?" (tests/giris.mjs)
   // Eski dersi yeniden oynayınca sıradaki ders ana ekrandakiyle aynı (.node.next).
   await ev(page, () => { __seq(.99, .99); __play('1-1'); });
   const nextHome = await ev(page, () => { const b = document.querySelector('#nxl').dataset.go; __go(''); return [b, document.querySelector('.node.next').dataset.go]; });
