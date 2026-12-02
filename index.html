@@ -11,18 +11,18 @@
 :root{
   --bg:#eef3ee; --card:#fff; --ink:#12302c; --soft:#4b6661; --line:#c9d6cf;
   --mask:#15564c; --mask2:#0f463e; --silk:#eaf5ee; --copper:#d08a4a; --tin:#c9d4d0;
-  --led:#f6b932; --ledink:#2c1f02; --good:#17703f; --goodbg:#dcf1e3; --bad:#b02f1f; --badbg:#fbe4df; --focus:#0b63c4; --sel:#fff1cc; --hi1:#fff1c7; --hi2:#d9ecff; --hot:#d63a22; --cold:#2a62c9; --bdo:.5; --coinink:#5b3413; --term:#a65d1c; --fire:#e4572e; --ash:#9fb0aa;
+  --led:#f6b932; --ledink:#2c1f02; --good:#17703f; --goodbg:#dcf1e3; --bad:#b02f1f; --badbg:#fbe4df; --focus:#0b63c4; --sel:#fff1cc; --hi1:#fff1c7; --hi2:#d9ecff; --hot:#d63a22; --cold:#2a62c9; --bdo:.5; --coinink:#5b3413; --term:#a65d1c; --fire:#e4572e; --ash:#9fb0aa; --skyd:1; --an1:#d3d9de; --an2:#b1bbc3;
   --disp:"Roboto Condensed","sans-serif-condensed","Avenir Next Condensed","Arial Narrow","Segoe UI",sans-serif;
   --body:Roboto,"Segoe UI",system-ui,sans-serif; --mono:"Roboto Mono",ui-monospace,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0b1c1a; --card:#12302c; --ink:#e4f0ea; --soft:#9bb8b0; --line:#2a4b45;
   --mask:#134c43; --mask2:#0d3a33; --silk:#eaf5ee; --copper:#d9955a; --tin:#b9c6c1;
-  --led:#f6b932; --ledink:#2c1f02; --good:#6fd79a; --goodbg:#123d28; --bad:#ff9c8b; --badbg:#46201b; --focus:#8cc4ff; --sel:#4a3c12; --hi1:#3a3110; --hi2:#123049; --hot:#ff7657; --cold:#5ea8ff; --bdo:.72; --coinink:#4a2a0e; --term:#f0b27a; --fire:#ff7a45; --ash:#4d6762; color-scheme:dark}}
+  --led:#f6b932; --ledink:#2c1f02; --good:#6fd79a; --goodbg:#123d28; --bad:#ff9c8b; --badbg:#46201b; --focus:#8cc4ff; --sel:#4a3c12; --hi1:#3a3110; --hi2:#123049; --hot:#ff7657; --cold:#5ea8ff; --bdo:.72; --coinink:#4a2a0e; --term:#f0b27a; --fire:#ff7a45; --ash:#4d6762; --skyd:.8; --an1:#1e272d; --an2:#2f3a41; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0b1c1a; --card:#12302c; --ink:#e4f0ea; --soft:#9bb8b0; --line:#2a4b45;
   --mask:#134c43; --mask2:#0d3a33; --silk:#eaf5ee; --copper:#d9955a; --tin:#b9c6c1;
-  --led:#f6b932; --ledink:#2c1f02; --good:#6fd79a; --goodbg:#123d28; --bad:#ff9c8b; --badbg:#46201b; --focus:#8cc4ff; --sel:#4a3c12; --hi1:#3a3110; --hi2:#123049; --hot:#ff7657; --cold:#5ea8ff; --bdo:.72; --coinink:#4a2a0e; --term:#f0b27a; --fire:#ff7a45; --ash:#4d6762; color-scheme:dark}
+  --led:#f6b932; --ledink:#2c1f02; --good:#6fd79a; --goodbg:#123d28; --bad:#ff9c8b; --badbg:#46201b; --focus:#8cc4ff; --sel:#4a3c12; --hi1:#3a3110; --hi2:#123049; --hot:#ff7657; --cold:#5ea8ff; --bdo:.72; --coinink:#4a2a0e; --term:#f0b27a; --fire:#ff7a45; --ash:#4d6762; --skyd:.8; --an1:#1e272d; --an2:#2f3a41; color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
@@ -119,6 +119,63 @@ nav b{position:absolute;top:5px;left:calc(50% + 8px);min-width:20px;border-radiu
 .hello svg{width:84px;flex:none}
 .hello div{min-width:0}
 .hello p{color:var(--soft)}
+.hello .lit{filter:drop-shadow(0 0 8px rgba(255,211,107,.7))}
+/* Pırıl'ın ışığı: gece daha parlak, seri tehlikedeyken titrer. */
+.flick .bl{animation:titre 2.4s steps(1,end) infinite}.flick .glow{animation:titreg 2.4s steps(1,end) infinite}
+@keyframes titre{0%{opacity:.35}12%{opacity:.85}15%{opacity:.2}40%{opacity:.4}44%{opacity:.9}48%{opacity:.3}75%{opacity:.6}}
+@keyframes titreg{0%{opacity:.08}12%{opacity:.3}15%{opacity:.04}40%{opacity:.1}44%{opacity:.32}48%{opacity:.06}75%{opacity:.18}}
+/* Açılış kapağı: günün sahnesi; dokunmayı engellemez, kendiliğinden söner. Azaltılmış harekette durağan görünür, kısa sürer. */
+.kapak{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;animation:kfade 2.2s ease-in-out forwards;transition:filter .25s}
+.kapak.git{filter:opacity(0)}
+.kapak .sky{position:absolute;inset:0;filter:brightness(var(--skyd))}
+.k-sabah .sky{background:linear-gradient(#86c6f0,#cde6f6 45%,#ffe0bb 78%,#ffc58f)}
+.k-ogle .sky{background:linear-gradient(#4aa4ea,#9ad1fa 55%,#dcf1ff)}
+.k-aksam .sky{background:linear-gradient(#2c2d6c,#76488c 40%,#de6e88 68%,#ffae6e)}
+.k-gece .sky{background:linear-gradient(#050d22,#122148 60%,#21345f)}
+.k-anma .sky{background:linear-gradient(var(--an1),var(--an2));filter:none}
+.kapak .cl{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:calc(var(--w)*.3);background:#fff;border-radius:999px;opacity:.85;animation:kcloud 2.2s ease-in-out both}
+.kapak .cl::before,.kapak .cl::after{content:"";position:absolute;bottom:30%;left:16%;width:44%;aspect-ratio:1;background:inherit;border-radius:50%}
+.kapak .cl::after{left:46%;width:34%}
+@keyframes kcloud{from{transform:translateX(-24px)}to{transform:translateX(24px)}}
+.kapak .sun{position:absolute;left:6%;top:61%;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#fffbe0 0 26%,#ffd65c 50%,rgba(255,214,92,.35) 58%,rgba(255,214,92,0) 70%)}
+.k-ogle .sun{left:auto;right:2%;top:4%;width:130px;height:130px}
+.k-aksam .sun{left:auto;right:8%;top:62%;width:140px;height:140px;background:radial-gradient(circle,#ffe6a8 0 24%,#ff8a4c 50%,rgba(255,110,70,.35) 58%,rgba(255,110,70,0) 70%)}
+.kapak .moon{position:absolute;right:16%;top:8%;width:46px;height:46px;border-radius:50%;box-shadow:-11px 9px 0 0 #fff1c2;filter:drop-shadow(0 0 10px rgba(255,241,194,.6))}
+.kapak .p{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);background:var(--c);border-radius:50%;animation:kfall var(--t) linear var(--d) infinite}
+.p.kar{box-shadow:0 0 0 1px rgba(40,90,140,.18),0 0 6px rgba(255,255,255,.9)}
+.p.konfeti{border-radius:2px;height:calc(var(--s)*.5);box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+.p.cicek,.p.yaprak{border-radius:100% 0}
+.p.yaprak{height:calc(var(--s)*.7)}
+.p.balon{height:calc(var(--s)*1.2);border-radius:50% 50% 46% 46%/58% 58% 42% 42%;box-shadow:inset -5px -6px 0 rgba(0,0,0,.14),inset 4px 5px 0 rgba(255,255,255,.3);animation-name:krise}
+.p.balon::after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:44px;background:rgba(30,40,40,.35)}
+.p.alev{box-shadow:0 0 8px 2px var(--c);animation-name:krise}
+.p.pi{background:none;border-radius:0;width:auto;height:auto;font:700 var(--s)/1 Georgia,serif;color:var(--c);text-shadow:0 1px 2px rgba(0,0,0,.25);animation-name:krise}
+.p.atesb{box-shadow:0 0 10px 4px rgba(255,242,122,.7);animation:kdrift var(--t) ease-in-out var(--d) infinite alternate}
+.p.st{animation:twk calc(var(--t)/2) ease-in-out var(--d) infinite alternate}
+@keyframes kfall{from{transform:translate(0,-45vh) rotate(0)}to{transform:translate(var(--dx),45vh) rotate(var(--r))}}
+@keyframes krise{from{transform:translate(0,50vh)}to{transform:translate(var(--dx),-50vh)}}
+@keyframes kdrift{to{transform:translate(var(--dx),-34px);opacity:.35}}
+@keyframes twk{to{opacity:.25}}
+@keyframes kfade{0%{opacity:0}10%,80%{opacity:1}100%{opacity:0}}
+.kapak .yer{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,560px);height:auto;overflow:visible}
+.kapak .ledg{animation:glow 1.6s ease-in-out infinite}
+.t-anma .yer{filter:grayscale(1) opacity(.75)}
+.kapak .kk{position:absolute;inset:env(safe-area-inset-top,0px) 16px min(150px,20vh);display:grid;align-content:center;justify-items:center;gap:4px;text-align:center}
+.kapak .pr3{width:min(196px,30vh);animation:fly-in .8s cubic-bezier(.2,.8,.3,1.2) both,bob 2.4s ease-in-out .8s infinite}
+.kapak .pr3 svg{width:100%;overflow:visible}
+.kapak .pr3 .w{transform-box:fill-box;transform-origin:center;animation:flap .16s ease-in-out infinite alternate}
+.kapak .glow,.kapak .halo{display:none}
+.kapak .pr3 svg{filter:drop-shadow(0 0 14px rgba(255,201,63,.45))}
+.kapak .pr3 .lit{filter:drop-shadow(0 0 10px rgba(255,211,107,.9)) drop-shadow(0 0 34px rgba(255,201,63,.7))}
+.kapak .pr3 .flick{filter:drop-shadow(0 0 8px rgba(255,201,63,.25))}
+.t-anma .pr3 svg{filter:none}
+.kapak .kb{display:grid;gap:4px;max-width:340px;background:var(--card);color:var(--ink);border-radius:18px;padding:12px 20px 14px;border:2px solid var(--kc);border-top-width:6px;box-shadow:0 12px 32px rgba(0,0,0,.22);animation:ptitle .55s cubic-bezier(.2,1.5,.4,1) .35s both}
+.kapak .kb b{font:800 26px/1.15 var(--disp);text-wrap:balance}
+.kapak .kb span{font-size:17px;line-height:1.35;color:var(--soft);text-wrap:balance}
+.t-anma .pr3{animation:kin .8s ease-out both}
+.t-anma .pr3 .w{animation-duration:.5s}
+.t-anma .kb{animation:kin .8s ease-out .3s both}
+@keyframes kin{from{opacity:0;transform:translateY(12px)}}
 
 /* Ünite kartı */
 .pcb{background:var(--mask);color:var(--silk);border-radius:14px;padding:16px;box-shadow:inset 0 0 0 2px var(--mask2);min-width:0}
@@ -2229,19 +2286,61 @@ function questToast(r, wait) {
     document.body.append(d); buzz(r.all ? [15, 60, 15, 60, 30] : [10, 40, 10]); snd('jeton'); setTimeout(() => d.remove(), r.all ? 3300 : 2500);
   }, wait);
 }
-function mascot(mood) { // iyi | normal | kotu
+function mascot(mood, th) { // iyi | normal | kotu; th: günün teması (aksesuar ve ışık), verilmezse sade Pırıl
   const sad = mood === 'kotu', g = { iyi: 1, normal: .75, kotu: .12 }[mood], tilt = sad ? 38 : -22, ey = sad ? 39 : 36;
   const mouth = { iyi: 'M50 47q10 11 20 0', normal: 'M52 48q8 5 16 0', kotu: 'M52 52q8-7 16 0' }[mood];
-  return `<svg viewBox="0 0 120 120" aria-hidden="true" class="${mood === 'iyi' ? 'hop' : ''}">
+  return `<svg viewBox="0 0 120 120" aria-hidden="true" class="${mood === 'iyi' ? 'hop' : ''}${th?.glow ? ' ' + th.glow : ''}">${th?.glow === 'lit' ? '<circle cx="60" cy="86" r="33" fill="#ffd36b" opacity=".3" class="halo"/>' : ''}
   <circle cx="60" cy="88" r="31" fill="#f6b932" opacity="${g * .38}" class="${sad ? '' : 'glow'}"/>
   <g class="w" fill="#9fd6c6" fill-opacity=".8" stroke="#15564c" stroke-width="2"><ellipse cx="29" cy="68" rx="20" ry="9" transform="rotate(${-tilt} 29 68)"/><ellipse cx="91" cy="68" rx="20" ry="9" transform="rotate(${tilt} 91 68)"/></g>
-  <path d="M46 70h28v22a14 14 0 0 1-28 0z" fill="#6b5a2a" stroke="#15564c" stroke-width="2.5"/><path d="M47 71h26v21a13 13 0 0 1-26 0z" fill="#ffc93f" opacity="${g}"/>
+  <path d="M46 70h28v22a14 14 0 0 1-28 0z" fill="#6b5a2a" stroke="#15564c" stroke-width="2.5"/><path d="M47 71h26v21a13 13 0 0 1-26 0z" fill="#ffc93f" opacity="${g}" class="bl"/>
   <path d="M52 77v13" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="${g * .8}"/><path d="M42 64h36v7H42z" fill="#15564c"/>
   <path d="M50 22V12l-8-7M70 22V12l8-7" fill="none" stroke="#d08a4a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="60" cy="40" r="25" fill="#1f7566" stroke="#15564c" stroke-width="2.5"/>
   <circle cx="50" cy="36" r="8.500" fill="#fff"/><circle cx="70" cy="36" r="8.500" fill="#fff"/><circle cx="51" cy="${ey}" r="4" fill="#12302c"/><circle cx="69" cy="${ey}" r="4" fill="#12302c"/>
   ${sad ? '<path d="M41 27l10-4M79 27l-10-4" stroke="#0c3a33" stroke-width="3" stroke-linecap="round"/>' : ''}
-  <path d="${mouth}" fill="none" stroke="#eaf5ee" stroke-width="3" stroke-linecap="round"/>${mood === 'iyi' ? sparks() : ''}</svg>`;
+  <path d="${mouth}" fill="none" stroke="#eaf5ee" stroke-width="3" stroke-linecap="round"/>${th?.acc ? ACC[th.acc](th.pal || ['#e4572e', '#ffc93f', '#4fc3f7']) : ''}${mood === 'iyi' ? sparks() : ''}</svg>`;
+}
+/* ---------- Günün teması: özel gün > seri > mevsim; gökyüzü saate göre. Açılış kapağı, ana sayfadaki Pırıl ve sekme simgesi bunu giyer. ---------- */
+const star = (x, y, r) => 'M' + [...Array(10)].map((_, i) => { const a = Math.PI + i * Math.PI / 5, q = i % 2 ? r * .4 : r; return `${(x + q * Math.cos(a)).toFixed(2)} ${(y + q * Math.sin(a)).toFixed(2)}`; }).join('L') + 'z';
+const ACC = { // 120×120 Pırıl'ın üstüne çizilen aksesuar; renkler sabit (sekme simgesinde CSS yok)
+  sapka: p => `<g transform="rotate(-10 60 19)"><path d="M49 21L60 2l11 19z" fill="${p[0]}" stroke="#15564c" stroke-width="2" stroke-linejoin="round"/><circle cx="58" cy="13" r="1.8" fill="${p[1]}"/><circle cx="62.5" cy="17" r="1.8" fill="${p[2]}"/><circle cx="56" cy="18" r="1.5" fill="${p[1]}"/><circle cx="60" cy="3" r="3.5" fill="${p[1]}" stroke="#15564c" stroke-width="1.5"/></g>`,
+  bere: () => `<path d="M40 25a20 18 0 0 1 40 0z" fill="#d63a22" stroke="#15564c" stroke-width="2"/><path d="M50 10v14M60 7v17M70 10v14" stroke="#a82a17" stroke-width="2"/><rect x="38" y="21" width="44" height="8" rx="4" fill="#f4f1ea" stroke="#15564c" stroke-width="2"/><circle cx="60" cy="7" r="5" fill="#f4f1ea" stroke="#15564c" stroke-width="2"/>
+    <path d="M70 66l2 19 8-2-3-18z" fill="#d63a22" stroke="#15564c" stroke-width="2" stroke-linejoin="round"/><path d="M40 61q20 9 40 0v8q-20 9-40 0z" fill="#d63a22" stroke="#15564c" stroke-width="2"/><path d="M48 66v7M58 68v7M68 67v7M72 79l7-2" stroke="#f4f1ea" stroke-width="2.5"/>`,
+  gozluk: () => `<path d="M40 31h18v6a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7zM62 31h18v6a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7z" fill="#12302c" stroke="#12302c" stroke-width="2" stroke-linejoin="round"/><path d="M58 33q2-2 4 0M40 32l-4-3M80 32l4-3" fill="none" stroke="#12302c" stroke-width="2.5" stroke-linecap="round"/><path d="M44 34h5M66 34h5" stroke="#7fd0ff" stroke-width="2" stroke-linecap="round"/>`,
+  cicek: () => [[3.5, 0], [1.1, 3.3], [-2.8, 2.1], [-2.8, -2.1], [1.1, -3.3]].map(([x, y]) => `<circle cx="${42 + x}" cy="${7 + y}" r="3.2" fill="#ff8fb8" stroke="#c94f7f" stroke-width=".8"/>`).join('') + '<circle cx="42" cy="7" r="2.3" fill="#ffd23f"/>',
+  yaprak: () => `<path d="M78 6c4-6 12-7 15-4c-1 8-9 11-15 4z" fill="#e0782a" stroke="#8a3d12" stroke-width="1.5" stroke-linejoin="round"/><path d="M78 6l12-3" stroke="#8a3d12" stroke-width="1.2"/>`,
+  bayrak: () => `<path d="M101 84V29" stroke="#8a5a2b" stroke-width="2.5" stroke-linecap="round"/><path d="M101 30h18v12h-18z" fill="#e30a17"/><circle cx="107" cy="36" r="3" fill="#fff"/><circle cx="107.8" cy="36" r="2.4" fill="#e30a17"/><path d="${star(111.2, 36, 1.6)}" fill="#fff"/>`,
+  pi: () => '<circle cx="60" cy="89" r="10" fill="#fff" stroke="#2a62c9" stroke-width="2"/><text x="60" y="94" text-anchor="middle" font-size="15" font-weight="700" font-family="Georgia,serif" fill="#2a62c9">π</text>',
+  tac: () => '<path d="M47 23l-2-13 7 6 8-10 8 10 7-6-2 13z" fill="#ffc93f" stroke="#b5651d" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="17" r="2.3" fill="#e4572e"/>'
+};
+const MEV = { // aksesuar, parçacık, vurgu rengi, gündüz cümleleri
+  kis: ['bere', 'kar', '#3d8fd6', ['Kar yağsa da akım durmaz.', 'Soğuk günde sıcak bir ders?', 'Devreler ısınsın, sen de ısın.']],
+  bahar: ['cicek', 'cicek', '#d9508c', ['Bahar geldi, devreler çiçek açsın.', 'Yeni filizler, yeni bilgiler.']],
+  yaz: ['gozluk', '', '#e0900c', ['Güneş tam gaz, sen de öyle!', 'Yaz sıcağında serin bir ders.']],
+  sonbahar: ['yaprak', 'yaprak', '#c8631e', ['Yapraklar düşer, bilgi birikir.', 'Sonbahar: bilgi toplama mevsimi.']]
+};
+const KIRMIZI = ['#e30a17', '#ffffff'];
+function theme(d = new Date(), s = S) {
+  const m = d.getMonth() + 1, md = m * 100 + d.getDate(), y = d.getFullYear(), h = d.getHours(), t = dayNum(d);
+  const sky = h >= 5 && h < 11 ? 'sabah' : h >= 11 && h < 17 ? 'ogle' : h >= 17 && h < 21 ? 'aksam' : 'gece';
+  const mev = m === 12 || m < 3 ? 'kis' : m < 6 ? 'bahar' : m < 9 ? 'yaz' : 'sonbahar', [acc, fx, c, says] = MEV[mev];
+  const T = (id, hi, say, acc, fx, c, o) => ({ id, hi, say, acc, fx, c, sky, mev, glow: sky === 'gece' ? 'lit' : '', snd: false, ...o });
+  // Özel günler (sabit tarihli). 10 Kasım kutlama değil anma: konfeti, şapka, ses yok; renkler sakin.
+  if (md === 1110) return T('anma', '10 Kasım', 'Atatürk’ü saygı ve özlemle anıyoruz.', '', '', '#6b7b84', { sky: 'anma', glow: '' });
+  if (md >= 1224 || md <= 102) return T('yilbasi', 'Mutlu yıllar!', 'Yeni yıl, yeni devreler!', 'sapka', 'konfeti kar', '#e4572e', { snd: true, pal: ['#e4572e', '#ffc93f', '#4fc3f7', '#7ed957', '#ffffff'] });
+  if (md === 1029) return T('cumhuriyet', '29 Ekim Cumhuriyet Bayramı', `Cumhuriyetimizin ${y - 1923}. yılı kutlu olsun!`, 'bayrak', 'konfeti', '#e30a17', { snd: true, pal: KIRMIZI });
+  if (md === 830) return T('zafer', '30 Ağustos Zafer Bayramı', `Zaferin ${y - 1922}. yılı kutlu olsun!`, 'bayrak', 'konfeti', '#e30a17', { snd: true, pal: KIRMIZI });
+  if (md === 519) return T('genclik', '19 Mayıs kutlu olsun!', 'Gençlik ve Spor Bayramı: enerjimiz tam!', 'bayrak', 'konfeti', '#e30a17', { snd: true, pal: KIRMIZI });
+  if (md === 423) return T('cocuk', '23 Nisan kutlu olsun!', 'Bugün çocukların bayramı. Oynayarak öğrenelim!', 'sapka', 'balon', '#2a62c9', { snd: true, pal: ['#2a62c9', '#ffc93f', '#e4572e', '#7ed957', '#e30a17'] });
+  if (md === 314) return T('pi', 'Bugün π günü!', 'ω = 2πf: her dalgada biraz π var.', 'pi', 'pi', '#2a62c9', { snd: true });
+  // Seri: dönüm noktası bugün geldiyse ateşli; akşam ve bugün XP yoksa Pırıl'ın ışığı titrer (suçlamadan davet).
+  const st = liveStreak(s, t), x = todayXp(s, t);
+  if (x && [7, 30, 50, 100, 365].includes(st)) return T('ates', `${st} günlük seri!`, 'Ateş gibisin. Pırıl seninle gurur duyuyor.', 'tac', 'alev', '#e4572e');
+  if (st >= 2 && h >= 18 && !x) return T('kurtar', 'Serini kurtaralım!', `${st} günlük serin tek bir derse bakıyor.`, acc, '', '#e0900c', { glow: 'flick' });
+  const yg = sky === 'gece' && mev === 'yaz'; // yaz gecesi: gözlük yok, ateş böcekleri var
+  return T(mev, { sabah: 'Günaydın!', ogle: 'İyi günler!', aksam: 'İyi akşamlar!', gece: 'Gece kuşu musun?' }[sky],
+    sky !== 'gece' ? says[t % says.length] : yg ? 'Ateş böcekleri de uyanık, ben de!' : mev === 'kis' ? 'Kış gecesinde ışığım sana yeter.' : 'Işığım açık, birlikte çalışalım.',
+    yg ? '' : acc, yg ? 'atesb' : fx, c);
 }
 
 const line24 = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -2769,7 +2868,7 @@ function home() {
   return `<main class="scr"><div class="stat"><span class="sk">${flame(x > 0, ign)}${st} günlük seri<span class="sr">. ${x ? 'Seri yanıyor' : 'Bugün seri yanmadı'}</span></span><span>${ICON.xp}${S.xp} XP</span><div class="goal">${bar(x, G, 'Günlük hedef')}Bugün ${x} / ${G} XP</div></div>
   ${pledgeCard(t)}${dxBadge('home')}${S.rpLost && S.rpDay === t ? `<section class="rp" aria-labelledby="rph">${IGNITE}<div><h2 id="rph">Serin bozuldu (${S.rpLost} gün).</h2><p>Bugün ${RP_N} ders bitirirsen geri gelsin. Onarma bir kaçırma hakkı sayılır, hak 7 gün sonra dolar.</p>${bar(S.rpN, RP_N, 'Seri onarma')}<small>${S.rpN} / ${RP_N} ders</small></div></section>` : ''}
   ${questCard(t)}
-  <div class="hello">${mascot(x >= G ? 'iyi' : 'normal')}<div><h1 tabindex="-1">${hi}</h1><p>${sub}</p></div></div>
+  <div class="hello">${mascot(x >= G ? 'iyi' : 'normal', theme())}<div><h1 tabindex="-1">${hi}</h1><p>${sub}</p></div></div>
   ${UNITS.map((u, i) => {
     const ls = LESSONS.filter(l => l.unit === i);
     const m = MASKS[i % MASKS.length];
@@ -3315,7 +3414,50 @@ addEventListener('hashchange', route);
 const vv = window.visualViewport;
 if (vv) vv.onresize = vv.onscroll = () => document.documentElement.style.setProperty('--kb', (vv.scale > 1.01 ? 0 : Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop))) + 'px');
 document.body.insertAdjacentHTML('beforeend', '<div id="qlive" class="sr" aria-live="polite"></div>');
+/* ---------- Açılış kapağı: uygulama ana sayfaya açılınca günün sahnesi ~2 s görünür. Dokunmayı engellemez (pointer-events:none); dokunuş geçer, kapak hızla söner. ---------- */
+const fr = i => { const v = Math.sin(i * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); }; // sabit sözde rastgele: sahne her açılışta aynı dizilir
+const FX = { kar: [28, ['#fff'], 4, 9], konfeti: [40, 0, 9, 15], cicek: [18, ['#ffb3cf', '#ff8fb8', '#fff0f6'], 8, 13], yaprak: [16, ['#e0782a', '#c2471b', '#f2b33d', '#a0522d'], 12, 19],
+  balon: [10, 0, 28, 40], alev: [24, ['#ffc93f', '#ff8a3d', '#e4572e'], 4, 9], pi: [14, ['#2a62c9', '#ffffff', '#ffc93f'], 16, 28], atesb: [16, ['#fff27a'], 4, 6], st: [34, ['#fff'], 1.5, 3.5] };
+const bits = (k, pal) => { const [n, c, a, b] = FX[k], cs = c || pal; return [...Array(n)].map((_, i) => { const r = j => fr(i * 7 + j + k.length * 31);
+  return `<i class="p ${k}" style="--x:${(r(1) * 100).toFixed(1)}%;--y:${(r(2) * (k === 'st' ? 55 : 92)).toFixed(1)}%;--s:${(a + r(3) * (b - a)).toFixed(1)}px;--t:${(1.8 + r(4) * 1.6).toFixed(2)}s;--d:${(-r(5) * 2).toFixed(2)}s;--dx:${((r(6) - .5) * 90).toFixed(0)}px;--r:${(r(7) * 900 - 450).toFixed(0)}deg;--c:${cs[i % cs.length]}">${k === 'pi' ? (i % 4 ? 'π' : '3,14') : ''}</i>`; }).join(''); };
+// Ufuk: baskı devre kartının üstünde bileşenlerden bir şehir silueti; LED'ler günün rengiyle yanar.
+const YER = `<svg class="yer" viewBox="0 0 400 120" aria-hidden="true"><rect x="-3000" y="94" width="6400" height="400" fill="#15564c"/><path d="M-3000 95h6400" stroke="#0f463e" stroke-width="3"/>
+  <path d="M-3000 108H40l8 6h96l10-10h84l8 8h160l6-6H3400" fill="none" stroke="#d08a4a" stroke-width="3" opacity=".75"/><g fill="#d08a4a"><circle cx="48" cy="114" r="3.5"/><circle cx="154" cy="104" r="3.5"/><circle cx="246" cy="112" r="3.5"/><circle cx="352" cy="106" r="3.5"/></g>
+  <rect x="16" y="44" width="30" height="50" rx="4" fill="#2c5a86"/><ellipse cx="31" cy="45" rx="15" ry="4" fill="#4a7fb0"/><rect x="38" y="47" width="5" height="47" fill="#a9c4da" opacity=".7"/>
+  <path d="M64 94V80h8M114 94V80h-8" fill="none" stroke="#b9c6c1" stroke-width="2.5"/><rect x="70" y="71" width="38" height="17" rx="8.5" fill="#e3c393"/><path d="M80 71v17M88 71v17M96 71v17" stroke-width="4" stroke="#8a5a2b"/><path d="M88 71v17" stroke-width="4" stroke="#12302c"/><path d="M101 71v17" stroke-width="3" stroke="#c9a227"/>
+  <rect x="128" y="64" width="72" height="26" rx="3" fill="#1d2b2a"/><circle cx="137" cy="72" r="3" fill="#33433f"/><g fill="#b9c6c1">${[...Array(7)].map((_, i) => `<rect x="${133 + i * 10}" y="90" width="4" height="4"/>`).join('')}</g>
+  <circle class="ledg" cx="227" cy="62" r="20" fill="var(--kc)" opacity=".3"/><path d="M222 94V76M232 94V80" stroke="#b9c6c1" stroke-width="2.5"/><path d="M216 76V62a11 11 0 0 1 22 0v14z" fill="var(--kc)"/><rect x="213" y="74" width="28" height="5" rx="2.5" fill="var(--kc)"/><path d="M221 60v8" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  <rect x="254" y="32" width="26" height="62" rx="4" fill="#5a3d7a"/><ellipse cx="267" cy="33" rx="13" ry="3.5" fill="#7a5a9c"/><rect x="273" y="35" width="4" height="59" fill="#c9b5dd" opacity=".6"/>
+  <path d="M298 94V80M304 94V80M310 94V80" stroke="#b9c6c1" stroke-width="2"/><path d="M294 80V66a10 10 0 0 1 20 0v14z" fill="#1d2b2a"/>
+  <circle class="ledg" cx="344" cy="68" r="15" fill="#7ed957" opacity=".3"/><path d="M340 94V80M348 94V82" stroke="#b9c6c1" stroke-width="2.5"/><path d="M335 80V69a9 9 0 0 1 18 0v11z" fill="#7ed957"/>
+  <path d="M370 94V82M380 94V82" stroke="#b9c6c1" stroke-width="2"/><circle cx="375" cy="76" r="9" fill="#d9a441"/></svg>`;
+let kapakEnd = null;
+function kapak(th = theme()) {
+  kapakEnd?.();
+  const k = document.createElement('div'), cl = '<i class="cl" style="--x:8%;--y:11%;--w:120px"></i><i class="cl" style="--x:50%;--y:19%;--w:90px"></i><i class="cl" style="--x:-6%;--y:40%;--w:80px"></i>', sky = { sabah: '<i class="sun"></i>' + cl, ogle: '<i class="sun"></i>' + cl, aksam: '<i class="sun"></i>', gece: '<i class="moon"></i>' + bits('st') }[th.sky] || '';
+  k.id = 'kapak'; k.className = `kapak k-${th.sky} t-${th.id}`; k.dataset.tema = th.id; k.setAttribute('aria-hidden', 'true'); k.style.setProperty('--kc', th.c);
+  k.innerHTML = `<div class="sky">${sky}</div>${th.fx.split(' ').filter(Boolean).map(f => bits(f, th.pal)).join('')}${YER}
+  <div class="kk"><div class="pr3">${mascot(th.glow === 'flick' || th.id === 'anma' ? 'normal' : 'iyi', th)}</div><p class="kb"><b>${esc(th.hi)}</b><span>${esc(th.say)}</span></p></div>`;
+  document.body.append(k);
+  const git = () => { k.classList.add('git'); clearTimeout(tm); tm = setTimeout(end, 260); }; // dokunuş uygulamaya geçer; kapak yalnız hızla söner
+  const end = () => { clearTimeout(tm); k.remove(); removeEventListener('pointerdown', git, true); kapakEnd = null; };
+  let tm = setTimeout(end, calm.matches ? 800 : 2200);
+  addEventListener('pointerdown', git, true); kapakEnd = end;
+  if (th.snd && sndOn() && audio()?.state === 'running') snd('seri', .4); // yalnız bayramlarda; ses kilidi açık değilse susar (gecikmeli çalmasın)
+  return k;
+}
+// Sekme simgesi ve tarayıcı rengi de günün temasını giyer (ana ekran simgesi kurulumda donar, değiştirilemez).
+function dress(th) {
+  const mix = (a, b, p) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - p) + parseInt(b.slice(i, i + 2), 16) * p).toString(16).padStart(2, '0')).join('');
+  const ic = document.querySelector('link[rel=icon]');
+  if (ic) { ic.type = 'image/svg+xml'; ic.href = 'data:image/svg+xml,' + encodeURIComponent(mascot('normal', th).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')); }
+  document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content = mix(/dark/.test(m.media) ? '#0b1c1a' : '#eef3ee', th.c, th.id === 'anma' ? 0 : .06));
+}
+const TH = theme();
+dress(TH);
 route();
+// Kapak yalnız ana sayfaya açılışta, oturumda bir kez; hoş geldin ve ders bağlantısı önceliklidir. Otomatik testlerde window.__kapak ile açılır.
+if (shown === 'ana' && /^#?(ana)?$/.test(location.hash) && (!navigator.webdriver || window.__kapak)) kapak(TH);
 shareState();
 if (S.rem) armReminder(false); // kayıt silinmişse açılışta yeniden kurar
 </script>
