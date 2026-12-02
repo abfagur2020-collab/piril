@@ -50,13 +50,12 @@ try {
     await page.waitForTimeout(1000); await shot(page, `hosgeldin-hedef-${tag}`);
     await page.click('[data-g="60"]');
     assert.equal(await page.evaluate(() => S.goal), 60);
-    assert.match(await page.textContent('h1'), /7 gün boyunca her gün biraz çalışmaya söz veriyor musun/);
-    assert.equal(await page.locator('.hos .dots li').count(), 7);
-    assert.deepEqual(await page.$$eval('.hos .acts button', b => b.map(x => x.textContent)), ['Söz veriyorum', 'Şimdilik değil']);
+    assert.match(await page.textContent('h1'), /Kaç günlük seri hedefi koyalım/);
+    assert.deepEqual(await page.$$eval('.hos .acts button', b => b.map(x => x.textContent)), ['7 günİyi başlangıç · +25 jeton', '14 günSağlam · +60 jeton', '30 günİddialı · +150 jeton', '50 günEfsane · +300 jeton', 'Şimdilik değil']);
     await page.waitForTimeout(1000); await shot(page, `hosgeldin-soz-${tag}`);
-    await page.click('#hsoz');
+    await page.click('[data-s="7"]');
     const t0 = await page.evaluate(() => dayNum());
-    assert.deepEqual(await page.evaluate(() => S.pledge), [t0, 0, -1, 0]);
+    assert.deepEqual(await page.evaluate(() => [S.pledge, S.plen]), [[t0, 0, -1, 0], 7]);
     assert.match(await page.textContent('h1'), /kaydol/i, 'söz sonrası hesap adımı');
     await page.click('#hskip'); await page.waitForSelector('.pcb');
     assert.equal(await page.evaluate(() => localStorage.getItem('piril-hos')), '1');
@@ -64,7 +63,7 @@ try {
     assert.equal(await page.getAttribute('.goal .bar', 'aria-valuemax'), '60');
     assert.match(await page.textContent('.goal'), /Bugün 0 \/ 60 XP/);
     assert.deepEqual(await flame(page), { on: false, ign: false, sr: '. Bugün seri yanmadı' });
-    assert.equal(await card(page), 'Söz: 0/7 gün');
+    assert.equal(await card(page), 'Hedef: 0/7 gün');
     assert.equal(await page.locator('.soz .dots li.now').count(), 1);
     await shot(page, `ana-sonuk-${tag}`);
     // Günün ilk dersi: alev bir kez tutuşur, söz 1/7
@@ -72,7 +71,7 @@ try {
     while (!(await page.locator('main .end').count())) { await answer(page, true); await page.click('#nx'); } // dersi bitir, bitiş ekranından dön
     await page.click('.foot [data-go="ana"]'); await page.waitForSelector('.pcb');
     assert.deepEqual(await flame(page), { on: true, ign: true, sr: '. Seri yanıyor' });
-    assert.equal(await card(page), 'Söz: 1/7 gün');
+    assert.equal(await card(page), 'Hedef: 1/7 gün');
     assert.match(await page.textContent('.soz .note'), /Bugün tamam/);
     assert.equal(await page.locator('.soz .dots li.on').count(), 1);
     assert.match(await page.textContent('.goal'), /Bugün \d+ \/ 60 XP/);
@@ -91,18 +90,18 @@ try {
     assert.equal((await flame(page)).on, false);
     await page.evaluate(() => { addXp(S, 4, dayNum()); save(); }); await home(page);
     assert.deepEqual(await flame(page), { on: true, ign: true, sr: '. Seri yanıyor' });
-    assert.equal(await card(page), 'Söz: 2/7 gün');
+    assert.equal(await card(page), 'Hedef: 2/7 gün');
     await ctx.close();
   }
 
   // 2. "Şimdilik değil": söz yok, varsayılan hedef seçilebilir; Profil'den hedef değişir
   {
     const [ctx, page] = await newCtx(false, false);
-    await page.goto(url); await page.click('[data-h="3"]'); await page.click('[data-g="30"]'); await page.click('[data-h="1"]');
+    await page.goto(url); await page.click('[data-h="3"]'); await page.click('[data-g="30"]'); await page.click('#hsozyok');
     assert.match(await page.textContent('h1'), /kaydol/i);
     await page.click('#hskip'); await page.waitForSelector('.pcb');
-    assert.deepEqual(await page.evaluate(() => [S.goal, S.pledge]), [30, []]);
-    assert.equal(await page.locator('.soz').count(), 0, 'söz verilmediyse takip yok');
+    assert.deepEqual(await page.evaluate(() => [S.goal, S.pledge, S.pcta]), [30, [], false]);
+    assert.equal(await page.locator('.soz, .shc').count(), 0, 'söz verilmediyse takip ve öneri yok');
     await page.goto(url + '#profil'); await page.waitForSelector('#hedef');
     assert.equal(await page.inputValue('#hedef'), '30');
     assert.deepEqual(await page.$$eval('#hedef option', o => o.map(x => x.textContent)), ['3 dk · Rahat (20 XP)', '5 dk · Normal (30 XP)', '10 dk · Ciddi (60 XP)']);
@@ -166,21 +165,21 @@ try {
     const [ctx, page] = await newCtx(false, true);
     await page.clock.setFixedTime(base); await page.goto(url); await page.waitForSelector('.pcb');
     await page.evaluate(() => pledgeNew()); await home(page);
-    assert.equal(await card(page), 'Söz: 0/7 gün');
+    assert.equal(await card(page), 'Hedef: 0/7 gün');
     const days = [0, 1, 2, 4, 5, 6, 7]; // 3. gün kaçırıldı, kaçırma hakkı kullanılır
     for (const [i, d] of days.entries()) {
       await page.clock.setFixedTime(base + d * DAY);
       if (i === 0) { await page.goto(url + '#ders-1-1'); await page.waitForFunction(() => C && C.q); await answer(page, true); }
       else await page.evaluate(() => { window.__c = S.coins; addXp(S, 4, dayNum()); save(); });
       await page.evaluate(i => { history.replaceState(null, '', location.pathname); if (i < 6) route(); route(); }, i); // iki kez çizim: sayım günde bir
-      if (i < 6) { assert.equal(await card(page), `Söz: ${i + 1}/7 gün`, `gün ${d}`); assert.equal(await page.locator('.party').count(), 0); }
+      if (i < 6) { assert.equal(await card(page), `Hedef: ${i + 1}/7 gün`, `gün ${d}`); assert.equal(await page.locator('.party').count(), 0); }
     }
     await page.waitForSelector('.party');
-    assert.equal(await page.textContent('.party h2'), 'Sözünü tuttun!');
-    assert.match(await page.textContent('.party p'), /7 gün · \+25 jeton/);
+    assert.equal(await page.textContent('.party h2'), '7 günlük hedef tamam!');
+    assert.match(await page.textContent('.party p'), /7 gün üst üste · \+25 jeton/);
     assert.deepEqual(await page.evaluate(() => [S.coins - window.__c, S.pledge[1], S.pledge[3], S.freeze]), [25, 7, 3, false]);
     const coins = await page.evaluate(() => S.coins);
-    assert.equal(await card(page), 'Söz: 7/7 gün', 'kutlama sırasında dolu takip');
+    assert.equal(await card(page), 'Hedef: 7/7 gün', 'kutlama sırasında dolu takip');
     await page.waitForTimeout(1200); await shot(page, 'soz-tuttun-acik', true);
     await page.waitForSelector('.party', { state: 'detached', timeout: 5000 });
     await page.reload(); await page.waitForSelector('.pcb'); await page.waitForTimeout(600);
@@ -191,7 +190,7 @@ try {
 
     // 5. Seri koparsa söz nazikçe biter; "Yeniden söz ver" bugünden sayar; "Kapat" gizler
     await page.evaluate(() => { S.freeze = false; pledgeNew(); addXp(S, 4, dayNum()); save(); }); await home(page);
-    assert.equal(await card(page), 'Söz: 1/7 gün');
+    assert.equal(await card(page), 'Hedef: 1/7 gün');
     await page.clock.setFixedTime(base + 10 * DAY); await page.reload(); await page.waitForSelector('.pcb');
     assert.equal(await card(page), 'Söz bitti, istersen yeniden başla');
     assert.equal(await page.evaluate(() => S.pledge[3]), 2);
@@ -199,18 +198,18 @@ try {
     assert.doesNotMatch(await page.textContent('.soz'), /kaybettin|başaramadın|maalesef/i);
     await shot(page, 'soz-bitti-acik');
     await page.click('#sozyeni');
-    assert.equal(await card(page), 'Söz: 0/7 gün');
+    assert.equal(await card(page), 'Hedef: 0/7 gün');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'sozh');
     assert.deepEqual(await page.evaluate(() => S.pledge), [await page.evaluate(() => dayNum()), 0, -1, 0]);
     // Söz verilip iki gün ders yapılmazsa da biter; ertesi gün ders yapmak yeter
     await page.clock.setFixedTime(base + 11 * DAY); await page.reload(); await page.waitForSelector('.pcb');
-    assert.equal(await card(page), 'Söz: 0/7 gün', 'ertesi gün hâlâ sürer');
+    assert.equal(await card(page), 'Hedef: 0/7 gün', 'ertesi gün hâlâ sürer');
     await page.clock.setFixedTime(base + 12 * DAY); await page.reload(); await page.waitForSelector('.pcb');
     assert.equal(await card(page), 'Söz başlamadı, istersen bugün başla.', 'hiç gün tutulmadıysa "söz bitti" denmez');
     assert.equal(await page.textContent('.soz .note'), 'Yeni söz bugünden sayılır.');
     // Bugün ders yaptıktan sonra yeniden söz: bugün sayılır
     await page.evaluate(() => { addXp(S, 4, dayNum()); save(); }); await page.click('#sozyeni');
-    assert.equal(await card(page), 'Söz: 1/7 gün');
+    assert.equal(await card(page), 'Hedef: 1/7 gün');
     // Kapat
     await page.evaluate(() => { S.pledge = [dayNum() - 5, 1, dayNum() - 5, 0]; save(); }); await home(page);
     assert.equal(await card(page), 'Söz bitti, istersen yeniden başla');

@@ -233,7 +233,7 @@ try {
   await ev(page, () => { for (const id of ['1-1', '1-2', '1-3']) { __seq(.99, .99); __play(id); } });
   assert.deepEqual(await ev(page, () => [S.streak, S.rpLost, S.pledge.slice(1), S.pledge[2] === dayNum()]), [13, 0, [4, await ev(page, () => dayNum()), 0], true], 'söz geri geldi: 4/7, bugün sayıldı');
   await ev(page, () => __go(''));
-  assert.equal(await page.textContent('.soz h2'), 'Söz: 4/7 gün');
+  assert.equal(await page.textContent('.soz h2'), 'Hedef: 4/7 gün');
   assert.equal(await page.locator('.rp').count(), 0, 'onarma kartı kalktı');
   const rv = await ev(page, () => { const t = dayNum(), f = o => ({ ...fresh(), ...o }), r = {};
     // Söz bu boşluktan önce kopmuşsa (son sayılan gün kopan seri gününden önce) geri gelmez; tamamlanmış ya da kapatılmış söz dokunulmaz.
