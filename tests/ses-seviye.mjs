@@ -1,5 +1,5 @@
 // Ses seviyesi: her ses gerçek Web Audio ile çevrimdışı çizilir; tepe −10 dBFS'ten yüksek (duyulur) ve 0 dBFS'in altında (patlamaz) olmalı.
-// Önceki sürümde sesler −19 dBFS'teydi ve hoparlörde duyulmuyordu. Çalıştır: node tests/ses-seviye.mjs
+// Önceki sürümde sesler −19 dBFS'teydi ve hoparlörde duyulmuyordu. Hesap makinesi tuşları (tus, esit) bilerek daha kısık: −20…−9 dBFS. Çalıştır: node tests/ses-seviye.mjs
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -12,5 +12,7 @@ const out = await p.evaluate(async () => { const r = {};
   return r; });
 await b.close();
 let fail = 0;
-for (const [n, db] of Object.entries(out)) { const ok = db > -10 && db < 0; if (!ok) fail++; console.log(`${ok ? 'ok  ' : 'HATA'} ${n}: ${db} dBFS`); }
+// Hesap makinesi tuş sesleri bilerek daha kısık: her basışta çaldığı için ders seslerinin altında kalmalı ama duyulmalı.
+const RANGE = { tus: [-20, -9], esit: [-20, -8] };
+for (const [n, db] of Object.entries(out)) { const [lo, hi] = RANGE[n] || [-10, 0], ok = db > lo && db < hi; if (!ok) fail++; console.log(`${ok ? 'ok  ' : 'HATA'} ${n}: ${db} dBFS`); }
 console.log(fail ? `${fail} hata` : 'Hepsi geçti'); process.exit(fail ? 1 : 0);
