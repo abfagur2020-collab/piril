@@ -1745,7 +1745,7 @@ Object.assign(SIMS, {
 });
 
 
-// --- Baykar Sınav: 2027 Bahar Dönemi Staj, Elektrik Motor Sürücü ve Güç Sistemleri (20 soru) ---
+// --- Savunma Sanayi Mülakat: elektrik motor sürücü ve güç sistemleri (20 soru) ---
 // Her soruda s: çözüm adımları (cevaptan sonra her zaman görünür). fa: akış cevabı gösterdiği için yalnız cevaptan sonra.
 // Akışlar elle hesaplandı (mA, V); değerler soruların çözümünden gelir.
 const BK_OPINV = [['VB', 390, 230, -30],
@@ -1822,9 +1822,9 @@ const BK_RLC = [['V', 30, 230, 30, 40, '100 V', 'Kaynak'], put(['R', '30 Ω'], 3
 const BK_FL20 = [{ p: [[30, 40], [130, 40]], v: [100, 40], i: 2 }, { p: [[130, 40], [130, 130], [130, 230]], v: [40, 0, 0], i: 1 },
   { p: [[130, 40], [250, 40], [250, 130], [250, 230], [130, 230]], v: [40, 40, 30, 0, 0], i: 1 }, { p: [[130, 230], [30, 230]], v: [0, 0], i: 2 }];
 
-UNITS.push({ name: 'Baykar Sınav', open: true, lessons: [
+UNITS.push({ name: 'Savunma Sanayi Mülakat', open: true, lessons: [
   { name: 'Sorular 1–5: op-amp, EMI, I²C, regülatör, kırpıcı', z: 2, k: [
-    { h: 'İdeal op-amp iki kural', p: 'Bu sınavda her yerde "ideal" deniyor. İdeal op-amp için iki kural yeter: girişlerine akım girmez, negatif geri besleme varsa iki giriş aynı gerilimde kalır. Eviren girişin yanında toprağa bağlı + giriş varsa o noktaya sanal toprak denir. Akım bir dirençten gelip op-amp\'a giremediği için geri besleme direncinden çıkışa akmak zorundadır.',
+    { h: 'İdeal op-amp iki kural', p: 'Bu sorularda her yerde "ideal" deniyor. İdeal op-amp için iki kural yeter: girişlerine akım girmez, negatif geri besleme varsa iki giriş aynı gerilimde kalır. Eviren girişin yanında toprağa bağlı + giriş varsa o noktaya sanal toprak denir. Akım bir dirençten gelip op-amp\'a giremediği için geri besleme direncinden çıkışa akmak zorundadır.',
       f: ['I_giriş = 0', 'V₊ = V₋', 'Eviren: V_o = −(R_f / R_1) · V_i'] },
     { h: 'Ferrit boncuk', p: 'Ferrit boncuk frekansla direnci artan bir bobin gibi davranır. Yüksek frekansta empedansının büyük kısmı dirençseldir ve gürültü enerjisini ısıya çevirir. Sinyal hatlarında da, besleme hatlarında da (MCU, ADC, RF beslemesi) kullanılır. Ama DC akım artınca ferrit doyar ve empedansı düşer; DC direnci (DCR) de besleme hattında gerilim düşürür.',
       f: ['Z(f) = R(f) + jX(f)', 'Seçim: empedans tepesi gürültü bandında, I_DC < doyma akımı'] },
@@ -1869,7 +1869,7 @@ UNITS.push({ name: 'Baykar Sınav', open: true, lessons: [
         'v_i < V_bat iken diyot kesimde: R\'den akım geçmez, R\'de gerilim düşmez → V_o = v_i (çıkış girişi aynen izler). Negatif yarım dalganın tamamı bu bölgededir.',
         'v_i > V_bat iken diyot iletir ve kısa devre gibi davranır: V_o = V_bat sabit kalır, fazla gerilim (v_i − V_bat) R üzerinde düşer.',
         'Akış çizimi pozitif tepe anını gösteriyor (örnek V_bat = 5 V, R = 1 kΩ): 10 V → R\'de 5 V düşer → diyot → pile + ucundan girer, I = 5 mA.',
-        'Sonuç: tepesi V_bat\'ta düz kesilmiş, negatif kısmı tam sinüs. Sınavdaki D şeklidir. Cevap: D.'] } ] },
+        'Sonuç: tepesi V_bat\'ta düz kesilmiş, negatif kısmı tam sinüs. Şıklardaki D şeklidir. Cevap: D.'] } ] },
 
   { name: 'Sorular 6–10: EMI bobini, iki op-amp, push-pull, ikiye tümleyen, BLDC', z: 2, k: [
     { h: 'Bobinin doyma akımı', p: 'Bobin çekirdeği belli bir akıdan sonra doyar. Doyumda geçirgenlik düşer, endüktans hızla azalır; bobin artık akım dalgalanmasını ve gürültüyü süzemez, akım tepeleri büyür. EMI filtresindeki bobin, en büyük giriş akımında bile doymamalıdır.',

@@ -1,4 +1,4 @@
-// Baykar Sınav ünitesi: 20 soru açılır, doğru şık seçilir, çözüm ve akım akışı görünür. Çalıştır: node tests/baykar.mjs [ekran-klasörü]
+// Savunma Sanayi Mülakat ünitesi: 20 soru açılır, doğru şık seçilir, çözüm ve akım akışı görünür. Çalıştır: node tests/mulakat.mjs [ekran-klasörü]
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -9,8 +9,8 @@ const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 await page.addInitScript(() => localStorage.setItem('piril-hos', '1')); // hoş geldin ekranı tests/hos.mjs'te
 page.on('console', m => m.type() === 'error' && errs.push(m.text())); page.on('pageerror', e => errs.push(e.message));
 await page.goto(url);
-const u = await page.evaluate(() => { const i = UNITS.findIndex(u => u.name === 'Baykar Sınav'); return { i: i + 1, n: UNITS[i].lessons.map(l => l.qs.length), last: i === UNITS.length - 1 }; });
-ok(u.i > 0 && u.last, 'Baykar ünitesi en sonda');
+const u = await page.evaluate(() => { const i = UNITS.findIndex(u => u.name === 'Savunma Sanayi Mülakat'); return { i: i + 1, n: UNITS[i].lessons.map(l => l.qs.length), last: i === UNITS.length - 1 }; });
+ok(u.i > 0 && u.last, 'Mülakat ünitesi en sonda');
 ok(u.n.reduce((a, b) => a + b, 0) === 20, '20 soru');
 const btns = await page.$$eval(`.node[data-go^="konu-${u.i}-"]`, b => b.map(x => !x.disabled));
 ok(btns.length === 4 && btns.every(Boolean), 'dört ders de açık');
