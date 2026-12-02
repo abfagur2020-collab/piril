@@ -214,13 +214,14 @@ nav b{position:absolute;top:5px;left:calc(50% + 8px);min-width:20px;border-radiu
 .kind{font:13px var(--mono);color:var(--soft)}
 .q{font-family:var(--body);font-size:20px;font-weight:600;line-height:1.35}
 .opts{display:grid;gap:10px}
-.opt{width:100%;min-height:54px;padding:10px 14px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:10px;display:flex;gap:12px;align-items:center;font-size:17px;transition:transform .08s ease-out,box-shadow .08s ease-out;box-shadow:0 3px 0 var(--line)}
+.opt{position:relative;width:100%;min-height:54px;padding:10px 14px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:10px;display:flex;gap:12px;align-items:center;font-size:17px;transition:transform .12s ease-out,box-shadow .08s ease-out,border-color .15s,background-color .15s;box-shadow:0 3px 0 var(--line)}
 .opt:active:not([disabled]){transform:translateY(3px);box-shadow:0 0 0 var(--line)}
-.opt[aria-pressed=true]{border-color:var(--copper);background:var(--sel)}
+.opt[aria-pressed=true]{border-color:var(--copper);background:var(--sel);transform:scale(1.015)}
 .opt.good{border-color:var(--good);background:var(--goodbg)}
 .opt.bad{border-color:var(--bad);background:var(--badbg)}
 .opt>span{min-width:0}
 .opt kbd{font:700 15px var(--mono);width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.opt kbd{transition:background-color .15s,border-color .15s}
 .opt[aria-pressed=true] kbd{background:var(--led);border-color:var(--led);color:var(--ledink)}
 .fig{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
 .fig svg{display:block;width:100%;max-width:400px;margin:auto;height:auto}
@@ -352,6 +353,42 @@ nav b{position:absolute;top:5px;left:calc(50% + 8px);min-width:20px;border-radiu
 /* Her yeni ekran aşağıdan yumuşakça belirir; içerik anında değişir, yalnız görünüm canlanır. */
 .scr{animation:scr-in .22s ease-out}
 @keyframes scr-in{from{opacity:0;transform:translateY(14px)}}
+/* Sonraki soru sağdan kayar: tür satırı, soru, şekil ve şıklar sırayla (--i × 40 ms) gelir. Yalnız görünüm; içerik anında yerinde ve dokunulabilir. */
+.scr.qn{animation:none}
+#app:has(>.qn){overflow-x:clip} /* kayan öğeler yatay kaydırma açmasın */
+.qn .qi{animation:q-in .28s cubic-bezier(.2,.8,.3,1) calc(var(--i)*40ms) backwards}
+@keyframes q-in{from{opacity:0;transform:translateX(28px)}}
+/* İlerleme çubuğu cevap anında akar; ucundan bir akım parıltısı geçer. Dersin son sorusunda uçta kıvılcım çakar. */
+.top .bar i{position:relative;transition:width .35s cubic-bezier(.3,.9,.3,1)}
+.top .bar.surge{animation:barglow .35s ease-out}
+.top .bar.surge i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent) no-repeat;background-size:28px 100%;animation:surge .35s ease-out both}
+@keyframes surge{from{background-position:-28px 0}80%{opacity:1}to{background-position:100% 0;opacity:0}}
+@media (prefers-reduced-motion:reduce){.top .bar.surge i::after{animation:none;display:none}} /* genel kural sözde öğeleri kapsamaz */
+@keyframes barglow{50%{box-shadow:0 0 10px 1px color-mix(in oklch,var(--led) 75%,transparent)}}
+.bzap,.xpfly{position:fixed;z-index:31;pointer-events:none}
+.bzap{width:0;height:0}
+.bzap::before{content:"";position:absolute;left:-16px;top:-16px;width:32px;height:32px;border-radius:50%;background:radial-gradient(#fff,var(--led) 40%,transparent 70%);animation:zflash .35s ease-out forwards}
+.bzap i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--led);box-shadow:0 0 6px var(--led);animation:spark .35s ease-out forwards}
+@keyframes zflash{from{transform:scale(.2)}to{transform:scale(1.8);opacity:0}}
+/* Doğruda kazanılan XP geri bildirimden çubuğa uçar. */
+.xpfly{padding:2px 8px;border-radius:999px;background:var(--led);color:var(--ledink);font:800 14px var(--disp);box-shadow:0 2px 8px color-mix(in oklch,var(--led) 50%,transparent);animation:xpfly .35s cubic-bezier(.5,0,.8,.5) .22s both}
+@keyframes xpfly{0%{transform:scale(.6);opacity:0}20%{transform:scale(1.1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.45);opacity:0}}
+/* Şık geri bildirimi: doğru şık yeşil nabız atar ve köşesinde onay çizilir; yanlış seçilen sarsılır, doğrusu ardından yumuşakça yanar. */
+.opt.good[aria-pressed=true]{animation:okpop .34s ease-out}
+.opt.good:not([aria-pressed=true]){animation:okglow .35s ease-out .3s backwards}
+.opt.bad{animation:shake .32s ease-in-out}
+@keyframes okpop{0%{transform:scale(1.015);box-shadow:0 3px 0 var(--line),0 0 0 0 color-mix(in oklch,var(--good) 55%,transparent)}40%{transform:scale(1.04)}100%{transform:scale(1.015);box-shadow:0 3px 0 var(--line),0 0 0 12px transparent}}
+@keyframes okglow{from{border-color:var(--line);background:var(--card)}}
+.opt .tick{position:absolute;right:-7px;top:-9px;width:26px;height:26px;border-radius:50%;background:var(--good);padding:4px;fill:none;stroke:var(--card);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:21;animation:tickpop .2s ease-out backwards}
+.opt .tick path{animation:tick .28s ease-out .1s backwards}
+.opt.good:not([aria-pressed=true]) .tick{animation-delay:.3s}.opt.good:not([aria-pressed=true]) .tick path{animation-delay:.4s}
+@keyframes tickpop{from{transform:scale(0)}}
+@keyframes tick{from{stroke-dashoffset:21}}
+/* Sayı cevabında kutu yeşil/kırmızı parlar; yanlışta kutu sarsıldığı için geri bildirim çubuğu ayrıca sarsılmaz. */
+.num input.good{--fc:var(--good);border-color:var(--good);background:var(--goodbg);animation:nflash .35s ease-out}
+.num input.bad{--fc:var(--bad);border-color:var(--bad);background:var(--badbg);animation:nflash .35s ease-out,shake .32s ease-in-out}
+@keyframes nflash{40%{background:color-mix(in oklch,var(--fc) 30%,var(--card));box-shadow:0 0 0 5px color-mix(in oklch,var(--fc) 40%,transparent)}}
+.foot.bad.own .fb{animation:none}
 .fb{display:grid;grid-template-columns:72px 1fr;gap:0 12px}
 .fb>svg{width:72px}
 .fb>div{min-width:0;display:grid;gap:4px;align-content:center}
@@ -3166,7 +3203,7 @@ function easier(lid, z) {
   return null;
 }
 
-function question() {
+function question(go) {
   const q = C.q = QUESTIONS[C.queue[0]], warm = C.queue[0] === C.wq, help = C.nudge, nh = help && hints(q).length; C.ans = null; C.nudge = false; C.checked = false; C.hint = 0; C.fl = q.c ? 'fl' in q ? q.fl : q.t !== 'ariza' && flowOf(q.c) : null; if (!C.fl?.length) C.fl = null; // fl: null akışı kapatır
   app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="${C.lid ? 'ana' : 'tekrar'}" aria-label="Çık">${ICON.x}</button>${bar(C.n, C.total, 'İlerleme')}<output>${C.lid ? warm ? 'Isınma' : `${C.n + 1}/${C.total}` : `${C.queue.length} kaldı`}</output>${dxBadge()}</div>
   ${help ? `<div class="nudge" role="status">${mascot('iyi')}<p>İki soru üst üste zorladı, olur böyle. ${warm ? 'Önce kısa bir ısınma sorusu çözelim; sayılmaz, XP’si yine gelir.' : 'Acele yok, adım adım gidelim.'}${nh ? ' Takılırsan ipucu alabilirsin.' : ''}</p>${nh ? `<button class="ipb" id="nhint">${BULB}<span>İpucu al <small>−${XP_HINT(q.z, 0) - XP_HINT(q.z, 1)} XP</small></span></button>` : ''}</div>` : ''}
@@ -3176,9 +3213,17 @@ function question() {
   if ($('#akb')) $('#akb').onclick = flowToggle;
   if ($('#ipb')) { $('#ipb').onclick = hintStep; hintLabel(); }
   if ($('#nhint')) $('#nhint').onclick = () => { $('.nudge').remove(); hintStep(); $('#ipb').focus(); }; // normal ipucu, aynı XP bedeliyle; isteğe bağlı
+  if (go) { // Devam'dan gelen soru: sırayla sağdan kayar (yalnız CSS; içerik zaten yerinde)
+    const m = $('main'); let i = 0; m.classList.add('qn');
+    [...m.children].slice(1).flatMap(e => e.classList.contains('opts') ? [...e.children] : e.querySelector(':scope>h1.q') ? [...e.children] : [e])
+      .forEach(e => { e.classList.add('qi'); e.style.setProperty('--i', Math.min(i++, 7)); });
+  }
   focusTop();
 }
 
+// Süs: sabit konumlu, kısa ömürlü; dokunmayı engellemez, ekran okuyucudan gizli.
+const fx = (cls, x, y, html, vars = '') => { document.querySelectorAll('.' + cls).forEach(e => e.remove()); const d = document.createElement('div'); d.className = cls; d.setAttribute('aria-hidden', 'true'); d.style.cssText = `left:${x}px;top:${y}px;${vars}`; d.innerHTML = html; document.body.append(d); setTimeout(() => d.remove(), 900); };
+const TICK = '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 function check() {
   if (C.checked) return;
   const q = C.q, id = C.queue[0], ok = grade(q, C.ans, SIMS), xp = XP_HINT(q.z, C.hint), dx = dxMul(S);
@@ -3214,7 +3259,17 @@ function check() {
   foot.innerHTML = `<div class="fb">${mascot(ok ? 'iyi' : 'kotu')}<div><h2>${ok ? `Doğru, +${xp * dx} XP${dx > 1 ? ' (2×)' : ''}` : 'Yanlış'}</h2>${ok && C.hint ? `<p class="note">İpucu: −${XP_Z[q.z] - xp} XP</p>` : ''}${ok ? '' : `${right ? `<p><b>Doğru cevap: ${tx(right)}</b></p>` : ''}${hint ? `<p>${tx(hint)}</p>` : ''}<p>${txg(q.e)}</p>`}<code>${tx(q.f)}</code></div></div><button class="btn" id="nx">Devam</button>`;
   if (q.s) { $('main').insertAdjacentHTML('beforeend', `<section class="kart sol"><h2>Çözüm</h2><ol>${q.s.map(x => `<li>${tx(x)}</li>`).join('')}</ol></section>`); }
   if (q.t === 'sim' && C.miss) $('.fb h2').insertAdjacentHTML('afterend', `<p>${tx(C.miss)}</p>`);
-  $('#nx').onclick = () => C.queue.length ? question() : (snd('bitti'), finish());
+  if (q.t === 'mc') $$('.opt.good').forEach(b => b.insertAdjacentHTML('beforeend', TICK));
+  if (q.t === 'num' || q.t === 'oku') $('#n').classList.add(ok ? 'good' : 'bad');
+  if (!ok && (q.t === 'mc' || q.t === 'num' || q.t === 'oku')) foot.classList.add('own'); // cevabın kendisi sarsıldı; çubuk ikinci kez sarsılmaz
+  const pb = $('.top .bar'); // ilerleme cevap anında akar; sıradaki soru aynı genişlikte çizilir
+  if (pb && pb.getAttribute('aria-valuenow') !== String(C.n)) { pb.setAttribute('aria-valuenow', C.n); $('i', pb).style.width = pct(C.n, C.total) + '%'; pb.classList.add('surge'); }
+  if (pb && !calm.matches) {
+    const r = pb.getBoundingClientRect(), x = r.left + r.width * pct(C.n, C.total) / 100, y = r.top + r.height / 2;
+    if (end) fx('bzap', x, y, [...Array(8)].map((_, k) => `<i style="--dx:${Math.round(Math.cos(k * .785) * 22)}px;--dy:${Math.round(Math.sin(k * .785) * 22)}px"></i>`).join(''));
+    if (ok) { const rg = document.createRange(); rg.selectNodeContents($('.fb h2')); const t = rg.getBoundingClientRect(), h = { left: Math.max(8, t.right - 72), top: t.top }; fx('xpfly', h.left, h.top, `+${xp * dx}`, `--dx:${Math.round(x - h.left - 20)}px;--dy:${Math.round(y - h.top - 10)}px`); }
+  }
+  $('#nx').onclick = () => C.queue.length ? question(true) : (snd('bitti'), finish());
   $('#nx').focus({ preventScroll: true });
 }
 
