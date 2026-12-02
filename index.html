@@ -3015,14 +3015,16 @@ function cloudUI() {
 // Daha önce giriş yapıldıysa açılışta arka planda bağlan; internet yoksa sessizce geç.
 if (FB && syncMeta().uid) cloudLoad().catch(() => { cloudMsg = 'Buluta bağlanılamadı.'; });
 
-const swReg = () => 'serviceWorker' in navigator ? navigator.serviceWorker.getRegistration() : Promise.resolve(null);
-// Durum: 'yok' (tarayıcı desteklemiyor), 'izin' (bildirim izni yok), 'arka' (arka plan kontrolü yok), 'tamam'.
+// İlk açılışta kayıt henüz bitmemiş olabilir: hazır olmasını kısa süre bekle (yoksa yanlışlıkla "desteklenmiyor" denirdi).
+const swReg = () => 'serviceWorker' in navigator ? Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 1500))]).then(x => x || navigator.serviceWorker.getRegistration()) : Promise.resolve(null);
+// Durum: 'yok' (tarayıcı desteklemiyor), 'sor' (izin henüz sorulmadı), 'red' (izin kapalı), 'arka' (arka plan kontrolü yok), 'tamam'.
 async function armReminder(ask) {
   // İzin ilk iş istenir: iPhone izni yalnız dokunuşla aynı anda sorar, araya bekleme girmemeli.
   const perm = self.Notification && Notification.permission === 'default' && ask ? Notification.requestPermission() : null;
   const reg = await swReg();
   if (!reg || !self.Notification) return 'yok';
-  if ((perm ? await perm : Notification.permission) !== 'granted') return 'izin';
+  const st = perm ? await perm : Notification.permission;
+  if (st !== 'granted') return st === 'denied' ? 'red' : 'sor';
   if (!reg.periodicSync) return pushArm(reg);
   try {
     if ((await navigator.permissions.query({ name: 'periodic-background-sync' })).state !== 'granted') return pushArm(reg);
@@ -3052,7 +3054,8 @@ async function pushOff() {
 }
 const REM_NOTE = {
   yok: 'Bu tarayıcı bildirim göstermiyor. iPhone’da önce Paylaş › Ana Ekrana Ekle ile kur, sonra uygulamadan aç.',
-  izin: 'Bildirim izni verilmedi. Açmak için telefonun ayarlarında bu uygulamanın bildirimlerine izin ver.',
+  sor: 'Hatırlatma için bildirim izni gerekiyor. Aşağıdaki düğmeye bas, çıkan soruda İzin Ver de.',
+  red: 'Bildirim izni kapalı. iPhone: Ayarlar › Bildirimler › Akımlı › Bildirimlere İzin Ver. Android: uygulama bilgisi › Bildirimler. Açtıktan sonra uygulamayı yeniden aç.',
   arka: 'Bildirim izni tamam, ama bu cihaz arka planda kontrol yapmaya da sunucu bildirimine de izin vermiyor.',
   giris: 'Bu cihazda hatırlatma internet üzerinden gelir; bunun için aşağıdaki Hesap bölümünden Google ile giriş yap. Girince hatırlatıcı kendiliğinden açılır.',
   sunucu: 'Açık. Günlük hedefini tamamlamadığın günlerde akşam 20.00 civarı hatırlatırım; tamamladıysan rahatsız etmem.',
@@ -3157,7 +3160,7 @@ function profile() {
   <h2>Sözlük</h2><p class="note">Derslerdeki terim ve simgelerin kısa açıklamaları. Ders metninde noktalı çizgiyle işaretli kelimeye dokunarak da açabilirsin.</p><button class="btn alt" data-go="sozluk">Sözlüğü aç</button>
   <h2>Ses</h2><label class="sel"><span>Ses efektleri</span><input type="checkbox" role="switch" class="sw" id="snd"${S.snd ? ' checked' : ''}></label><p class="note">Doğru, yanlış, seri ve görev anlarında kısa sesler. iPhone sessiz moddaysa duyulmaz.</p>
   <h2>Hatırlatıcı</h2><label class="sel"><span>Bildirim sıklığı</span><select id="rem">${['Kapalı', 'Her gün', '2 günde bir'].map((n, i) => `<option value="${i}" ${S.rem === i ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-  <p class="note" id="remst" aria-live="polite"></p><button class="btn alt" id="remtest" hidden>Deneme bildirimi gönder</button>
+  <p class="note" id="remst" aria-live="polite"></p><button class="btn" id="remizin" hidden>Bildirimlere izin ver</button><button class="btn alt" id="remtest" hidden>Deneme bildirimi gönder</button>
   <h2>Rozetler (${got}/${BADGES.length})</h2><ul class="bdg">${BADGES.map(([n, d, f]) => `<li>${badgeSvg(f(S))}<span><b>${n}</b>${d}${f(S) ? '. Kazanıldı' : ''}</span></li>`).join('')}</ul>
   ${FB ? '<h2>Hesap</h2><div id="hesap"></div>' : ''}<h2>Yedek</h2><p class="note">İlerlemen yalnızca bu tarayıcıda durur. Telefon değiştirmeden ya da site verisini silmeden önce yedeğini indir.</p>
   <button class="btn alt" id="ydown">Yedeği indir</button><button class="btn alt" id="yup">Yedeği yükle</button><input type="file" id="yfile" accept=".json,application/json" hidden>
@@ -3165,9 +3168,11 @@ function profile() {
 }
 
 function bindReminder() {
-  const sel = $('#rem'), st = $('#remst'), test = $('#remtest');
-  const show = r => { st.textContent = S.rem ? REM_NOTE[r] : 'Kapalı. Açarsan, o gün ders çözmediğinde telefonuna kısa bir hatırlatma gelir.'; st.classList.toggle('err', !!S.rem && !['tamam', 'sunucu', 'giris'].includes(r)); test.hidden = !S.rem || ['yok', 'izin', 'giris'].includes(r); };
+  const sel = $('#rem'), st = $('#remst'), test = $('#remtest'), iz = $('#remizin');
+  const show = r => { st.textContent = S.rem ? REM_NOTE[r] : 'Kapalı. Açarsan, o gün ders çözmediğinde telefonuna kısa bir hatırlatma gelir.'; st.classList.toggle('err', !!S.rem && !['tamam', 'sunucu', 'giris', 'sor'].includes(r)); iz.hidden = !(S.rem && r === 'sor'); test.hidden = !S.rem || ['sor', 'red', 'yok', 'giris'].includes(r); };
   sel.onchange = async () => { S.rem = +sel.value; setNow(S, 'rem'); save(); if (!S.rem) pushOff(); show(S.rem ? await armReminder(true) : 'tamam'); };
+  // İzin dokunuşla aynı anda istenir (iPhone başka türlü sormaz); sonra hatırlatıcı kurulur.
+  iz.onclick = async () => { iz.disabled = true; show(await armReminder(true)); iz.disabled = false; };
   test.onclick = async () => (await swReg())?.showNotification('Akımlı', { body: 'Bildirimler çalışıyor. Hatırlatmalar böyle görünecek.', icon: 'icon-192.png', tag: 'deneme' });
   (S.rem ? armReminder(false) : Promise.resolve('tamam')).then(show);
 }

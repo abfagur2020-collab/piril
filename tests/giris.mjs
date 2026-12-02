@@ -90,7 +90,7 @@ try {
   assert.equal(await hash(page), 'ana', 'kilitli ders açılmadı');
 
   // 5. Tekrar ve antrenman doğrudan başlar; doğrudan start() ve adresle açılış da.
-  await page.evaluate(() => { S.box['1-1-1'] = [0, 0]; route(); location.hash = 'tekrar'; }); await page.waitForSelector('[data-go="tekrar-coz"]');
+  await page.evaluate(() => { S.box['1-1-1'] = [0, 0]; S.box['1-1-2'] = [0, 0]; route(); location.hash = 'tekrar'; }); // 2 soru: biri cevaplanınca oturum bitmesin, çıkış onayı çıksın await page.waitForSelector('[data-go="tekrar-coz"]');
   await page.click('[data-go="tekrar-coz"]'); await page.waitForSelector('h1.q');
   assert.equal(await page.locator('.rdy').count(), 0, 'tekrar-coz sahnesiz');
   await answer(page); await page.click('.top .x');
