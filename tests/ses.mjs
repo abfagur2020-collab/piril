@@ -35,7 +35,7 @@ try {
   // (a) Ses tablosu: her ses 0,8 s'nin altında
   const len = await page.evaluate(() => Object.fromEntries(Object.entries(SND).map(([k, n]) => [k, Math.max(...n.map(x => x[1] + x[2]))])));
   for (const [k, v] of Object.entries(len)) assert.ok(v <= .8, `${k} ${v} s`);
-  assert.deepEqual(Object.keys(len).sort(), ['bitti', 'dogru', 'esit', 'jeton', 'seri', 'tus', 'yanlis']);
+  assert.deepEqual(Object.keys(len).sort(), ['basla', 'bitti', 'dogru', 'esit', 'hazir', 'jeton', 'kilit', 'ped', 'seri', 'tus', 'yanlis']);
 
   // (b) İlk dokunuş bağlamı açar (iPhone): tek bağlam, resume çağrılır
   await page.mouse.click(5, 400);

@@ -19,7 +19,7 @@ for (let l = 1; l <= u.n.length; l++) {
   await page.evaluate(id => location.hash = 'konu-' + id, `${u.i}-${l}`); await page.waitForSelector('.kart');
   ok(await page.locator('.kart').count() >= 5, `ders ${l}: konu kartları`);
   if (shots) await page.screenshot({ path: `${shots}/konu-${l}.png`, fullPage: true });
-  await page.click('.foot .btn'); await page.waitForFunction(() => C && C.q);
+  await page.click('.foot .btn'); await page.click('.rdy #rgo'); await page.waitForFunction(() => C && C.q); // önce "Hazır mısın?" sahnesi (tests/giris.mjs)
   for (let k = 0; k < u.n[l - 1]; k++) {
     no++;
     const q = await page.evaluate(() => ({ a: C.q.a, c: !!C.q.c, fl: !!C.fl }));
