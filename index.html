@@ -11,18 +11,18 @@
 :root{
   --bg:#eef3ee; --card:#fff; --ink:#12302c; --soft:#4b6661; --line:#c9d6cf;
   --mask:#15564c; --mask2:#0f463e; --silk:#eaf5ee; --copper:#d08a4a; --tin:#c9d4d0;
-  --led:#f6b932; --ledink:#2c1f02; --good:#17703f; --goodbg:#dcf1e3; --bad:#b02f1f; --badbg:#fbe4df; --focus:#0b63c4; --sel:#fff1cc; --hi1:#fff1c7; --hi2:#d9ecff; --hot:#d63a22; --cold:#2a62c9; --bdo:.5; --coinink:#5b3413; --term:#a65d1c; --fire:#e4572e; --ash:#9fb0aa; --skyd:1; --an1:#d3d9de; --an2:#b1bbc3;
+  --led:#f6b932; --ledink:#2c1f02; --good:#17703f; --goodbg:#dcf1e3; --bad:#b02f1f; --badbg:#fbe4df; --focus:#0b63c4; --sel:#fff1cc; --hi1:#fff1c7; --hi2:#d9ecff; --hot:#d63a22; --cold:#2a62c9; --bdo:.5; --coinink:#5b3413; --term:#a65d1c; --fire:#e4572e; --ash:#9fb0aa; --skyd:1; --an1:#d3d9de; --an2:#b1bbc3; --key:#eef3ee; --lcd:#0f463e;
   --disp:"Roboto Condensed","sans-serif-condensed","Avenir Next Condensed","Arial Narrow","Segoe UI",sans-serif;
   --body:Roboto,"Segoe UI",system-ui,sans-serif; --mono:"Roboto Mono",ui-monospace,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0b1c1a; --card:#12302c; --ink:#e4f0ea; --soft:#9bb8b0; --line:#2a4b45;
   --mask:#134c43; --mask2:#0d3a33; --silk:#eaf5ee; --copper:#d9955a; --tin:#b9c6c1;
-  --led:#f6b932; --ledink:#2c1f02; --good:#6fd79a; --goodbg:#123d28; --bad:#ff9c8b; --badbg:#46201b; --focus:#8cc4ff; --sel:#4a3c12; --hi1:#3a3110; --hi2:#123049; --hot:#ff7657; --cold:#5ea8ff; --bdo:.72; --coinink:#4a2a0e; --term:#f0b27a; --fire:#ff7a45; --ash:#4d6762; --skyd:.8; --an1:#1e272d; --an2:#2f3a41; color-scheme:dark}}
+  --led:#f6b932; --ledink:#2c1f02; --good:#6fd79a; --goodbg:#123d28; --bad:#ff9c8b; --badbg:#46201b; --focus:#8cc4ff; --sel:#4a3c12; --hi1:#3a3110; --hi2:#123049; --hot:#ff7657; --cold:#5ea8ff; --bdo:.72; --coinink:#4a2a0e; --term:#f0b27a; --fire:#ff7a45; --ash:#4d6762; --skyd:.8; --an1:#1e272d; --an2:#2f3a41; --key:#1d3e39; --lcd:#061d1a; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0b1c1a; --card:#12302c; --ink:#e4f0ea; --soft:#9bb8b0; --line:#2a4b45;
   --mask:#134c43; --mask2:#0d3a33; --silk:#eaf5ee; --copper:#d9955a; --tin:#b9c6c1;
-  --led:#f6b932; --ledink:#2c1f02; --good:#6fd79a; --goodbg:#123d28; --bad:#ff9c8b; --badbg:#46201b; --focus:#8cc4ff; --sel:#4a3c12; --hi1:#3a3110; --hi2:#123049; --hot:#ff7657; --cold:#5ea8ff; --bdo:.72; --coinink:#4a2a0e; --term:#f0b27a; --fire:#ff7a45; --ash:#4d6762; --skyd:.8; --an1:#1e272d; --an2:#2f3a41; color-scheme:dark}
+  --led:#f6b932; --ledink:#2c1f02; --good:#6fd79a; --goodbg:#123d28; --bad:#ff9c8b; --badbg:#46201b; --focus:#8cc4ff; --sel:#4a3c12; --hi1:#3a3110; --hi2:#123049; --hot:#ff7657; --cold:#5ea8ff; --bdo:.72; --coinink:#4a2a0e; --term:#f0b27a; --fire:#ff7a45; --ash:#4d6762; --skyd:.8; --an1:#1e272d; --an2:#2f3a41; --key:#1d3e39; --lcd:#061d1a; color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
@@ -267,6 +267,63 @@ nav b{position:absolute;top:5px;left:calc(50% + 8px);min-width:20px;border-radiu
 .num{display:flex;gap:10px;align-items:center}
 .num input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:56px;font:700 24px var(--mono);padding:0 14px;background:var(--card);border:2px solid var(--line);border-radius:10px}
 .num b{font:700 20px var(--mono)}
+/* Hesap makinesi: yalnız "Hesapla" sorularında cevap kutusunun yanında. Alttan açılan panel; soru üstte görünür kalır.
+   Tuşlar basılınca 3B gölgesiyle çöker ve kısa parlar (azaltılmış harekette parlama yok), her basış kısık bir tık sesi verir. */
+.hsb{flex:none;height:56px;min-width:58px;display:grid;place-items:center;align-content:center;gap:1px;padding:0 8px;border:2px solid var(--line);border-radius:10px;background:var(--card);box-shadow:0 3px 0 var(--line);font:700 12px var(--body);color:var(--soft);transition:transform .08s ease-out,box-shadow .08s ease-out}
+.hsb svg{width:24px;height:24px;color:var(--ink)}
+.hsb:active:not([disabled]){transform:translateY(3px);box-shadow:none}
+.hsb[aria-expanded=true]{border-color:var(--copper);background:var(--sel)}
+.hsb[disabled]{opacity:.55;cursor:default;box-shadow:none}
+.hson #app{padding-bottom:var(--hsh,0px)}
+.hson .num{scroll-margin-bottom:calc(var(--hsh,0px) + 12px)}
+.hson .foot{visibility:hidden}
+.hs{position:fixed;left:0;right:0;bottom:0;z-index:15;max-width:520px;margin:0 auto;max-height:86dvh;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:6px;
+  padding:0 max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+  background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -10px 32px rgba(0,0,0,.24);animation:hsin .26s cubic-bezier(.2,.9,.25,1)}
+.hs[hidden]{display:none}
+.hs:focus{outline:none}
+@keyframes hsin{from{transform:translateY(100%)}}
+.hsg{height:16px;margin-bottom:-2px;display:grid;place-items:center;cursor:grab;touch-action:none}
+.hsg i{width:40px;height:5px;border-radius:3px;background:var(--line)}
+.hs header{display:flex;align-items:center;gap:8px;touch-action:none}
+.hs h2{flex:1;font-size:18px}
+.hs header .btn{width:auto;min-height:44px;font-size:15px;padding:6px 14px}
+.hsc{width:44px;height:44px;margin-right:-8px;display:grid;place-items:center;flex:none;border-radius:8px}
+.hsc svg{width:24px;height:24px}
+.hsd{min-width:0;display:grid;gap:0;padding:6px 12px 8px;border-radius:12px;background:var(--lcd);color:var(--silk);font-family:var(--mono);border:1px solid color-mix(in oklch,var(--lcd) 70%,#000);box-shadow:inset 0 2px 8px rgba(0,0,0,.45)}
+.hse{min-height:28px;font-size:19px;text-align:right;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.hse::-webkit-scrollbar{display:none}
+.hse sup{font-size:.62em;line-height:0}
+.hse .ph{opacity:.45}
+.hsv{display:flex;align-items:baseline;justify-content:flex-end;flex-wrap:wrap;gap:2px 10px;min-height:38px}
+#hsp{font-size:22px;opacity:.6}
+#hsr{font:700 26px var(--mono);color:var(--led)}
+#hsr:empty{display:none}
+#hsr.err{color:#ffb4a6}
+#hss{font:700 15px var(--mono);padding:2px 9px;border-radius:999px;background:color-mix(in oklch,var(--led) 22%,transparent);color:var(--led)}
+#hss:empty{display:none}
+.hsh{display:flex;gap:6px;min-height:34px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.hsh .note{font-size:13px}
+.hhi{flex:none;min-height:34px;padding:0 10px;border-radius:17px;border:1.5px solid var(--line);background:var(--bg);font:600 13px var(--mono);color:var(--soft);white-space:nowrap}
+.hhi b{color:var(--ink)}
+.hhi sup{font-size:.7em;line-height:0}
+.hsk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.hsk.si{grid-template-columns:repeat(7,1fr);margin-bottom:2px}
+.hk{--c:var(--key);position:relative;overflow:hidden;min-width:0;min-height:44px;border-radius:10px;background:var(--c);border:1px solid color-mix(in oklch,var(--c) 82%,#000);
+  box-shadow:0 3px 0 color-mix(in oklch,var(--c) 68%,#000);font:600 21px var(--mono);color:var(--ink);transition:transform .05s ease-out,box-shadow .05s ease-out}
+.hk:active,.hk.on{transform:translateY(3px);box-shadow:0 0 0 transparent}
+.hk::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.6),transparent 65%);opacity:0;pointer-events:none}
+.hk.on::after{animation:hkf .24s ease-out}
+@media (prefers-reduced-motion:reduce){.hk.on::after{animation:none}}
+@keyframes hkf{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(1.6)}}
+.hk.op{--c:var(--hi2)}
+.hk.fn{--c:var(--card);color:var(--term);font-size:17px}
+.hk.pf{--c:var(--sel);font-size:18px}
+.hk.c{--c:var(--badbg);color:var(--bad);font-size:18px}
+.hk.eq{--c:var(--led);color:var(--ledink);font-weight:800;font-size:24px}
+.hk svg{width:26px;height:26px;vertical-align:middle}
+.hk.w2{grid-column:span 2}
+.hk.w3{grid-column:span 3}
 .note{font-size:14px;color:var(--soft)}
 .note.err,.note .err{color:var(--bad);font-weight:600}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -3060,7 +3117,7 @@ const nodes = q => q.c.filter(e => (e[0] === 'T' || e[0] === 'P') && reading(e))
 const nodeName = e => { const [a, m] = e[5].split('|'); return a ? a.split('\n')[0] : m.split(' = ')[0]; }, nodeVal = e => reading(e).split(' = ').pop();
 const VIEW = {
   mc: q => { C.perm = shuffle(q.o.length); return fig(q) + optList(q); },
-  num: q => (q.b ? `<div class="fig">${resistor(q.b)}</div><p class="note">Bantlar: ${q.b.join(', ')}</p>` : fig(q)) + `<form class="num"><input id="n" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="Cevap, birim ${q.u}" aria-describedby="nerr"><b>${q.u}</b></form><p class="note" id="nerr" aria-live="polite">±%2 tolerans. Virgül veya nokta kullanabilirsin.</p>`,
+  num: q => (q.b ? `<div class="fig">${resistor(q.b)}</div><p class="note">Bantlar: ${q.b.join(', ')}</p>` : fig(q)) + `<form class="num"><input id="n" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="Cevap, birim ${q.u}" aria-describedby="nerr"><b>${q.u}</b>${q.t === 'num' ? HSB : ''}</form><p class="note" id="nerr" aria-live="polite">±%2 tolerans. Virgül veya nokta kullanabilirsin.</p>`,
   kur: () => `<div class="fig" id="res"></div><div class="slots">${[0, 1, 2].map(i => `<button data-s="${i}"></button>`).join('')}</div><div class="pal">${COLORS.map(c => `<button data-c="${c}"><i style="background:${HEX[c]}"></i>${c}</button>`).join('')}</div>`,
   ariza: q => { const m = q.c.some(e => e[6] && reading(e)), nd = nodes(q); return (m ? '<div class="seg" role="group" aria-label="Dokunma modu"><button aria-pressed="true">Ölç</button><button aria-pressed="false">Seç</button></div>' : '') + `<div class="fig">${circuit(q.c, { pick: true })}</div>`
     + (nd.length ? `<div class="prb" role="group" aria-label="Ölçüm noktaları"><span>Ölç:</span>${nd.map((e, i) => `<button data-n="${i}">${tx(nodeName(e))}</button>`).join('')}</div>` : '')
@@ -3070,7 +3127,8 @@ const VIEW = {
 };
 const BIND = {
   mc: () => $$('.opt').forEach(b => b.onclick = () => { $$('.opt').forEach(x => x.setAttribute('aria-pressed', x === b)); answer(+b.dataset.i); }),
-  num: () => { const n = $('#n'); n.oninput = () => answer(n.value, n.value.trim() !== ''); $('form').onsubmit = e => { e.preventDefault(); if (!$('#ok').disabled) check(); }; },
+  num: () => { const n = $('#n'), hb = $('#hsb'); n.oninput = () => answer(n.value, n.value.trim() !== ''); $('form').onsubmit = e => { e.preventDefault(); if (!$('#ok').disabled) check(); };
+    hsClose(false); n.onfocus = () => hsClose(false); if (hb) hb.onclick = () => hs.hidden ? hsOpen() : hsClose(); },
   kur: () => {
     const v = [null, null, null], names = ['1. rakam', '2. rakam', 'Çarpan']; let cur = 0;
     const draw = () => { $$('[data-s]').forEach((b, i) => { b.setAttribute('aria-pressed', i === cur); b.textContent = v[i] ? `${names[i]}: ${v[i]}` : names[i]; }); $('#res').innerHTML = resistor([...v, 'altın']); };
@@ -3118,6 +3176,143 @@ const BIND = {
   }
 };
 VIEW.oku = VIEW.num; BIND.oku = BIND.num;
+
+/* ---------- Hesap makinesi: yalnız "Hesapla" (num) sorularında, alttan açılan panel. XP'den düşmez. ---------- */
+// calc: küçük, güvenli ifade çözücü (özyinelemeli iniş; eval yok). Türkçe virgül, SI önekleri (4,7k), paralel ∥ (a∥b = ab/(a+b); ×/÷ önceliğinde, soldan),
+// ×10^n, √, ², π, Ans, örtük çarpma (2π). Sözdizimi hatasında NaN, tanımsız işlemde (sıfıra bölme, negatif kök) ±Infinity döner; hiç fırlatmaz.
+const SIP = { G: 1e9, M: 1e6, k: 1e3, m: 1e-3, µ: 1e-6, n: 1e-9, p: 1e-12 };
+function calc(s, ans = 0) {
+  const A = { '-': '−', '*': '×', x: '×', '·': '×', '/': '÷', ':': '÷', '|': '∥', μ: 'µ', u: 'µ', K: 'k' };
+  const T = (String(s).match(/\d+(?:[.,]\d*)?|[.,]\d+|Ans|\S/g) || []).map(t => A[t] || t); let i = 0;
+  const eat = t => T[i] === t && ++i, no = () => { throw 0; };
+  const expr = () => { let v = term(); for (;;) if (eat('+')) v += term(); else if (eat('−')) v -= term(); else return v; };
+  const term = () => { let v = unary(), b; for (;;) {
+    if (eat('×')) v *= unary(); else if (eat('÷')) { b = unary(); v = b ? v / b : Infinity; }
+    else if (eat('∥')) { b = unary(); v = v + b ? v * b / (v + b) : v || b ? Infinity : 0; }
+    else if (/^([(π√]|Ans$)/.test(T[i] ?? '')) v *= unary(); else return v; } }; // örtük çarpma: 2π, 3(1+2), 2√2; sayı ardına sayı hata
+  const unary = () => eat('−') ? -unary() : eat('+') ? unary() : power();
+  const power = () => { const b = post(); return eat('^') ? b ** unary() : b; };
+  const post = () => { let v = prim(); for (;;) if (eat('²')) v *= v; else if (Object.hasOwn(SIP, T[i] ?? '')) v *= SIP[T[i++]]; else return v; };
+  const prim = () => { const t = T[i++] ?? '';
+    if (t === '(') { const v = expr(); if (!eat(')') && i < T.length) no(); return v; } // sondaki eksik ) kendiliğinden kapanır
+    if (t === '√') { const v = unary(); return v < 0 ? Infinity : Math.sqrt(v); }
+    return t === 'π' ? Math.PI : t === 'Ans' ? ans : /^[\d.,]/.test(t) ? +t.replace(',', '.') : no(); };
+  if (!T.length) return NaN;
+  try { const v = expr(); return i < T.length ? NaN : Number.isNaN(v) ? Infinity : v; } catch { return NaN; }
+}
+// Biçim: düz Türkçe (6 anlamlı basamak), en uygun SI önekiyle (0,0047 → 4,7 m), çok küçük/büyükte 1,6×10⁻¹⁹.
+const hsN = (v, d = 6, g = false) => (v || 0).toLocaleString('tr-TR', { maximumSignificantDigits: d, useGrouping: g }).replace('-', '−');
+const hsSci = v => { const [m, e] = v.toExponential(5).split('e'); return `${hsN(+m)}×10${String(+e).replace(/\d|-/g, c => c === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[c])}`; };
+const hsPlain = v => !v || Math.abs(v) >= 1e-4 && Math.abs(v) < 1e9 ? hsN(v, 6, true) : hsSci(v);
+function hsSI(v) {
+  const a = Math.abs(v); if (!a || a < 1e-12 || a >= 1e12) return hsPlain(v);
+  let e = Math.max(-12, Math.min(9, Math.floor(Math.log10(a) / 3) * 3)), m = +(v / 10 ** e).toPrecision(6);
+  if (Math.abs(m) >= 1000 && e < 9) { e += 3; m /= 1000; }
+  return `${hsN(m, 6, true)} ${'pnµm kMG'[e / 3 + 4]}`.trim();
+}
+// Sonuçtan devam ederken ifadeye giren tek parça (12 basamak; negatif ya da ×10 ise parantezli).
+const hsTok = v => { const a = Math.abs(v), [m, e] = v.toExponential(11).split('e'), s = a && (a < 1e-6 || a >= 1e12) ? `${hsN(Math.abs(+m), 12)}×10^${+e < 0 ? '−' : ''}${Math.abs(e)}` : hsN(a, 12); return v < 0 || s.includes('^') ? `(${v < 0 ? '−' : ''}${s})` : s; };
+const hsPretty = s => esc(s).replace(/×10\^(−?[\d,]*)/g, (_, e) => `×10<sup>${e || '<i class="ph">n</i>'}</sup>`);
+const HSB = `<button type="button" class="hsb" id="hsb" aria-expanded="false" aria-controls="hs" aria-label="Hesap makinesi">${line24('<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path fill="var(--led)" d="M8 6h8v3.5H8z"/><path d="M8.5 13.5h0M12 13.5h0M15.5 13.5h0M8.5 17.5h0M12 17.5h0M15.5 17.5h0" stroke-width="2.6"/>')}<span aria-hidden="true">Hesap</span></button>`;
+// [tuş, ekran okuyucu adı, sınıf, yazı]
+const HSKEYS = [['C', 'temizle', 'c'], ['(', 'parantez aç', 'op'], [')', 'parantez kapa', 'op'], ['∥', 'paralel', 'op'], ['÷', 'bölü', 'op'], ['⌫', 'sil', 'c', line24('<path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/>')],
+  ['7'], ['8'], ['9'], ['×', 'çarpı', 'op'], ['√', 'karekök', 'fn'], ['²', 'kare', 'fn', 'x²'],
+  ['4'], ['5'], ['6'], ['−', 'eksi', 'op'], ['π', 'pi', 'fn'], ['inv', 'bir bölü x', 'fn', '1/x'],
+  ['1'], ['2'], ['3'], ['+', 'artı', 'op'], ['e', 'çarpı on üzeri', 'fn w2', '×10ⁿ'],
+  ['0', '', 'w2'], [',', 'virgül'], ['=', 'eşittir', 'eq w3']];
+const hsKeyHtml = ([k, l, c = '', x = k]) => `<button type="button" class="hk ${c}" data-k="${k}"${l ? ` aria-label="${l}"` : ''}>${x}</button>`;
+document.body.insertAdjacentHTML('beforeend', `<section id="hs" class="hs" role="dialog" aria-labelledby="hst" tabindex="-1" hidden><div class="hsg" aria-hidden="true"><i></i></div>
+  <header><h2 id="hst">Hesap makinesi</h2><button type="button" class="btn" id="hsw">Cevaba yaz</button><button type="button" class="hsc" id="hsx" aria-label="Kapat">${ICON.x}</button></header>
+  <div class="hsd"><div class="hse" id="hse" role="textbox" aria-readonly="true" aria-label="İşlem"></div><div class="hsv"><span id="hsp" aria-hidden="true"></span><output id="hsr" aria-live="polite"></output><span id="hss"></span></div></div>
+  <div class="hsh" id="hsh" role="group" aria-label="Son hesaplar"></div>
+  <div class="hsk si" role="group" aria-label="SI önekleri">${[['G', 'giga'], ['M', 'mega'], ['k', 'kilo'], ['m', 'mili'], ['µ', 'mikro'], ['n', 'nano'], ['p', 'piko']].map(([k, l]) => hsKeyHtml([k, l, 'pf'])).join('')}</div>
+  <div class="hsk" role="group" aria-label="Tuşlar">${HSKEYS.map(hsKeyHtml).join('')}</div></section>`);
+const hs = document.getElementById('hs'), HSOP = /^[+−×÷∥]$/;
+let HS = null; // { id: soru, t: parçalar, hist: son 3 hesap, v: son sonuç, done: = basıldı mı }; aynı soruya dönünce korunur
+function hsOpen() {
+  const id = C.queue[0], b = $('#hsb');
+  if (HS?.id !== id) HS = { id, t: [], hist: [], v: NaN, done: false };
+  hs.hidden = false; hs.style.transform = ''; hsTab = false; b.setAttribute('aria-expanded', 'true'); hsDraw();
+  document.documentElement.classList.add('hson'); document.documentElement.style.setProperty('--hsh', hs.offsetHeight + 'px');
+  hs.focus({ preventScroll: true }); $('.num').scrollIntoView({ block: 'nearest' }); // cevap kutusu panelin üstünde görünür kalır
+}
+function hsClose(back = true) {
+  if (hs.hidden) return;
+  hs.hidden = true; document.documentElement.classList.remove('hson');
+  const b = $('#hsb'); if (b) { b.setAttribute('aria-expanded', 'false'); if (back) b.focus({ preventScroll: true }); }
+}
+function hsDraw() {
+  const h = HS, e = h.t.join(''), v = h.done ? h.v : calc(e), ok = Number.isFinite(v), x = $('#hse', hs), r = $('#hsr', hs), hh = $('#hsh', hs);
+  x.innerHTML = e ? hsPretty(e) : '<span class="ph">0</span>'; x.scrollLeft = 1e6;
+  $('#hsp', hs).textContent = !h.done && ok ? '= ' + hsPlain(v) : '';
+  r.textContent = h.done ? ok ? '= ' + hsPlain(v) : Number.isNaN(v) ? 'Hata' : 'Tanımsız' : ''; r.classList.toggle('err', h.done && !ok);
+  const si = ok ? hsSI(v) : ''; $('#hss', hs).textContent = si !== hsPlain(v) ? si : '';
+  $('#hsw', hs).disabled = !ok;
+  const hl = h.hist.map((y, i) => `<button type="button" class="hhi" data-h="${i}" aria-label="${esc(y.e)} eşittir ${hsPlain(y.v)}, sonucu kullan">${hsPretty(y.e)} = <b>${hsPlain(y.v)}</b></button>`).join('') || '<p class="note">Son 3 hesabın burada durur.</p>';
+  if (hh._h !== hl) hh.innerHTML = hh._h = hl;
+}
+function hsEq() {
+  const h = HS, e = h.t.join(''); if (!e) return;
+  h.v = calc(e); h.done = true;
+  if (Number.isFinite(h.v) && h.hist[0]?.e !== e) h.hist = [{ e, v: h.v }, ...h.hist].slice(0, 3);
+}
+function hsKey(k) {
+  const h = HS, t = h.t;
+  snd(k === '=' ? 'esit' : 'tus'); buzz(5);
+  if (h.done && k !== '=') { // sonuçtan sonra: rakam yeni işlem başlatır, işlem tuşu sonuçla devam eder, ⌫ işlemi düzenler
+    h.done = false;
+    if (k !== '⌫') { t.length = 0; if (!/^[\d,(π√C]$/.test(k) && Number.isFinite(h.v)) t.push(hsTok(h.v)); }
+  }
+  const L = t[t.length - 1] ?? '', open = /^$|[(√^]$/.test(L) || HSOP.test(L);
+  if (/^\d$/.test(k)) t.push(k);
+  else if (k === ',') { let j = t.length; while (j && /^[\d,]+$/.test(t[j - 1])) j--; const run = t.slice(j).join(''); if (!run.includes(',')) t.push(...run ? [','] : ['0', ',']); }
+  else if (HSOP.test(k)) { if (k === '−' ? !/[−+]$/.test(L) : !open) t.push(k); else if (HSOP.test(L) && !(k === '−' && /[×÷∥]/.test(L))) t[t.length - 1] = k; }
+  else if (k === '(' || k === 'π' || k === '√') t.push(k);
+  else if (k === ')') { if (!open && t.filter(y => y === '(').length > t.filter(y => y === ')').length) t.push(k); }
+  else if (k === '²' || k in SIP) { if (!open) Object.hasOwn(SIP, L) && k !== '²' ? t[t.length - 1] = k : t.push(k); }
+  else if (k === 'e') { if (!L.endsWith('^')) { if (open) t.push('1'); t.push('×10^'); } }
+  else if (k === 'inv') { if (t.length) t.splice(0, t.length, '1', '÷', '(', ...t, ')'); }
+  else if (k === '⌫') t.pop();
+  else if (k === 'C') { t.length = 0; h.v = NaN; }
+  else if (k === '=') hsEq();
+  hsDraw();
+}
+function hsFlash(b) { b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), 140); }
+function hsWrite() { // sonucu Türkçe virgülle cevap kutusuna yazar (6 anlamlı basamak, ±%2 toleransın çok içinde), Kontrol et açılır
+  if (!HS.done) hsEq();
+  const v = HS.v, n = $('#n'); hsDraw(); if (!Number.isFinite(v) || !n) return;
+  n.value = hsN(v); n.dispatchEvent(new Event('input')); buzz(8);
+  hsClose(false); n.focus();
+}
+hs.onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.k) { if (!e.detail) hsFlash(b); hsKey(b.dataset.k); }
+  else if (b.dataset.h) { const v = HS.hist[+b.dataset.h].v, t = HS.t, L = t[t.length - 1] ?? ''; snd('tus'); buzz(5); // geçmiş: sonucu ifadeye koyar
+    if (HS.done || !(/[(√^]$/.test(L) || HSOP.test(L))) t.length = 0; t.push(hsTok(v)); HS.done = false; hsDraw(); }
+  else if (b.id === 'hsx') hsClose();
+  else if (b.id === 'hsw') hsWrite();
+};
+// Tutamaçtan ya da başlıktan aşağı kaydırınca kapanır.
+let hsY = null, hsTab = false; // hsTab: odak Tab ile mi geldi (öyleyse Enter/boşluk odaktaki düğmeye basar)
+hs.onpointerdown = e => {
+  hsTab = false;
+  const k = e.target.closest('.hk'); if (k) return hsFlash(k);
+  if (e.target.closest('button') || !e.target.closest('.hsg,header')) return;
+  hsY = e.clientY; hs.setPointerCapture(e.pointerId);
+};
+hs.onpointermove = e => { if (hsY !== null) hs.style.transform = `translateY(${Math.max(0, e.clientY - hsY)}px)`; };
+hs.onpointerup = hs.onpointercancel = e => { if (hsY === null) return; const d = e.clientY - hsY; hsY = null; hs.style.transform = ''; if (d > 70 && e.type === 'pointerup') hsClose(); };
+// Klavye: yalnız panel açıkken. Yazı kutusuna, panel dışındaki düğmelere ve Tab ile gelinmiş düğmeye Enter/boşluk dokunulmaz.
+const HSKB = { Enter: '=', '=': '=', Backspace: '⌫', Delete: 'C', '.': ',', '-': '−', '*': '×', x: '×', X: '×', '/': '÷', ':': '÷', '|': '∥', '^': 'e', K: 'k', u: 'µ', μ: 'µ' };
+addEventListener('keydown', e => {
+  if (hs.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Tab') hsTab = true;
+  if (e.key === 'Escape') { e.preventDefault(); return hsClose(); }
+  if (e.target.closest?.('input,textarea,select') || (e.key === 'Enter' || e.key === ' ') && e.target.closest?.('button,a') && (!hs.contains(e.target) || hsTab)) return;
+  const k = HSKB[e.key] ?? e.key, b = hs.querySelector(`.hk[data-k="${CSS.escape(k)}"]`);
+  if (!b) return;
+  e.preventDefault(); hsFlash(b); hsKey(k);
+});
 const SIMVIEW = {
   ohm: (v, r, glow) => circuit(loop(`${fmt(v.V)} V`, [['L', 'Lamba', `${fmt(v.R)} Ω`]]), { glow, flow: true }),
   led: (v, r, glow) => circuit(loop(`${fmt(v.V)} V`, [['R', 'R', `${fmt(v.R)} Ω`], ['LED', 'LED', '2 V']]), { glow, flow: true }),
@@ -3300,7 +3495,7 @@ function route() {
   if (shown) scrollMem[shown] = scrollY;
   chestLeft();
   if (repairCheck(S, dayNum())) save();
-  shown = null; termClose(false); if (document.getElementById('szo')) szClose();
+  shown = null; termClose(false); hsClose(false); if (document.getElementById('szo')) szClose();
   if (!h && needHos()) return welcome();
   // konu-: önce konu anlatımı; düğmesi ders-'e gider, geri tuşu anlatıma döner.
   if (l && unlocked(l)) return d[1] === 'konu' && l.k ? intro(l) : start(l.qs.map((_, i) => `${l.id}-${i + 1}`), l.id);
@@ -3359,13 +3554,15 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 // Kısa titreşim yalnız destekleyen telefonda (Android); iPhone Safari desteklemez, sessizce geçer.
 const buzz = ms => { if (!calm.matches) navigator.vibrate?.(ms); };
 /* ---------- Ses efektleri: Web Audio ile sentezlenir, ses dosyası yok ---------- */
-// Notalar: [frekans Hz, başlangıç s, süre s, dalga, kayma sonu Hz]. Her ses 0,8 s'nin altında ve kısık.
+// Notalar: [frekans Hz, başlangıç s, süre s, dalga, kayma sonu Hz, ses düzeyi 0–1]. Her ses 0,8 s'nin altında ve kısık.
 const SND = {
   dogru: [[784, 0, .14, 'triangle'], [1175, .08, .28, 'triangle']],
   yanlis: [[247, 0, .32, 'sine', 185]],
   bitti: [[523, 0, .16, 'triangle'], [659, .12, .16, 'triangle'], [784, .24, .16, 'triangle'], [1047, .36, .42, 'triangle']],
   seri: [[1047, 0, .12], [1319, .06, .12], [1568, .12, .12], [2093, .18, .14], [2637, .24, .32]],
-  jeton: [[988, 0, .09, 'square'], [1319, .07, .36, 'square']]
+  jeton: [[988, 0, .09, 'square'], [1319, .07, .36, 'square']],
+  tus: [[1900, 0, .022, 'triangle', 1300, .32], [190, 0, .035, 'sine', 110, .45]], // hesap makinesi tuşu: kısa, yumuşak tık (ders seslerinden kısık)
+  esit: [[1320, 0, .04, 'triangle', 0, .4], [1760, .035, .07, 'triangle', 0, .4]]
 };
 let actx = null;
 // Otomatik testlerde (webdriver) sessiz; ses testi bunu kapatıp sesleri açar.
@@ -3383,8 +3580,8 @@ function snd(name, at = 0) {
     const t0 = a.currentTime + at + .01, out = a.createGain(), lim = a.createDynamicsCompressor(); // sınırlayıcı: üst üste binen notalar patlamasın
     lim.threshold.value = -8; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .12;
     out.gain.value = .7; out.connect(lim); lim.connect(a.destination);
-    for (const [f, s, d, w = 'sine', f2] of n) {
-      const o = a.createOscillator(), g = a.createGain(), t = t0 + s, top = w === 'square' ? .6 : 1;
+    for (const [f, s, d, w = 'sine', f2, vol = 1] of n) {
+      const o = a.createOscillator(), g = a.createGain(), t = t0 + s, top = (w === 'square' ? .6 : 1) * vol;
       o.type = w; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
       g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(top, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d);
       o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .02);
