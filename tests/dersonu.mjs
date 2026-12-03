@@ -18,7 +18,8 @@ const init = () => {
   window.__go = h => { history.replaceState(null, '', '#' + h); route(); };
   window.__open = () => { S = parseState(localStorage.getItem(KEY), Object.keys(QUESTIONS)); __go(''); };
   // Dersi baştan sona oynar; son soruda ders sonu ekranı açılır. wrong: yanlış cevaplanacak soru sıraları.
-  window.__play = (id, wrong = []) => { __go('ders-' + id); for (let i = 0; C.queue.length; i++) { __ans(!wrong.includes(i)); if (C.queue.length) question(); else finish(); } };
+  // Her oyun dersin ilk oyunu gibi başlar (bitiş ödülü, sandık, soru XP'si); yeniden oynama kuralı tests/xptekrar.mjs'te.
+  window.__play = (id, wrong = []) => { delete S.done[id]; S.sv = S.sv.filter(q => !q.startsWith(id + '-')); __go('ders-' + id); for (let i = 0; C.queue.length; i++) { __ans(!wrong.includes(i)); if (C.queue.length) question(); else finish(); } };
 };
 const ctxOpts = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 };
 async function newPage(extra = {}) {
@@ -112,7 +113,7 @@ try {
   assert.ok(left > 14.9 * 6e4 && left <= 15 * 6e4, '15 dakikalık pencere');
   assert.match(await page.textContent('#dxo'), /başladı/);
   assert.equal(await ev(page, () => JSON.parse(localStorage.getItem('piril-v1')).dxEnd), await ev(page, () => S.dxEnd), 'kaydedildi');
-  await ev(page, () => __go('ders-1-2'));
+  await ev(page, () => { delete S.done['1-2']; S.sv = S.sv.filter(q => !q.startsWith('1-2-')); __go('ders-1-2'); }); // ilk oyun: soru XP verir
   assert.equal(await page.textContent('.top .dxb'), '2× XP · 15 dk', 'soru üst çubuğunda rozet');
   if (shots) { await page.waitForTimeout(400); await page.screenshot({ path: `${shots}/dersonu-2x-soru.png` }); }
   const dbl = await ev(page, () => { const x0 = S.xp, q = C.q; __ans(true); return [S.xp - x0, XP_Z[q.z], document.querySelector('.fb h2').textContent]; });
@@ -126,7 +127,7 @@ try {
   assert.match(await page.textContent('.dxb.home'), /^2× XP · 1[45] dk$/, 'ana ekranda rozet');
   await ev(page, () => { window.__off = 10 * 6e4; }); await page.waitForTimeout(10500); // rozet her 10 sn güncellenir
   assert.match(await page.textContent('.dxb.home'), /^2× XP · [45] dk$/, 'kalan dakika güncellenir');
-  await ev(page, () => { window.__off = 15 * 6e4 + 1000; __go('ders-1-2'); });
+  await ev(page, () => { window.__off = 15 * 6e4 + 1000; delete S.done['1-2']; S.sv = S.sv.filter(q => !q.startsWith('1-2-')); __go('ders-1-2'); });
   assert.equal(await page.locator('.dxb').count(), 0, 'süre bitince rozet yok');
   const one = await ev(page, () => { const x0 = S.xp, q = C.q; __ans(true); return [S.xp - x0, XP_Z[q.z]]; });
   assert.equal(one[0], one[1], 'süre bitince normal XP');
