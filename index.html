@@ -389,6 +389,9 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .hse::-webkit-scrollbar{display:none}
 .hse sup{font-size:.62em;line-height:0}
 .hse .ph{opacity:.45}
+.hse{cursor:text}
+.hse .cr{display:inline-block;width:2px;height:1.05em;margin:0 -1px;vertical-align:-.12em;border-radius:1px;background:var(--led);animation:crb 1.06s steps(1) infinite}
+@keyframes crb{50%{opacity:0}}
 .hsv{display:flex;align-items:baseline;justify-content:flex-end;flex-wrap:wrap;gap:2px 10px;min-height:38px}
 #hsp{font-size:22px;opacity:.6}
 #hsr{font:700 26px var(--mono);color:var(--led)}
@@ -3568,7 +3571,7 @@ function calc(s, ans = 0) {
   const term = () => { let v = unary(), b; for (;;) {
     if (eat('×')) v *= unary(); else if (eat('÷')) { b = unary(); v = b ? v / b : Infinity; }
     else if (eat('∥')) { b = unary(); v = v + b ? v * b / (v + b) : v || b ? Infinity : 0; }
-    else if (/^([(π√]|Ans$)/.test(T[i] ?? '')) v *= unary(); else return v; } }; // örtük çarpma: 2π, 3(1+2), 2√2; sayı ardına sayı hata
+    else if (/^([(π√]|Ans$)/.test(T[i] ?? '') || T[i - 1] === ')' && /^[\d.,]/.test(T[i] ?? '')) v *= unary(); else return v; } }; // örtük çarpma: 2π, 3(1+2), 2√2, (1+2)3, 10^(3)2; sayı ardına sayı hata
   const unary = () => eat('−') ? -unary() : eat('+') ? unary() : power();
   const power = () => { const b = post(); return eat('^') ? b ** unary() : b; };
   const post = () => { let v = prim(); for (;;) if (eat('²')) v *= v; else if (Object.hasOwn(SIP, T[i] ?? '')) v *= SIP[T[i++]]; else return v; };
@@ -3590,15 +3593,35 @@ function hsSI(v) {
   return `${hsN(m, 6, true)} ${'pnµm kMG'[e / 3 + 4]}`.trim();
 }
 // Sonuçtan devam ederken ifadeye giren tek parça (12 basamak; negatif ya da ×10 ise parantezli).
-const hsTok = v => { const a = Math.abs(v), [m, e] = v.toExponential(11).split('e'), s = a && (a < 1e-6 || a >= 1e12) ? `${hsN(Math.abs(+m), 12)}×10^${+e < 0 ? '−' : ''}${Math.abs(e)}` : hsN(a, 12); return v < 0 || s.includes('^') ? `(${v < 0 ? '−' : ''}${s})` : s; };
-const hsPretty = s => esc(s).replace(/×10\^(−?[\d,]*)/g, (_, e) => `×10<sup>${e || '<i class="ph">n</i>'}</sup>`);
+const hsTok = v => { const a = Math.abs(v), [m, e] = v.toExponential(11).split('e'), s = a && (a < 1e-6 || a >= 1e12) ? `${hsN(Math.abs(+m), 12)}×10^(${+e < 0 ? '−' : ''}${Math.abs(e)})` : hsN(a, 12); return v < 0 || s.includes('^') ? `(${v < 0 ? '−' : ''}${s})` : s; };
+const hsPretty = s => esc(s).replace(/×10\^\(([^()]*)\)/g, (_, e) => `×10<sup>${e || '<i class="ph">n</i>'}</sup>`);
+// İfade parça parça çizilir; imleç (.cr) c konumunda. Üs '×10^(' … ')' arası <sup> olur, kapatan ) görünmez.
+function hsRender(t, c, caret) {
+  let o = ''; const st = [];
+  for (let i = 0; i <= t.length; i++) {
+    if (i === c && caret) o += '<span class="cr" aria-hidden="true"></span>';
+    if (i === t.length) break;
+    const y = t[i];
+    if (y === '×10^(') { st.push(1); o += `<span data-i="${i}">×10</span><sup>`; }
+    else if (y === ')' && st.pop() === 1) o += `${t[i - 1] === '×10^(' ? '<i class="ph">n</i>' : ''}</sup>`;
+    else { if (y.endsWith('(')) st.push(0); o += `<span data-i="${i}">${hsPretty(y)}</span>`; }
+  }
+  return o + '</sup>'.repeat(st.filter(Boolean).length);
+}
+// İmleç bir üssün içindeyse kapatan ) parçasının yeri, değilse -1.
+function hsExp(t, c) {
+  const st = []; for (let i = 0; i < c; i++) { if (t[i].endsWith('(')) st.push(t[i] === '×10^(' ? i : -1); else if (t[i] === ')') st.pop(); }
+  if (!(st.at(-1) >= 0)) return -1;
+  for (let i = c, d = 0; i < t.length; i++) { if (t[i].endsWith('(')) d++; else if (t[i] === ')' && !d--) return i; }
+  return -1;
+}
 const HSB = `<button type="button" class="hsb" id="hsb" aria-expanded="false" aria-controls="hs" aria-label="Hesap makinesi">${line24('<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path fill="var(--led)" d="M8 6h8v3.5H8z"/><path d="M8.5 13.5h0M12 13.5h0M15.5 13.5h0M8.5 17.5h0M12 17.5h0M15.5 17.5h0" stroke-width="2.6"/>')}<span aria-hidden="true">Hesap</span></button>`;
 // [tuş, ekran okuyucu adı, sınıf, yazı]
 const HSKEYS = [['C', 'temizle', 'c'], ['(', 'parantez aç', 'op'], [')', 'parantez kapa', 'op'], ['∥', 'paralel', 'op'], ['÷', 'bölü', 'op'], ['⌫', 'sil', 'c', line24('<path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/>')],
   ['7'], ['8'], ['9'], ['×', 'çarpı', 'op'], ['√', 'karekök', 'fn'], ['²', 'kare', 'fn', 'x²'],
   ['4'], ['5'], ['6'], ['−', 'eksi', 'op'], ['π', 'pi', 'fn'], ['inv', 'bir bölü x', 'fn', '1/x'],
   ['1'], ['2'], ['3'], ['+', 'artı', 'op'], ['e', 'çarpı on üzeri', 'fn w2', '×10ⁿ'],
-  ['0', '', 'w2'], [',', 'virgül'], ['=', 'eşittir', 'eq w3']];
+  ['0'], [',', 'virgül'], ['lt', 'imleci sola al', 'op', line24('<path d="M15 5l-7 7 7 7"/>')], ['rt', 'imleci sağa al', 'op', line24('<path d="M9 5l7 7-7 7"/>')], ['=', 'eşittir', 'eq w2']];
 const hsKeyHtml = ([k, l, c = '', x = k]) => `<button type="button" class="hk ${c}" data-k="${k}"${l ? ` aria-label="${l}"` : ''}>${x}</button>`;
 document.body.insertAdjacentHTML('beforeend', `<section id="hs" class="hs" role="dialog" aria-labelledby="hst" tabindex="-1" hidden><div class="hsg" aria-hidden="true"><i></i></div>
   <header><h2 id="hst">Hesap makinesi</h2><button type="button" class="btn" id="hsw">Cevaba yaz</button><button type="button" class="hsc" id="hsx" aria-label="Kapat">${ICON.x}</button></header>
@@ -3610,7 +3633,7 @@ const hs = document.getElementById('hs'), HSOP = /^[+−×÷∥]$/;
 let HS = null; // { id: soru, t: parçalar, hist: son 3 hesap, v: son sonuç, done: = basıldı mı }; aynı soruya dönünce korunur
 function hsOpen() {
   const id = C.queue[0], b = $('#hsb');
-  if (HS?.id !== id) HS = { id, t: [], hist: [], v: NaN, done: false };
+  if (HS?.id !== id) HS = { id, t: [], c: 0, hist: [], v: NaN, done: false };
   hs.hidden = false; hs.style.transform = ''; hsTab = false; b.setAttribute('aria-expanded', 'true'); hsDraw();
   document.documentElement.classList.add('hson'); document.documentElement.style.setProperty('--hsh', hs.offsetHeight + 'px');
   hs.focus({ preventScroll: true }); $('.num').scrollIntoView({ block: 'nearest' }); // cevap kutusu panelin üstünde görünür kalır
@@ -3622,7 +3645,9 @@ function hsClose(back = true) {
 }
 function hsDraw() {
   const h = HS, e = h.t.join(''), v = h.done ? h.v : calc(e), ok = Number.isFinite(v), x = $('#hse', hs), r = $('#hsr', hs), hh = $('#hsh', hs);
-  x.innerHTML = e ? hsPretty(e) : '<span class="ph">0</span>'; x.scrollLeft = 1e6;
+  x.innerHTML = e ? hsRender(h.t, h.c, !h.done) : '<span class="ph">0</span>';
+  const cr = $('.cr', x); // imleç ekranda kalsın
+  if (!cr) x.scrollLeft = 1e6; else { const a = x.getBoundingClientRect(), b = cr.getBoundingClientRect(); if (b.right > a.right - 8) x.scrollLeft += b.right - a.right + 8; else if (b.left < a.left + 8) x.scrollLeft -= a.left + 8 - b.left; }
   $('#hsp', hs).textContent = !h.done && ok ? '= ' + hsPlain(v) : '';
   r.textContent = h.done ? ok ? '= ' + hsPlain(v) : Number.isNaN(v) ? 'Hata' : 'Tanımsız' : ''; r.classList.toggle('err', h.done && !ok);
   const si = ok ? hsSI(v) : ''; $('#hss', hs).textContent = si !== hsPlain(v) ? si : '';
@@ -3639,21 +3664,36 @@ function hsEq() {
 function hsKey(k) {
   const h = HS, t = h.t;
   snd(k === '=' ? 'esit' : 'tus'); buzz(5);
+  if (k === 'lt' || k === 'rt') { // imleç: parça parça sola/sağa; sonuçtan sonra işlemi düzenlemeye döner
+    if (h.done) { h.done = false; h.c = t.length; }
+    h.c = Math.max(0, Math.min(t.length, h.c + (k === 'lt' ? -1 : 1))); return hsDraw();
+  }
   if (h.done && k !== '=') { // sonuçtan sonra: rakam yeni işlem başlatır, işlem tuşu sonuçla devam eder, ⌫ işlemi düzenler
     h.done = false;
     if (k !== '⌫') { t.length = 0; if (!/^[\d,(π√C]$/.test(k) && Number.isFinite(h.v)) t.push(hsTok(h.v)); }
+    h.c = t.length;
   }
-  const L = t[t.length - 1] ?? '', open = /^$|[(√^]$/.test(L) || HSOP.test(L);
-  if (/^\d$/.test(k)) t.push(k);
-  else if (k === ',') { let j = t.length; while (j && /^[\d,]+$/.test(t[j - 1])) j--; const run = t.slice(j).join(''); if (!run.includes(',')) t.push(...run ? [','] : ['0', ',']); }
-  else if (HSOP.test(k)) { if (k === '−' ? !/[−+]$/.test(L) : !open) t.push(k); else if (HSOP.test(L) && !(k === '−' && /[×÷∥]/.test(L))) t[t.length - 1] = k; }
-  else if (k === '(' || k === 'π' || k === '√') t.push(k);
-  else if (k === ')') { if (!open && t.filter(y => y === '(').length > t.filter(y => y === ')').length) t.push(k); }
-  else if (k === '²' || k in SIP) { if (!open) Object.hasOwn(SIP, L) && k !== '²' ? t[t.length - 1] = k : t.push(k); }
-  else if (k === 'e') { if (!L.endsWith('^')) { if (open) t.push('1'); t.push('×10^'); } }
-  else if (k === 'inv') { if (t.length) t.splice(0, t.length, '1', '÷', '(', ...t, ')'); }
-  else if (k === '⌫') t.pop();
-  else if (k === 'C') { t.length = 0; h.v = NaN; }
+  h.c = Math.max(0, Math.min(t.length, h.c ?? t.length));
+  // Üssün içinde yalnız rakam, virgül ve baştaki eksi kalır; başka tuş önce üsten çıkar (eski davranış: 1,6×10^−19×2).
+  const xe = hsExp(t, h.c);
+  if (xe >= 0 && !/^[\d,⌫C=]$|^inv$|^e$/.test(k) && !(k === '−' && t[h.c - 1] === '×10^(')) h.c = xe + 1;
+  const ins = (...y) => { t.splice(h.c, 0, ...y); h.c += y.length; };
+  const L = t[h.c - 1] ?? '', open = /^$|[(√^]$/.test(L) || HSOP.test(L);
+  if (/^\d$/.test(k)) ins(k);
+  else if (k === ',') { let a = h.c, b = h.c; while (a && /^[\d,]+$/.test(t[a - 1])) a--; while (b < t.length && /^[\d,]+$/.test(t[b])) b++; const run = t.slice(a, b).join(''); if (!run.includes(',')) ins(...h.c > a ? [','] : ['0', ',']); }
+  else if (HSOP.test(k)) { if (k === '−' ? !/[−+]$/.test(L) : !open) ins(k); else if (HSOP.test(L) && !(k === '−' && /[×÷∥]/.test(L))) t[h.c - 1] = k; }
+  else if (k === '(' || k === 'π' || k === '√') ins(k);
+  else if (k === ')') { if (!open && t.filter(y => y.endsWith('(')).length > t.filter(y => y === ')').length) ins(k); }
+  else if (k === '²' || k in SIP) { if (!open) Object.hasOwn(SIP, L) && k !== '²' ? t[h.c - 1] = k : ins(k); }
+  else if (k === 'e') { if (xe < 0) { if (open) ins('1'); ins('×10^(', ')'); h.c--; } } // imleç üssün içinde kalır
+  else if (k === 'inv') { if (t.length) { t.splice(0, t.length, '1', '÷', '(', ...t, ')'); h.c = t.length; } }
+  else if (k === '⌫') { if (h.c) {
+    const y = t[h.c - 1];
+    if (y === ')' && hsExp(t, h.c - 1) === h.c - 1) h.c--; // üssün kapanışı silinmez, imleç üsse girer
+    else if (y === '×10^(') { const z = hsExp(t, h.c); t.splice(z, 1); t.splice(--h.c, 1); } // üs kalkar, içindeki rakamlar kalır
+    else t.splice(--h.c, 1);
+  } }
+  else if (k === 'C') { t.length = 0; h.c = 0; h.v = NaN; }
   else if (k === '=') hsEq();
   hsDraw();
 }
@@ -3672,10 +3712,18 @@ function hsWrite() { // sonucu Türkçe virgülle cevap kutusuna yazar (6 anlaml
 hs.onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.k) { if (!e.detail) hsFlash(b); hsKey(b.dataset.k); }
-  else if (b.dataset.h) { const v = HS.hist[+b.dataset.h].v, t = HS.t, L = t[t.length - 1] ?? ''; snd('tus'); buzz(5); // geçmiş: sonucu ifadeye koyar
-    if (HS.done || !(/[(√^]$/.test(L) || HSOP.test(L))) t.length = 0; t.push(hsTok(v)); HS.done = false; hsDraw(); }
+  else if (b.dataset.h) { const v = HS.hist[+b.dataset.h].v, t = HS.t; HS.c = Math.min(HS.c ?? t.length, t.length); const L = t[HS.c - 1] ?? ''; snd('tus'); buzz(5); // geçmiş: sonucu ifadeye koyar
+    if (HS.done || !(/[(√^]$/.test(L) || HSOP.test(L))) { t.length = 0; HS.c = 0; } t.splice(HS.c, 0, hsTok(v)); HS.c++; HS.done = false; hsDraw(); }
   else if (b.id === 'hsx') hsClose();
   else if (b.id === 'hsw') hsWrite();
+};
+// İşlem satırına dokununca imleç en yakın parça sınırına gider.
+$('#hse', hs).onclick = e => {
+  const h = HS, t = h.t; if (!t.length) return;
+  const sp = e.target.closest?.('[data-i]'), x = $('#hse', hs);
+  if (sp) { const r = sp.getBoundingClientRect(); h.c = +sp.dataset.i + (e.clientX > r.left + r.width / 2 ? 1 : 0); }
+  else { const f = x.querySelector('[data-i]'); h.c = f && e.clientX < f.getBoundingClientRect().left ? 0 : t.length; }
+  h.done = false; buzz(5); hsDraw();
 };
 // Tutamaçtan ya da başlıktan aşağı kaydırınca kapanır.
 let hsY = null, hsTab = false; // hsTab: odak Tab ile mi geldi (öyleyse Enter/boşluk odaktaki düğmeye basar)
@@ -3688,7 +3736,7 @@ hs.onpointerdown = e => {
 hs.onpointermove = e => { if (hsY !== null) hs.style.transform = `translateY(${Math.max(0, e.clientY - hsY)}px)`; };
 hs.onpointerup = hs.onpointercancel = e => { if (hsY === null) return; const d = e.clientY - hsY; hsY = null; hs.style.transform = ''; if (d > 70 && e.type === 'pointerup') hsClose(); };
 // Klavye: yalnız panel açıkken. Yazı kutusuna, panel dışındaki düğmelere ve Tab ile gelinmiş düğmeye Enter/boşluk dokunulmaz.
-const HSKB = { Enter: '=', '=': '=', Backspace: '⌫', Delete: 'C', '.': ',', '-': '−', '*': '×', x: '×', X: '×', '/': '÷', ':': '÷', '|': '∥', '^': 'e', K: 'k', u: 'µ', μ: 'µ' };
+const HSKB = { ArrowLeft: 'lt', ArrowRight: 'rt', Enter: '=', '=': '=', Backspace: '⌫', Delete: 'C', '.': ',', '-': '−', '*': '×', x: '×', X: '×', '/': '÷', ':': '÷', '|': '∥', '^': 'e', K: 'k', u: 'µ', μ: 'µ' };
 addEventListener('keydown', e => {
   if (hs.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Tab') hsTab = true;

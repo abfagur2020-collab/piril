@@ -80,9 +80,29 @@ try {
   assert.equal(await page.isDisabled('#hsw'), true, 'hatada Cevaba yaz kapalı');
   // ×10ⁿ, negatif üs, ⌫
   await press(['C', '1', ',', '6', 'e', '−', '1', '9']);
-  assert.equal(await page.innerHTML('#hse'), '1,6×10<sup>−19</sup>');
+  assert.equal(await page.textContent('#hse'), '1,6×10−19');
+  assert.equal(await page.textContent('#hse sup'), '−19');
+  assert.equal(await page.locator('#hse sup .cr').count(), 1, 'imleç üssün içinde');
   assert.match(await page.textContent('#hsp'), /1,6×10⁻¹⁹/);
   await press(['⌫', '⌫', '⌫', '⌫']); assert.equal(await page.textContent('#hse'), '1,6');
+  // İmleç: ▶ üsten çıkar, rakam artık üsse girmez (10^5 sonra 2 → 10⁵·2); ◀ ile ortaya gidip araya yazılır, ⌫ imlecin solunu siler
+  await press(['C', 'e', '5', 'rt', '+', '2']);
+  assert.equal(await page.textContent('#hse sup'), '5'); assert.equal(await page.textContent('#hse'), '1×105+2');
+  await press(['=']); assert.equal(await page.textContent('#hsr'), '= 100.002');
+  await press(['C', '1', '0', 'e', '3', 'rt', '2', '=']); assert.equal(await page.textContent('#hsr'), '= 20.000', '10×10³ sonra 2 → ×2');
+  await press(['C', '1', '2', '3', 'lt', 'lt', '9']); assert.equal(await page.textContent('#hse'), '1923');
+  assert.equal(await page.evaluate(() => HS.c), 2);
+  await press(['⌫']); assert.equal(await page.textContent('#hse'), '123');
+  await press(['lt', 'lt', 'lt', 'lt', '5']); assert.equal(await page.textContent('#hse'), '5123', 'en başa kadar gider, taşmaz');
+  // İşlem tuşu üssü kendiliğinden kapatır (eski alışkanlık): 2×10^3×2 = 4000
+  await press(['C', '2', 'e', '3', '×', '2', '=']); assert.equal(await page.textContent('#hsr'), '= 4.000');
+  // Sonuçtan sonra ◀ işlemi düzenlemeye döndürür
+  await press(['lt', '1', '=']); assert.equal(await page.textContent('#hsr'), '= 24.000', '2×10³×2 → araya 1: ×12');
+  // Klavye okları ve ekrana dokunma
+  await press(['C', '4', '5', '6']); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); await page.keyboard.type('0');
+  assert.equal(await page.textContent('#hse'), '4056');
+  await page.click('#hse [data-i="0"]', { position: { x: 1, y: 5 } }); assert.equal(await page.evaluate(() => HS.c), 0);
+  await page.keyboard.press('ArrowRight'); assert.equal(await page.evaluate(() => HS.c), 1);
   await press(['C', '1', '6', 'inv', '=']); assert.equal(await page.textContent('#hsr'), '= 0,0625');
   await press(['C', '2', '²', '+', '√', '9', '=']); assert.equal(await page.textContent('#hsr'), '= 7');
   // Klavye (panel açıkken)
