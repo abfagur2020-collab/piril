@@ -77,7 +77,7 @@ await page.screenshot({ path: path.join(path.dirname(src), '..', 'shots', 'hesap
 
 // 3. Soru çözünce birkaç saniye içinde otomatik yedek
 const w0 = await page.evaluate(() => window.__writes);
-await page.evaluate(() => location.hash = 'ders-1-1'); await page.waitForFunction(() => C && C.q);
+await page.evaluate(() => { delete S.done['1-1']; S.sv = S.sv.filter(q => !q.startsWith('1-1-')); location.hash = 'ders-1-1'; }); await page.waitForFunction(() => C && C.q); // ilk kez çözülen ders: doğru cevap XP verir
 const q = await page.evaluate(() => ({ t: C.q.t, a: C.q.a }));
 ok(q.t === 'mc', 'ilk soru çoktan seçmeli');
 await page.click(`.opt[data-i="${q.a}"]`); await page.click('#ok');

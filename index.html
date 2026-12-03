@@ -678,6 +678,8 @@ dd{font:700 17px/1.5 var(--mono);font-variant-numeric:tabular-nums;text-align:ri
 .qds p{margin:0 0 8px;color:var(--soft);font-size:17px}
 .qds .btn{max-width:420px}
 .qdc{min-height:48px;width:100%;max-width:420px;border-radius:10px;color:var(--bad);font-weight:700;font-size:16px}
+.qdc.alt{color:var(--soft)}
+.rpl{text-align:center;max-width:320px;margin-inline:auto}
 @keyframes qdf{from{opacity:0}}
 @keyframes qdu{from{transform:translateY(100%)}}
 @keyframes tear{0%{transform:translateY(-2px);opacity:0}20%{opacity:1}100%{transform:translateY(12px);opacity:0}}
@@ -2153,11 +2155,11 @@ function addXp(s, n, today) {
 // Günlük hedef günde bir kez sayılır; hedef gün içinde değişirse de (düşürülünce hemen, yükseltilince ikinci kez değil).
 function goalTick(s, today) { if (s.day === today && s.dayXp >= s.goal && s.goalDay !== today) { s.goalDay = today; s.goalDays++; } }
 
-function record(s, id, type, right, today, z = 1, xp = XP_Z[z]) { // xp: ipucu alınınca düşük
+function record(s, id, type, right, today, z = 1, xp = XP_Z[z], replay = false) { // xp: ipucu alınınca düşük; replay: bitmiş ders yeniden çözülüyor, XP yok
   const b = s.box[id];
   if (!right) { s.box[id] = [0, today]; return 0; }
   // XP ve doğru sayaçları yalnız ilk doğru çözümde ya da Tekrar'da vadesi gelmişken; çözülmüş dersi yeniden oynamak XP vermez (gün yine sayılır).
-  const due = !!b && b[1] <= today, earn = due || !s.sv.includes(id);
+  const due = !!b && b[1] <= today, earn = !replay && (due || !s.sv.includes(id));
   if (!s.sv.includes(id)) s.sv.push(id);
   // Ders içinde de Tekrar'daki gibi sayılır, ama yalnız vadesi geldiyse; vadesi gelmemiş soru olduğu gibi kalır.
   if (due) { if (b[0] >= 3) { delete s.box[id]; s.fixed++; } else s.box[id] = [b[0] + 1, today + GAPS[b[0] + 1]]; }
@@ -2168,11 +2170,10 @@ function record(s, id, type, right, today, z = 1, xp = XP_Z[z]) { // xp: ipucu a
 }
 
 function finishLesson(s, lid, right, total, today) {
-  const was = s.done[lid]; // bitiş ödülü ilk bitişte, hatasız ödülü ilk hatasızda; yeniden oynamak ödül vermez
-  s.done[lid] = Math.max(was || 0, right);
-  const perfect = right === total && !(was >= total);
-  if (perfect) s.perfect++;
-  addXp(s, ((was === undefined ? XP_FINISH : 0) + (perfect ? XP_PERFECT : 0)) * dxMul(s), today);
+  const first = !(lid in s.done), perfect = right === total; // bitiş ve hatasız ödülü yalnız ilk bitişte; yeniden çözmek hiç XP vermez (gün yine sayılır)
+  if (perfect && !(s.done[lid] >= total)) s.perfect++; // rozet sayacı: dersin ilk hatasız bitişi (yeniden çözerken de), XP değil
+  s.done[lid] = Math.max(s.done[lid] || 0, right);
+  addXp(s, first ? (XP_FINISH + (perfect ? XP_PERFECT : 0)) * dxMul(s) : 0, today);
   // Onarma: o gün RP_N. ders bitince eski seri + bugün geri gelir. Onarma bir kaçırma hakkı gibi sayılır, hak 7 günde dolar
   // (bozulmada yeni seriyle gelen hak verilmez; yoksa seriyi koparıp onarmak bedava hak olurdu). Aynı boşlukta kopan söz de geri gelir, bugün sayılır.
   if (s.rpLost && s.rpDay === today && ++s.rpN >= RP_N) {
@@ -3363,7 +3364,7 @@ function szClose() {
 /* ---------- Soru oturumu ---------- */
 let C = null; // etkin oturum; lid yoksa Tekrar
 const KIND = { mc: 'Çoktan seçmeli', num: 'Hesapla', oku: 'Renk kodu', kur: 'Renk kodu', ariza: 'Arızayı bul', sira: 'Sırala', sim: 'Simülasyon' };
-function start(ids, lid, practice) { const t = dayNum(); C = { queue: [...ids], total: ids.length, n: 0, right: 0, lid, practice, first: !!lid && !(lid in S.done), xp0: S.xp, had: BADGES.map(b => b[2](S)), t0: t, x0: todayXp(S, t), last0: S.last, rp0: S.rpLost }; question(); }
+function start(ids, lid, practice) { const t = dayNum(); C = { queue: [...ids], total: ids.length, n: 0, right: 0, lid, practice, first: !!lid && !(lid in S.done), replay: !!lid && lid in S.done, xp0: S.xp, had: BADGES.map(b => b[2](S)), t0: t, x0: todayXp(S, t), last0: S.last, rp0: S.rpLost }; question(); }
 const answer = (v, ready = true) => { C.ans = v; $('#ok').disabled = !ready; };
 const fig = q => q.c ? `<div class="fig">${circuit(q.c)}</div>${C.fl && !q.fa ? FLOWBTN : ''}` : ''; // fa: akış cevabı gösteriyorsa ipucu cevaptan sonra
 // Akımı göster: ipucu, XP'yi etkilemez. Arıza sorusunda düğme yok; cevaptan sonra yalnız elle yazılmış q.fl gösterilir.
@@ -3705,7 +3706,7 @@ function check() {
   if (ok === null) { const e = $('#nerr'); e.textContent = 'Bunu sayı olarak okuyamadım. Yalnızca rakam yaz, örneğin 2,5.'; e.className = 'note err'; $('#n').focus(); return; }
   C.checked = true; C.queue.shift();
   const warm = id === C.wq; if (warm) C.wq = null; // ısınma sorusu: XP ve tekrar kutusu normal; ilerleme, doğru sayısı ve ders sonucu sayılmaz
-  const got = record(S, id, q.t, ok, dayNum(), q.z, xp); // kazanılan XP (çift XP dahil); çözülmüş soruda 0
+  const got = record(S, id, q.t, ok, dayNum(), q.z, xp, C.replay); // kazanılan XP (çift XP dahil); çözülmüş soruda ve yeniden çözülen derste 0
   if (ok && !warm) C.right++;
   C.combo = ok ? (C.combo || 0) + 1 : 0;
   if (ok) { if (C.combo % 3 === 0) party(C.combo); else cheer(); }
@@ -3733,7 +3734,7 @@ function check() {
   const foot = $('.foot'), hint = !ok && (q.t === 'num' || q.t === 'oku') ? clue(C.ans, q.a) : '';
   $('h1.q').innerHTML = txg(q.q); // terimler cevaptan sonra: tanımlar çoğu zaman cevabı söyler
   foot.className = 'foot ' + (ok ? 'good' : 'bad'); buzz(ok ? 12 : [20, 40, 20]);
-  foot.innerHTML = `<div class="fb">${mascot(ok ? 'iyi' : 'kotu')}<div><h2>${ok ? got ? `Doğru, +${got} XP${dx > 1 ? ' (2×)' : ''}` : 'Doğru' : 'Yanlış'}</h2>${ok && !got ? '<p class="note">Bu sorunun XP\'sini daha önce aldın.</p>' : ''}${got && C.hint ? `<p class="note">İpucu: −${XP_Z[q.z] - xp} XP</p>` : ''}${ok ? '' : `${right ? `<p><b>Doğru cevap: ${tx(right)}</b></p>` : ''}${hint ? `<p>${tx(hint)}</p>` : ''}<p>${txg(q.e)}</p>`}<code>${tx(q.f)}</code></div></div><button class="btn" id="nx">Devam</button>`;
+  foot.innerHTML = `<div class="fb">${mascot(ok ? 'iyi' : 'kotu')}<div><h2>${ok ? got ? `Doğru, +${got} XP${dx > 1 ? ' (2×)' : ''}` : 'Doğru' : 'Yanlış'}</h2>${ok && !got ? `<p class="note">${C.replay ? 'Bu dersi daha önce bitirdin; yeniden çözerken XP verilmez.' : 'Bu sorunun XP\'sini daha önce aldın.'}</p>` : ''}${got && C.hint ? `<p class="note">İpucu: −${XP_Z[q.z] - xp} XP</p>` : ''}${ok ? '' : `${right ? `<p><b>Doğru cevap: ${tx(right)}</b></p>` : ''}${hint ? `<p>${tx(hint)}</p>` : ''}<p>${txg(q.e)}</p>`}<code>${tx(q.f)}</code></div></div><button class="btn" id="nx">Devam</button>`;
   if (q.s) { $('main').insertAdjacentHTML('beforeend', `<section class="kart sol"><h2>Çözüm</h2><ol>${q.s.map(x => `<li>${tx(x)}</li>`).join('')}</ol></section>`); }
   if (q.t === 'sim' && C.miss) $('.fb h2').insertAdjacentHTML('afterend', `<p>${tx(C.miss)}</p>`);
   if (q.t === 'mc') $$('.opt.good').forEach(b => b.insertAdjacentHTML('beforeend', TICK));
@@ -3805,7 +3806,7 @@ function finish() {
   const head = lit ? `<div class="fign" role="img" aria-label="Seri ${st} gün">${IGNITE}<b>${st}</b></div><p class="igt">${st > 1 ? `Seri yandı: ${st} gün!` : 'Seri başladı!'}</p>` : mascot(wrong < 3 ? 'iyi' : 'normal');
   const goal = x >= S.goal ? (x0 < S.goal ? 'Günlük hedef tamam!' : 'Hedef tamam') : `Hedefe ${S.goal - x} XP`;
   app.innerHTML = `<main class="scr"><div class="end fin">${head}<h1 tabindex="-1">${title}</h1>
-  <p class="xpg"><span class="sr">${gain} XP kazandın</span><span aria-hidden="true">+<b id="xpn">${gain}</b> XP${C.dx ? ' <small>2×</small>' : ''}</span></p>
+  ${C.replay ? '<p class="note rpl">Bu dersi daha önce bitirdiğin için XP verilmedi. Pekiştirmek için çözdün, güzel.</p>' : `<p class="xpg"><span class="sr">${gain} XP kazandın</span><span aria-hidden="true">+<b id="xpn">${gain}</b> XP${C.dx ? ' <small>2×</small>' : ''}</span></p>`}
   <div class="gl">${bar(x, S.goal, 'Günlük hedef')}<p><span>Bugün ${x} / ${S.goal} XP</span><span>${goal}</span></p></div>
   ${fixed ? `<p class="rw rpok">${IGNITE}<span><b>Serin geri geldi!</b><small>${st} günlük seri, kaldığın yerden.</small></span></p>` : ''}
   ${top ? `<p class="rw mst">${IGNITE}<span><b>${top[0]} günlük seri!</b><small>Kilometre taşı ödülü: +${coins} bakır jeton</small></span></p>` : ''}
@@ -3819,7 +3820,7 @@ function finish() {
   focusTop();
   if (!calm.matches) { // sayaç ve hedef çubuğu eski değerden yeniye akar; azaltılmış harekette son değerler hemen görünür
     const n = $('#xpn'), i = $('.gl .bar i'), t0 = performance.now(), f = now => { const k = Math.min(1, (now - t0) / 800); n.textContent = Math.round(gain * (1 - (1 - k) ** 3)); if (k < 1 && n.isConnected) requestAnimationFrame(f); };
-    n.textContent = 0; requestAnimationFrame(f);
+    if (n) { n.textContent = 0; requestAnimationFrame(f); }
     i.style.transition = 'none'; i.style.width = pct(x0, S.goal) + '%'; i.offsetWidth; i.style.transition = ''; i.style.width = pct(x, S.goal) + '%';
   }
   if (top) setTimeout(() => party(0, `${top[0]} GÜNLÜK SERİ!`, `Kilometre taşı: +${coins} jeton`, 'ms'), 350);
@@ -3996,7 +3997,10 @@ app.addEventListener('click', e => {
   if (!b) return lockTap(e);
   if (b.disabled) return;
   if (b.classList.contains('x') && quitAsk()) return;
-  const m = /^(?:ders|konu)-(.+)$/.exec(b.dataset.go); rdy = m ? m[1] : null; // ders girişi: route "Hazır mısın?" sahnesini gösterir
+  const m = /^(?:ders|konu)-(.+)$/.exec(b.dataset.go);
+  if (m && b.classList.contains('node') && m[1] in S.done && !b.dataset.ok) return replayAsk(b); // bitmiş ders: önce sor
+  delete b.dataset.ok;
+  rdy = m ? m[1] : null; // ders girişi: route "Hazır mısın?" sahnesini gösterir
   const go = () => nav(b.dataset.go);
   buzz(8);
   if (b.classList.contains('node')) snd('ped');
@@ -4027,6 +4031,19 @@ function quitAsk() {
   return true;
 }
 let qdClose = null;
+// Bitmiş derse dokununca: yeniden çözmek istediğinden emin misin? Onaylarsa ders açılır (XP yok), vazgeçerse harita kalır.
+function replayAsk(node) {
+  if (document.getElementById('qd')) return;
+  const l = LESSONS.find(x => node.dataset.go.endsWith('-' + x.id));
+  app.insertAdjacentHTML('beforeend', `<div class="qd" id="qd"><div class="qdb"></div><section class="qds" role="dialog" aria-modal="true" aria-labelledby="qdh" aria-describedby="qdp">${mascot('normal')}
+  <h2 id="qdh">Bu dersi bitirdin</h2><p id="qdp">${l ? `<b>${tx(l.name)}</b> dersini` : 'Bu dersi'} yeniden çözmek istediğinden emin misin? Yeniden çözerken XP kazanmazsın.</p><button class="btn big" id="qdk">Yeniden çöz</button><button class="qdc alt" id="qdc">Vazgeç</button></section></div>`);
+  const qd = $('#qd'), rest = [...app.children].filter(e => e !== qd);
+  rest.forEach(e => e.inert = true);
+  qdClose = () => { qd.remove(); rest.forEach(e => e.inert = false); qdClose = null; node.isConnected && node.focus({ preventScroll: true }); };
+  $('#qdc').onclick = $('.qdb', qd).onclick = () => qdClose();
+  $('#qdk').onclick = () => { qdClose(); node.dataset.ok = '1'; node.click(); };
+  buzz(10); $('#qdk').focus();
+}
 addEventListener('keydown', e => {
   const qd = document.getElementById('qd');
   if (qd && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); return qdClose?.(); }

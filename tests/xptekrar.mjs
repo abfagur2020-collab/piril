@@ -26,11 +26,11 @@ try {
     record(s, id, 'mc', true, 101, 1); out.push(xp());           // ertesi gün vadeli: +4
     finishLesson(s, '1-1', 6, 6, 101); out.push(xp());           // ilk bitiş + hatasız: +16
     finishLesson(s, '1-1', 6, 6, 101); out.push(xp());           // yeniden: yok
-    const t = fresh(); finishLesson(t, '1-1', 4, 6, 100); finishLesson(t, '1-1', 6, 6, 100); out.push(t.xp); // 10, sonra yalnız hatasız 6
+    const t = fresh(); finishLesson(t, '1-1', 4, 6, 100); finishLesson(t, '1-1', 6, 6, 100); out.push(t.xp); // 10; sonra hatasız bitirmek de XP vermez
     out.push(s.last === 101 && s.day === 101);                    // XP'siz doğru da günü sayar
     return out;
   });
-  assert.deepEqual(a, [4, 4, 8, 8, 12, 28, 28, 16, true], 'XP bir kez');
+  assert.deepEqual(a, [4, 4, 8, 8, 12, 28, 28, 10, true], 'XP bir kez');
 
   // (b) eski kayıt ve bulut birleşmesi
   const b = await page.evaluate(() => {
@@ -60,6 +60,35 @@ try {
   assert.equal(r2.xp, r1.xp, 'ikinci oyun XP vermez');
   assert.equal(r2.chest, 0, 'ikinci oyunda sandık yok');
   assert.equal(r2.h, 'Doğru', 'XP yazmaz');
+
+  // (d) Kullanıcının bulduğu açık: ilk oyunda bir yanlış; yeniden oynayınca ne vadeli soru ne hatasız ödülü XP verir.
+  const play2 = async (id, wrong) => {
+    await page.goto(url + '#ana'); await page.goto(url + '#ders-' + id);
+    await page.waitForFunction(() => C && C.q && C.lid && C.n === 0);
+    for (let i = 0; ; i++) {
+      await page.evaluate(w => { const q = C.q; C.ans = w ? (q.t === 'mc' ? (q.a + 1) % q.o.length : q.t === 'sira' ? q.o.map((_, i) => q.o.length - 1 - i) : '999999')
+        : q.t === 'mc' || q.t === 'ariza' ? q.a : q.t === 'sira' ? q.o.map((_, i) => i) : String(q.a).replace('.', ','); check(); }, i === wrong);
+      if (!await page.evaluate(() => C.queue.length)) break;
+      await page.click('#nx');
+    }
+    return page.evaluate(() => S.xp);
+  };
+  const x1 = await play2('1-2', 0), x2 = await play2('1-2', -1);
+  assert.equal(x2, x1, 'yeniden oynanan ders hiç XP vermez (vadeli soru ve hatasız ödülü dahil)');
+
+  // (e) Bitmiş derse dokununca onay sorulur; Vazgeç haritada bırakır, Yeniden çöz dersi XP'siz açar. Bitmemiş ders sormaz.
+  await page.goto(url + '#ana'); await page.waitForSelector('.node');
+  const pad = '.node[data-go$="-1-1"]';
+  await page.click(pad); await page.waitForSelector('#qd');
+  assert.match(await page.textContent('#qd'), /yeniden çözmek istediğinden emin misin\?.*XP kazanmazsın/);
+  await page.click('#qdc'); await page.waitForTimeout(500);
+  assert.equal(await page.locator('#qd').count(), 0); assert.equal(await page.evaluate(() => location.hash), '#ana', 'vazgeç: haritada kal');
+  await page.click(pad); await page.waitForSelector('#qd'); await page.click('#qdk');
+  await page.waitForFunction(() => document.querySelector('.rdy, .kart') || (C && C.lid === '1-1'));
+  assert.notEqual(await page.evaluate(() => location.hash), '#ana', 'yeniden çöz: ders açıldı');
+  await page.goto(url + '#ana'); await page.waitForSelector('.node.next');
+  await page.click('.node.next'); await page.waitForTimeout(500);
+  assert.equal(await page.locator('#qd').count(), 0, 'bitmemiş ders sormaz');
   assert.deepEqual(errors, []);
   console.log('Hepsi geçti');
 } catch (e) { console.error('BAŞARISIZ:', e.message, errors); process.exitCode = 1; }
