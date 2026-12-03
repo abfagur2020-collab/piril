@@ -47,24 +47,36 @@ sub{font-size:.72em;line-height:0}
 .sec .tbl{margin:0}
 .scr>.sec+.sec{margin-top:4px}
 
-/* Alt gezinme: ekrandan ayrık cam hap. Seçili sekmenin arkasında kayan vurgu (.pill); basılı tutup kaydırınca vurgu
-   parmağı izleyen büyüteç gibi büyür, bırakınca yaylanarak en yakın sekmeye oturur. */
+/* Alt gezinme: Liquid Glass hap. Çok şeffaf, canlı bulanık zemin; kenarlarda ışık (rim), üstte parıltı (::before).
+   Seçili sekmede renkli cam kapsül (.pill); basılı tutup kaydırınca kapsül su damlası gibi berrak bir merceğe döner, parmağı izler,
+   bırakınca yaylanarak en yakın sekmeye oturur. Chrome'da kenarlarda gerçek kırılma: SVG yer değiştirme haritası (.lgx, navInit). */
 .navsp{flex:none;height:calc(88px + env(safe-area-inset-bottom,0px))}
-nav{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;width:min(calc(100% - 24px),460px);
-  display:grid;grid-template-columns:repeat(4,1fr);padding:5px;border-radius:999px;touch-action:none;-webkit-user-select:none;user-select:none;
-  background:var(--bg);background:color-mix(in srgb,var(--card) 70%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);
-  border:1px solid color-mix(in srgb,var(--line) 75%,transparent);box-shadow:0 10px 30px rgb(0 0 0/.18),inset 0 1px 0 rgb(255 255 255/.28)}
+nav{--rim:rgb(255 255 255/.7);--rim2:rgb(255 255 255/.28);--sheen:rgb(255 255 255/.42);
+  position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;width:min(calc(100% - 24px),460px);
+  display:grid;grid-template-columns:repeat(4,1fr);padding:5px;border-radius:999px;touch-action:none;-webkit-user-select:none;user-select:none;isolation:isolate;
+  background:var(--bg);background:linear-gradient(180deg,color-mix(in srgb,var(--card) 56%,transparent),color-mix(in srgb,var(--card) 42%,transparent));
+  -webkit-backdrop-filter:blur(20px) saturate(2) brightness(1.06);backdrop-filter:blur(20px) saturate(2) brightness(1.06);
+  box-shadow:inset 0 1px .5px var(--rim),inset 0 -1px .5px var(--rim2),inset 1px 0 .5px var(--rim2),inset -1px 0 .5px var(--rim2),
+    inset 0 0 18px rgb(255 255 255/.12),0 14px 34px rgb(0 0 0/.2),0 2px 8px rgb(0 0 0/.08)}
+nav.lgx{-webkit-backdrop-filter:url(#lgref) blur(10px) saturate(2) brightness(1.06);backdrop-filter:url(#lgref) blur(10px) saturate(2) brightness(1.06)}
+nav::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(120% 90% at 18% -10%,var(--sheen),transparent 55%),radial-gradient(80% 70% at 100% 120%,rgb(255 255 255/.14),transparent 60%);mix-blend-mode:soft-light}
 nav .pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:999px;pointer-events:none;
-  background:color-mix(in srgb,var(--ink) 11%,transparent);transform:translateX(calc(var(--x,0)*100%));
+  background:color-mix(in srgb,var(--ink) 10%,transparent);
+  box-shadow:inset 0 1px .5px rgb(255 255 255/.55),inset 0 -1px 1px rgb(0 0 0/.06),0 1px 3px rgb(0 0 0/.08);
+  transform:translateX(calc(var(--x,0)*100%));
   transition:transform .5s cubic-bezier(.25,1.35,.45,1),scale .3s cubic-bezier(.25,1.5,.45,1),background .25s,box-shadow .25s}
-nav.drag .pill{transition:scale .3s cubic-bezier(.25,1.5,.45,1),background .25s,box-shadow .25s;scale:1.14 1.22;
-  background:color-mix(in srgb,var(--card) 55%,transparent);box-shadow:0 6px 18px rgb(0 0 0/.22),inset 0 0 0 1px rgb(255 255 255/.35),inset 0 1px 1px rgb(255 255 255/.5)}
+nav.drag .pill{transition:scale .3s cubic-bezier(.25,1.5,.45,1),background .25s,box-shadow .25s;scale:1.16 1.26;
+  background:linear-gradient(180deg,rgb(255 255 255/.22),rgb(255 255 255/.06));
+  box-shadow:inset 0 0 0 1px rgb(255 255 255/.5),inset 0 2px 5px rgb(255 255 255/.55),inset 0 -3px 8px rgb(0 0 0/.12),0 10px 22px rgb(0 0 0/.24),0 0 0 .5px rgb(0 0 0/.06)}
 nav button{min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;color:var(--soft);position:relative;z-index:1;
   border-radius:999px;transition:scale .3s cubic-bezier(.25,1.5,.45,1),color .2s}
 nav button[aria-current]{color:var(--ink);font-weight:700}
-nav button.hov{scale:1.16;color:var(--ink)}
+nav button.hov{scale:1.18;color:var(--ink)}
 nav button:focus-visible{outline-offset:-3px}
 nav svg{width:24px;height:24px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav{--rim:rgb(255 255 255/.38);--rim2:rgb(255 255 255/.12);--sheen:rgb(255 255 255/.22)}}
+:root[data-theme="dark"] nav{--rim:rgb(255 255 255/.38);--rim2:rgb(255 255 255/.12);--sheen:rgb(255 255 255/.22)}
 nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radius:10px;padding:0 5px;background:var(--bad);color:var(--bg);font-size:12px;line-height:20px;text-align:center}
 @media (prefers-reduced-motion:reduce){nav .pill,nav button{transition:none}nav.drag .pill{scale:1}nav button.hov{scale:1}}
 
@@ -3108,9 +3120,33 @@ const TABS = [['ana', 'Dersler', ICON.path], ['tekrar', 'Tekrar', ICON.rep], ['p
 let navAt = -1;
 const navBar = (cur, due = dueIds(S, dayNum()).length) => `<div class="navsp" aria-hidden="true"></div><nav aria-label="Ana gezinme" style="--x:${navAt < 0 ? TABS.findIndex(t => t[0] === cur) : navAt}"><i class="pill" aria-hidden="true"></i>${TABS.map(([h, n, i]) =>
   `<button data-go="${h}" ${cur === h ? 'aria-current="page"' : ''}>${i}${n}${h === 'tekrar' && due ? `<b aria-label="${due} soru">${due}</b>` : ''}</button>`).join('')}</nav>`;
+// Liquid Glass kırılması (yalnız Chromium; Safari backdrop-filter'da SVG filtresi çizmez): kenara yakın piksel içe doğru kaydırılır,
+// cam kenarı arkadaki içeriği büker. Harita çubuğun boyutunda bir kez çizilir (R: x, G: y kayması, 128 = yerinde).
+let lgKey = '';
+function lgRefract(n) {
+  if (!SQ_NATIVE || calm.matches) return;
+  const w = Math.round(n.offsetWidth), h = Math.round(n.offsetHeight);
+  if (!w || !h) return;
+  if (lgKey !== `${w}x${h}`) {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const g = cv.getContext('2d'), im = g.createImageData(w, h), R = h / 2, band = Math.min(16, R);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const cx = Math.min(Math.max(x, R), w - R), dx = x - cx, dy = y - R, dist = Math.hypot(dx, dy), e = R - dist; // e: kenara uzaklık
+      const k = e < band ? (1 - e / band) ** 2 : 0, ux = dist ? dx / dist : 0, uy = dist ? dy / dist : 0, i = (y * w + x) * 4;
+      im.data[i] = 128 - ux * k * 127; im.data[i + 1] = 128 - uy * k * 127; im.data[i + 2] = 128; im.data[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+    let svg = document.getElementById('lgsvg');
+    if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'lgsvg'; svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;width:0;height:0;pointer-events:none'; document.body.append(svg); }
+    svg.innerHTML = `<filter id="lgref" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${cv.toDataURL()}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="22" xChannelSelector="R" yChannelSelector="G"/></filter>`;
+    lgKey = `${w}x${h}`;
+  }
+  n.classList.add('lgx');
+}
 // Dokununca vurgu yeni sekmeye kayar. Basılı tutup kaydırınca vurgu parmağı izler (büyüteç), bırakınca en yakın sekme açılır.
 function navInit() {
   const n = $('nav'); if (!n) return;
+  lgRefract(n);
   const tabs = [...n.querySelectorAll('button')], cur = tabs.findIndex(b => b.hasAttribute('aria-current'));
   requestAnimationFrame(() => requestAnimationFrame(() => n.style.setProperty('--x', cur)));
   navAt = cur;
@@ -4047,6 +4083,113 @@ function dress(th) {
   if (ic) { ic.type = 'image/svg+xml'; ic.href = 'data:image/svg+xml,' + encodeURIComponent(mascot('normal', th).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')); }
   document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content = mix(/dark/.test(m.media) ? '#0b1c1a' : '#eef3ee', th.c, th.id === 'anma' ? 0 : .06));
 }
+
+/* ---------- Sürekli köşe (iOS'taki "continuous corner", squircle) ----------
+   Stil sayfasında px köşe yarıçapı olan kurallar taranır (daire ve hap şekilleri, yani % ve 99px üstü, hariç).
+   Chrome/Android: corner-shape: superellipse(1.8) ve 1,6 kat yarıçap; tepe noktası dairesel köşeyle aynı, eğri kenara daha yumuşak yayılır.
+   Safari (iPhone) corner-shape bilmez: öğe Figma'nın köşe yumuşatma eğrisiyle (%60, iOS'a en yakın) clip-path: path() ile kırpılır;
+   kenarlık eğriye göre SVG arka plan katmanı olarak çizilir. Keskin (bulanıksız) gölge birleşime eklenir ki düğmelerin alt gölgesi kalsın. */
+// __sqPoly: testte Safari yolunu zorlar.
+const SQ_NATIVE = !window.__sqPoly && !!window.CSS?.supports?.('corner-shape', 'superellipse(1.8)'), SQ_K = 1.6, SQ_SMOOTH = .6;
+let sqSel = '';
+function sqScan() {
+  const sels = [], out = [];
+  const px = v => /^[\d.]+px$/.test(v) ? parseFloat(v) : null;
+  const walk = (rules, wrap) => { for (const r of rules) {
+    if (r.cssRules && r.conditionText !== undefined && !r.selectorText) { walk(r.cssRules, `@${r.constructor.name === 'CSSSupportsRule' ? 'supports' : 'media'} ${r.conditionText}`); continue; }
+    const br = r.style?.borderRadius; if (!br || !r.selectorText || /%|inherit|var\(/.test(br)) continue;
+    const v = br.split('/')[0].trim().split(/\s+/).map(px); if (v.some(x => x === null) || v.every(x => !x) || v.some(x => x >= 99)) continue;
+    if (/::?(before|after)|^nav\b/.test(r.selectorText)) continue;
+    sels.push(r.selectorText.split(',').map(x => x.replace(/:(hover|active|focus(-visible)?|checked|disabled|not\([^)]*\))/g, '').trim()).join(','));
+    const rule = `${r.selectorText}{corner-shape:superellipse(1.8);border-radius:${v.map(x => +(x * SQ_K).toFixed(1) + 'px').join(' ')}}`;
+    out.push(wrap ? `${wrap}{${rule}}` : rule);
+  } };
+  for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch {} }
+  sqSel = [...new Set(sels.join(',').split(',').map(x => x.trim()).filter(Boolean))].join(',');
+  if (SQ_NATIVE) { const st = document.createElement('style'); st.id = 'sqcss'; st.textContent = out.join('\n'); document.head.append(st); }
+}
+// Figma köşe yumuşatma eğrisi (figma-squircle ile aynı hesap). r: köşe yarıçapı, budget: en kısa kenarın yarısı.
+function sqCorner(r, budget) {
+  if (!r) return null;
+  r = Math.min(r, budget);
+  let sm = SQ_SMOOTH, p = (1 + sm) * r;
+  sm = Math.min(sm, budget / r - 1); p = Math.min(p, budget);
+  const rad = d => d * Math.PI / 180, arcM = 90 * (1 - sm), arc = Math.sin(rad(arcM / 2)) * r * Math.SQRT2, al = (90 - arcM) / 2;
+  const p34 = r * Math.tan(rad(al / 2)), be = 45 * sm, c = p34 * Math.cos(rad(be)), d = c * Math.tan(rad(be)), b = (p - arc - c - d) / 3, a = 2 * b;
+  return { a, b, c, d, p, arc, r };
+}
+function sqPath(w, h, [tl, tr, br, bl], x = 0, y = 0) {
+  const B = Math.min(w, h) / 2, f = n => +n.toFixed(2), [TL, TR, BR, BL] = [tl, tr, br, bl].map(r => sqCorner(r, B));
+  let s = `M${f(x + w - (TR ? TR.p : 0))} ${f(y)}`;
+  if (TR) { const { a, b, c, d, arc, r } = TR; s += `c${f(a)} 0 ${f(a + b)} 0 ${f(a + b + c)} ${f(d)}a${f(r)} ${f(r)} 0 0 1 ${f(arc)} ${f(arc)}c${f(d)} ${f(c)} ${f(d)} ${f(b + c)} ${f(d)} ${f(a + b + c)}`; }
+  s += `L${f(x + w)} ${f(y + h - (BR ? BR.p : 0))}`;
+  if (BR) { const { a, b, c, d, arc, r } = BR; s += `c0 ${f(a)} 0 ${f(a + b)} ${f(-d)} ${f(a + b + c)}a${f(r)} ${f(r)} 0 0 1 ${f(-arc)} ${f(arc)}c${f(-c)} ${f(d)} ${f(-(b + c))} ${f(d)} ${f(-(a + b + c))} ${f(d)}`; }
+  s += `L${f(x + (BL ? BL.p : 0))} ${f(y + h)}`;
+  if (BL) { const { a, b, c, d, arc, r } = BL; s += `c${f(-a)} 0 ${f(-(a + b))} 0 ${f(-(a + b + c))} ${f(-d)}a${f(r)} ${f(r)} 0 0 1 ${f(-arc)} ${f(-arc)}c${f(-d)} ${f(-c)} ${f(-d)} ${f(-(b + c))} ${f(-d)} ${f(-(a + b + c))}`; }
+  s += `L${f(x)} ${f(y + (TL ? TL.p : 0))}`;
+  if (TL) { const { a, b, c, d, arc, r } = TL; s += `c0 ${f(-a)} 0 ${f(-(a + b))} ${f(d)} ${f(-(a + b + c))}a${f(r)} ${f(r)} 0 0 1 ${f(arc)} ${f(-arc)}c${f(c)} ${f(-d)} ${f(b + c)} ${f(-d)} ${f(a + b + c)} ${f(-d)}`; }
+  return s + 'Z';
+}
+const sqDone = new WeakMap(), SQ_PROPS = ['clip-path', '-webkit-clip-path', 'border-color', 'background-image', 'background-origin', 'background-size', 'background-position', 'background-repeat', 'background-clip'];
+function sqApply(el) {
+  const w = el.offsetWidth, h = el.offsetHeight;
+  if (!w || !h) return;
+  // Süren renk geçişi ara değer okutmasın: geçiş anlık kapatılır, sonda geri açılır.
+  const c0 = getComputedStyle(el), dur = c0.transitionDuration.split(','); // geçiş kapatılmadan önce okunur; süresi 0 olan sayılmaz
+  const tp = c0.transitionProperty.split(',').filter((_, i) => parseFloat(dur[i % dur.length]) > 0).join(',');
+  el.style.setProperty('transition', 'none'); SQ_PROPS.forEach(k => el.style.removeProperty(k));
+  try { sqClip(el, w, h, tp); } finally { void el.offsetWidth; el.style.removeProperty('transition'); }
+}
+function sqClip(el, w, h, tp) {
+  const cs = getComputedStyle(el), rr = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(k => cs[`border${k}Radius`]);
+  const r = rr.map(v => /^[\d.]+px$/.test(v) ? parseFloat(v) : NaN), m = Math.min(w, h) / 2;
+  if (r.some(isNaN) || r.every(x => !x) || r.some(x => x >= m - .5)) { sqDone.set(el, ''); return; } // daire, hap ya da köşesiz
+  const sh = cs.boxShadow === 'none' ? [] : cs.boxShadow.split(/,(?![^(]*\))/).map(x => x.trim());
+  const hard = []; for (const x of sh) { if (/inset/.test(x)) continue; const n = (x.replace(/(rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)]*\)/g, '').match(/-?[\d.]+px/g) || []).map(parseFloat); if ((n[2] || 0) > 0 || (n[3] || 0) > 0) { sqDone.set(el, ''); return; } hard.push(n); } // bulanık gölge kırpılırdı: dairesel kalır
+  if (['dashed', 'dotted', 'double'].some(t => cs.borderStyle.includes(t))) { sqDone.set(el, ''); return; }
+  // Kutudan taşan çocuk (doğru şıkkın ✓ rozeti gibi) kırpılmasın: taşma varsa bu öğe dairesel köşede kalır.
+  if (!/hidden|clip/.test(cs.overflow)) {
+    const R = el.getBoundingClientRect(), neg = v => parseFloat(v) < 0;
+    for (const c of el.querySelectorAll('*')) {
+      const k = getComputedStyle(c), q = c.getBoundingClientRect();
+      const out = /absolute|fixed/.test(k.position) && [k.top, k.right, k.bottom, k.left].some(neg) || q.width && (q.left < R.left - .5 || q.top < R.top - .5 || q.right > R.right + .5 || q.bottom > R.bottom + .5);
+      if (out) { sqDone.set(el, ''); return; }
+    }
+  }
+  let d = sqPath(w, h, r); for (const [ox = 0, oy = 0] of hard) if (ox || oy) d += sqPath(w, h, r, ox, oy);
+  const bw = parseFloat(cs.borderTopWidth), bc = cs.borderTopColor, eq = ['Right', 'Bottom', 'Left'].every(k => cs[`border${k}Width`] === cs.borderTopWidth && cs[`border${k}Color`] === bc);
+  const live = cs.animationName !== 'none' || /all|border/.test(tp) || window.__sqNoRing; // renk canlı değişiyorsa gerçek kenarlık kalır, yalnız köşe kırpılır
+  if (!live && bw > 0 && eq && !/rgba\([^)]*,\s*0\)|transparent/.test(bc)) {
+    const ring = sqPath(w - bw, h - bw, r.map(x => Math.max(0, x - bw / 2)), bw / 2, bw / 2);
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'><path d='${ring}' fill='none' stroke='${bc}' stroke-width='${bw}'/></svg>`;
+    const list = v => v === 'none' ? [] : v.split(/,(?![^(]*\))/).map(x => x.trim());
+    const img = list(cs.backgroundImage);
+    el.style.borderColor = 'transparent';
+    el.style.backgroundImage = [`url("data:image/svg+xml,${encodeURIComponent(svg)}")`, ...img].join(',');
+    const keep = (k, def) => [def, ...(img.length ? list(cs[k]).slice(0, img.length) : [])].join(',');
+    el.style.backgroundOrigin = keep('backgroundOrigin', 'border-box'); el.style.backgroundClip = keep('backgroundClip', 'border-box');
+    el.style.backgroundSize = keep('backgroundSize', '100% 100%'); el.style.backgroundPosition = keep('backgroundPosition', '0 0'); el.style.backgroundRepeat = keep('backgroundRepeat', 'no-repeat');
+  }
+  el.style.clipPath = el.style.webkitClipPath = `path('${d}')`;
+  sqDone.set(el, `${w}x${h}`);
+}
+const sqRO = !SQ_NATIVE && window.ResizeObserver ? new ResizeObserver(es => es.forEach(e => { const el = e.target; if (sqDone.get(el) !== `${el.offsetWidth}x${el.offsetHeight}`) sqApply(el); })) : null;
+let sqQ = 0;
+function sqAll() { sqQ = 0; if (!sqSel) return; document.querySelectorAll(sqSel).forEach(el => { if (!sqDone.has(el)) { sqApply(el); sqRO?.observe(el); } }); }
+function sqInit() {
+  sqScan();
+  if (SQ_NATIVE || !sqSel || !window.ResizeObserver || window.__noSquircle || !CSS.supports('clip-path', 'path("M0 0")')) return;
+  new MutationObserver(ms => {
+    for (const m of ms) {
+      if (m.type === 'attributes' && sqDone.has(m.target)) sqApply(m.target); // sınıf değişti (doğru/yanlış rengi): kenarlık yeniden
+      if (m.type === 'childList') for (let e = m.target, i = 0; e && i < 4; e = e.parentElement, i++) if (sqDone.has(e)) sqApply(e); // içine taşan bir şey eklenmiş olabilir
+    }
+    sqQ ||= requestAnimationFrame(sqAll);
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => document.querySelectorAll(sqSel).forEach(el => sqDone.has(el) && sqApply(el)));
+  sqAll();
+}
+sqInit();
 const TH = theme();
 dress(TH);
 route();
