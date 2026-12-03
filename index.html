@@ -40,43 +40,51 @@ sub{font-size:.72em;line-height:0}
   min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .scr{flex:1;display:flex;flex-direction:column;gap:16px;padding-block:16px;min-width:0}
-/* Profil ve Ayarlar: her bölüm kendi kartında, başlıklar birbirinden ayrık. */
-.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+/* Profil ve Ayarlar: her bölüm kendi kartında, başlıklar birbirinden ayrık.
+   Eş merkezli köşe kuralı (tüm kartlarda): dış yarıçap = iç öğenin yarıçapı (düğme, seçici: 10) + iç boşluk. .sec 10+16 = 26. */
+.sec{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .sec h2{font-size:19px;margin-bottom:2px}
 .sec .note{margin:0}
 .sec .tbl{margin:0}
 .scr>.sec+.sec{margin-top:4px}
 
-/* Alt gezinme: Liquid Glass hap. Çok şeffaf, canlı bulanık zemin; kenarlarda ışık (rim), üstte parıltı (::before).
-   Seçili sekmede renkli cam kapsül (.pill); basılı tutup kaydırınca kapsül su damlası gibi berrak bir merceğe döner, parmağı izler,
-   bırakınca yaylanarak en yakın sekmeye oturur. Chrome'da kenarlarda gerçek kırılma: SVG yer değiştirme haritası (.lgx, navInit). */
+/* Cam katmanı (iOS 26 Liquid Glass): YALNIZ yüzen kontroller — alt bar, araç çubuğu kapat düğmeleri (.x, .hsc), açılır menü (.gpop).
+   Kartlar, listeler, birincil (sarı) düğmeler ve rozetler içerik katmanıdır: opak kalır, cam ALMAZ. Yeni yüzen kontrol eklerken aşağıdaki
+   seçici listesine ekle; cihazda "Saydamlığı azalt" açıksa en alttaki medya sorgusu hepsini opak yapar. */
+:root{--gl-edge:rgb(255 255 255/.55);--gl-hi:rgb(255 255 255/.6);--gl-lo:rgb(255 255 255/.22);--gl-sheen:rgb(255 255 255/.42);
+  --gl-bg:linear-gradient(180deg,color-mix(in srgb,var(--card) 58%,transparent),color-mix(in srgb,var(--card) 44%,transparent));
+  --gl-blur:blur(24px) saturate(180%);--gl-shadow:0 14px 34px rgb(0 0 0/.2),0 2px 8px rgb(0 0 0/.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gl-edge:rgb(255 255 255/.22);--gl-hi:rgb(255 255 255/.3);--gl-lo:rgb(255 255 255/.1);--gl-sheen:rgb(255 255 255/.22)}}
+:root[data-theme="dark"]{--gl-edge:rgb(255 255 255/.22);--gl-hi:rgb(255 255 255/.3);--gl-lo:rgb(255 255 255/.1);--gl-sheen:rgb(255 255 255/.22)}
+nav,.x,.hsc,.gpop{background:var(--card);background:var(--gl-bg);-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);border:1px solid var(--gl-edge);
+  box-shadow:inset 0 1px 1px var(--gl-hi),inset 0 -1px 1px var(--gl-lo),var(--gl-shadow)}
+
+/* Alt gezinme: yüzen cam kapsül. İçerik barın arkasından akar (bar fixed; .navsp yalnız son öğe barın üstünde durabilsin diye boşluk).
+   Seçili sekmede hap (.pill) yaylı eğriyle kayar, kayarken sıvı gibi esner (.mv); basılı tutup kaydırınca berrak merceğe döner, parmağı izler.
+   Chrome'da kenarlarda gerçek kırılma: SVG yer değiştirme haritası (.lgx, navInit). */
 .navsp{flex:none;height:calc(88px + env(safe-area-inset-bottom,0px))}
-nav{--rim:rgb(255 255 255/.7);--rim2:rgb(255 255 255/.28);--sheen:rgb(255 255 255/.42);
-  position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;width:min(calc(100% - 24px),460px);
+nav{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;width:min(calc(100% - 24px),460px);
   display:grid;grid-template-columns:repeat(4,1fr);padding:5px;border-radius:999px;touch-action:none;-webkit-user-select:none;user-select:none;isolation:isolate;
-  background:var(--bg);background:linear-gradient(180deg,color-mix(in srgb,var(--card) 56%,transparent),color-mix(in srgb,var(--card) 42%,transparent));
-  -webkit-backdrop-filter:blur(20px) saturate(2) brightness(1.06);backdrop-filter:blur(20px) saturate(2) brightness(1.06);
-  box-shadow:inset 0 1px .5px var(--rim),inset 0 -1px .5px var(--rim2),inset 1px 0 .5px var(--rim2),inset -1px 0 .5px var(--rim2),
-    inset 0 0 18px rgb(255 255 255/.12),0 14px 34px rgb(0 0 0/.2),0 2px 8px rgb(0 0 0/.08)}
-nav.lgx{-webkit-backdrop-filter:url(#lgref) blur(10px) saturate(2) brightness(1.06);backdrop-filter:url(#lgref) blur(10px) saturate(2) brightness(1.06)}
+  box-shadow:inset 0 1px 1px var(--gl-hi),inset 0 -1px 1px var(--gl-lo),inset 0 0 18px rgb(255 255 255/.1),var(--gl-shadow)}
+nav.lgx{-webkit-backdrop-filter:url(#lgref) blur(12px) saturate(180%);backdrop-filter:url(#lgref) blur(12px) saturate(180%)}
 nav::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
-  background:radial-gradient(120% 90% at 18% -10%,var(--sheen),transparent 55%),radial-gradient(80% 70% at 100% 120%,rgb(255 255 255/.14),transparent 60%);mix-blend-mode:soft-light}
+  background:radial-gradient(120% 90% at 18% -10%,var(--gl-sheen),transparent 55%),radial-gradient(80% 70% at 100% 120%,rgb(255 255 255/.14),transparent 60%);mix-blend-mode:soft-light}
 nav .pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:999px;pointer-events:none;
   background:color-mix(in srgb,var(--ink) 10%,transparent);
   box-shadow:inset 0 1px .5px rgb(255 255 255/.55),inset 0 -1px 1px rgb(0 0 0/.06),0 1px 3px rgb(0 0 0/.08);
   transform:translateX(calc(var(--x,0)*100%));
-  transition:transform .5s cubic-bezier(.25,1.35,.45,1),scale .3s cubic-bezier(.25,1.5,.45,1),background .25s,box-shadow .25s}
-nav.drag .pill{transition:scale .3s cubic-bezier(.25,1.5,.45,1),background .25s,box-shadow .25s;scale:1.16 1.26;
+  transition:transform .55s cubic-bezier(.34,1.56,.64,1),scale .3s cubic-bezier(.34,1.56,.64,1),background .25s,box-shadow .25s}
+nav .pill.mv{animation:goo .55s ease-out}
+@keyframes goo{30%{scale:1.28 .86}65%{scale:.96 1.04}}
+nav.drag .pill{transition:scale .3s cubic-bezier(.34,1.56,.64,1),background .25s,box-shadow .25s;scale:1.16 1.26;
   background:linear-gradient(180deg,rgb(255 255 255/.22),rgb(255 255 255/.06));
   box-shadow:inset 0 0 0 1px rgb(255 255 255/.5),inset 0 2px 5px rgb(255 255 255/.55),inset 0 -3px 8px rgb(0 0 0/.12),0 10px 22px rgb(0 0 0/.24),0 0 0 .5px rgb(0 0 0/.06)}
 nav button{min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;color:var(--soft);position:relative;z-index:1;
-  border-radius:999px;transition:scale .3s cubic-bezier(.25,1.5,.45,1),color .2s}
+  border-radius:999px;transition:scale .3s cubic-bezier(.34,1.56,.64,1),color .2s}
 nav button[aria-current]{color:var(--ink);font-weight:700}
 nav button.hov{scale:1.18;color:var(--ink)}
 nav button:focus-visible{outline-offset:-3px}
 nav svg{width:24px;height:24px}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav{--rim:rgb(255 255 255/.38);--rim2:rgb(255 255 255/.12);--sheen:rgb(255 255 255/.22)}}
-:root[data-theme="dark"] nav{--rim:rgb(255 255 255/.38);--rim2:rgb(255 255 255/.12);--sheen:rgb(255 255 255/.22)}
 nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radius:10px;padding:0 5px;background:var(--bad);color:var(--bg);font-size:12px;line-height:20px;text-align:center}
 @media (prefers-reduced-motion:reduce){nav .pill,nav button{transition:none}nav.drag .pill{scale:1}nav button.hov{scale:1}}
 
@@ -96,7 +104,7 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 @keyframes flick{0%{transform:scale(1) rotate(-2deg)}50%{transform:scale(.95,1.07) rotate(1.5deg)}100%{transform:scale(1.03,.97) rotate(-1deg)}}
 @keyframes ignite{0%{transform:scale(.3);filter:grayscale(1) brightness(.8)}55%{transform:scale(1.4);filter:none}100%{transform:none}}
 /* Seri hedefi (söz, 7/14/30/50 gün): 7 ve 14 gün nokta, 30 ve 50 gün bölmeli çubuk; dolu gün, bugünkü (kesik çizgili) ve kalanlar. */
-.soz,.shc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.soz,.shc{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px 14px;display:grid;gap:8px}
 .soz header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .soz h2,.shc h2{font-size:18px}
 .soz .note,.shc .note{margin:0}
@@ -292,7 +300,9 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .top{display:flex;align-items:center;gap:8px}
 .top .bar{flex:1}
 .top output{font:14px var(--mono);color:var(--soft)}
-.x{width:44px;height:44px;margin-left:-10px;display:grid;place-items:center;flex:none;border-radius:8px}
+.x{width:44px;height:44px;margin-left:-2px;display:grid;place-items:center;flex:none;border-radius:50%;--gl-shadow:0 4px 12px rgb(0 0 0/.12)}
+.x,.hsc{transition:transform .25s cubic-bezier(.34,1.56,.64,1),filter .2s}
+.x:active,.hsc:active{transform:scale(.97);filter:brightness(1.15)}
 .x svg{width:24px;height:24px}
 .kind{font:13px var(--mono);color:var(--soft)}
 .q{font-family:var(--body);font-size:20px;font-weight:600;line-height:1.35}
@@ -372,7 +382,7 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .hs header{display:flex;align-items:center;gap:8px;touch-action:none}
 .hs h2{flex:1;font-size:18px}
 .hs header .btn{width:auto;min-height:44px;font-size:15px;padding:6px 14px}
-.hsc{width:44px;height:44px;margin-right:-8px;display:grid;place-items:center;flex:none;border-radius:8px}
+.hsc{width:44px;height:44px;margin-right:-2px;display:grid;place-items:center;flex:none;border-radius:50%;--gl-shadow:0 4px 12px rgb(0 0 0/.12)}
 .hsc svg{width:24px;height:24px}
 .hsd{min-width:0;display:grid;gap:0;padding:6px 12px 8px;border-radius:12px;background:var(--lcd);color:var(--silk);font-family:var(--mono);border:1px solid color-mix(in oklch,var(--lcd) 70%,#000);box-shadow:inset 0 2px 8px rgba(0,0,0,.45)}
 .hse{min-height:28px;font-size:19px;text-align:right;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
@@ -671,7 +681,7 @@ dd{font:700 17px/1.5 var(--mono);font-variant-numeric:tabular-nums;text-align:ri
 /* Dersten çıkış onayı: alttan açılan sayfa, üzgün Pırıl kenarından bakar. */
 .qd{position:fixed;inset:0;z-index:50;display:grid;align-items:end}
 .qdb{position:absolute;inset:0;background:rgba(4,16,14,.56);animation:qdf .2s ease-out both}
-.qds{position:relative;width:100%;max-width:520px;margin:0 auto;display:grid;justify-items:center;gap:8px;text-align:center;padding:0 20px calc(18px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:linear-gradient(var(--card),var(--bg));border-top:2px solid var(--line);box-shadow:0 -14px 40px rgba(0,0,0,.3);animation:qdu .34s cubic-bezier(.2,1.25,.4,1) both}
+.qds{position:relative;width:100%;max-width:520px;margin:0 auto;display:grid;justify-items:center;gap:8px;text-align:center;padding:0 20px calc(18px + env(safe-area-inset-bottom,0px));border-radius:30px 30px 0 0;background:linear-gradient(var(--card),var(--bg));border-top:2px solid var(--line);box-shadow:0 -14px 40px rgba(0,0,0,.3);animation:qdu .34s cubic-bezier(.2,1.25,.4,1) both}
 .qds svg{width:118px;margin-top:-62px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
 .qds .tr{animation:tear 1.5s ease-in infinite}
 .qds h2{margin:0;font:800 26px/1.15 var(--disp)}
@@ -685,16 +695,24 @@ dd{font:700 17px/1.5 var(--mono);font-variant-numeric:tabular-nums;text-align:ri
 @keyframes tear{0%{transform:translateY(-2px);opacity:0}20%{opacity:1}100%{transform:translateY(12px);opacity:0}}
 @media (hover:hover) and (pointer:fine){.opt:not([disabled]):hover{border-color:var(--copper)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Saydamlığı azalt (ya da yüksek kontrast) açıksa cam katman opak ve keskin kenarlı olur. */
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  nav,nav.lgx,.x,.hsc,.gpop{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--soft)}
+  nav::before{display:none}
+  .sw{box-shadow:inset 0 0 0 2px var(--soft)}
+  .sw:checked{box-shadow:none}}
 .sel{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .sel input.sw{flex:none}
 .sel span{flex:1 1 auto;min-width:0}
 .sel select{flex:0 0 auto;max-width:100%}
 .sec .sel{flex-wrap:wrap}
-/* Açma-kapama düğmesi: gerçek onay kutusu, role=switch */
-.sw{appearance:none;-webkit-appearance:none;position:relative;width:52px;height:32px;margin:0;border-radius:16px;background:var(--line);box-shadow:inset 0 0 0 2px var(--soft);cursor:pointer;transition:background .15s}
-.sw::before{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--soft);box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
-.sw:checked{background:var(--good);box-shadow:none}
-.sw:checked::before{transform:translateX(20px);background:var(--card)}
+/* Açma-kapama: gerçek onay kutusu (role=switch), UISwitch ölçüleri 51×31, düğme 27, 2 px iç boşluk. Basılıyken düğme esner. */
+.sw{appearance:none;-webkit-appearance:none;position:relative;width:51px;height:31px;margin:0;border-radius:999px;background:color-mix(in srgb,var(--soft) 38%,transparent);cursor:pointer;transition:background-color .3s cubic-bezier(.25,1,.5,1)}
+.sw::before{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:999px;background:#fff;box-shadow:0 3px 8px rgb(0 0 0/.15),0 3px 1px rgb(0 0 0/.06),0 0 0 .5px rgb(0 0 0/.04);transition:transform .3s cubic-bezier(.25,1,.5,1),width .3s cubic-bezier(.25,1,.5,1)}
+.sw:checked{background:#34c759}
+.sw:checked::before{transform:translateX(20px)}
+.sw:active::before{width:33px}
+.sw:checked:active::before{transform:translateX(14px)}
 label.sel:has(.sw){min-height:48px;cursor:pointer}
 /* Uyarlanan zorluk: iki yanlıştan sonra Pırıl'ın notu ve ısınma sorusu etiketi */
 .nudge{display:grid;grid-template-columns:52px 1fr;gap:4px 10px;align-items:center;margin-top:10px;padding:10px 12px;border:2px solid var(--copper);border-radius:14px;background:var(--hi1)}
@@ -703,10 +721,27 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 .nudge .ipb{min-height:40px}
 .isin{color:var(--term);font-weight:700}
 .sel select{min-height:48px;min-width:150px;font:inherit;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+/* iOS açılır seçici: gerçek <select> görünmez ama formda kalır (değer, change olayı); önündeki düğme cam menüyü (.gpop) açar. gselAll. */
+.sel{position:relative}
+.sel select.gsx{position:absolute;right:0;top:50%;width:1px;height:1px;min-width:0;min-height:0;padding:0;border:0;opacity:0;pointer-events:none;clip-path:inset(50%)}
+.gsb{display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:100%;padding:0 12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);font-weight:600;text-align:left;transition:background-color .2s}
+.sel .gsb span{flex:0 1 auto}
+.gsb svg{width:16px;height:16px;flex:none;color:var(--soft)}
+.gsb[aria-expanded=true],.gsb:active{background:color-mix(in srgb,var(--ink) 13%,transparent)}
+.gpop{--gl-bg:color-mix(in srgb,var(--card) 80%,transparent);position:fixed;z-index:60;max-width:calc(100vw - 24px);padding:6px;border-radius:22px;display:grid;gap:2px;transform-origin:var(--ox,100%) var(--oy,0);animation:gpin .34s cubic-bezier(.25,1,.5,1)}
+.gpop.out{animation:gpout .16s ease-in forwards}
+@keyframes gpin{from{opacity:0;scale:.5}}
+@keyframes gpout{to{opacity:0;scale:.85}}
+.gpo{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px 0 10px;border-radius:16px;color:var(--ink);font-size:16px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.gpo svg{width:18px;height:18px;flex:none;visibility:hidden}
+.gpo[aria-selected=true]{font-weight:700}
+.gpo[aria-selected=true] svg{visibility:visible}
+.gpo:hover,.gpo:focus{outline:none;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.gpo:active{background:color-mix(in srgb,var(--ink) 15%,transparent)}
 /* Dokun-öğren: altı noktalı terim, alttan açılan kart ve Sözlük */
 .term{font:inherit;color:inherit;user-select:text;-webkit-user-select:text;text-align:inherit;display:inline;padding:0;border-radius:3px;text-decoration:underline dotted var(--term) 2px;text-underline-offset:.22em}
 .term[aria-expanded=true]{background:var(--sel)}
-.tpop{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;width:min(488px,calc(100% - 24px));display:grid;gap:8px;padding:16px;background:var(--card);border:2px solid var(--term);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28);animation:tpin .2s ease-out}
+.tpop{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;width:min(488px,calc(100% - 24px));display:grid;gap:8px;padding:16px;background:var(--card);border:2px solid var(--term);border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.28);animation:tpin .2s ease-out}
 @keyframes tpin{from{transform:translate(-50%,24px);opacity:.4}}
 .tpop[hidden]{display:none}
 .tpop:focus{outline:none}
@@ -3125,7 +3160,7 @@ const navBar = (cur, due = dueIds(S, dayNum()).length) => `<div class="navsp" ar
 // cam kenarı arkadaki içeriği büker. Harita çubuğun boyutunda bir kez çizilir (R: x, G: y kayması, 128 = yerinde).
 let lgKey = '';
 function lgRefract(n) {
-  if (!SQ_NATIVE || calm.matches) return;
+  if (!SQ_NATIVE || calm.matches || clear.matches) return;
   const w = Math.round(n.offsetWidth), h = Math.round(n.offsetHeight);
   if (!w || !h) return;
   if (lgKey !== `${w}x${h}`) {
@@ -3149,10 +3184,14 @@ function navInit() {
   const n = $('nav'); if (!n) return;
   lgRefract(n);
   const tabs = [...n.querySelectorAll('button')], cur = tabs.findIndex(b => b.hasAttribute('aria-current'));
-  requestAnimationFrame(() => requestAnimationFrame(() => n.style.setProperty('--x', cur)));
+  const old = parseFloat(n.style.getPropertyValue('--x')), pill = n.querySelector('.pill');
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    n.style.setProperty('--x', cur);
+    if (old !== cur && !calm.matches) { pill.classList.remove('mv'); void pill.offsetWidth; pill.classList.add('mv'); } // kayarken sıvı gibi esner
+  }));
   navAt = cur;
   let id = null, x0 = 0, drag = false;
-  const at = e => { const r = n.getBoundingClientRect(), w = (r.width - 10) / tabs.length; return Math.max(0, Math.min(tabs.length - 1, (e.clientX - r.left - 5) / w - .5)); };
+  const at = e => { const r = n.getBoundingClientRect(), w = (r.width - 12) / tabs.length; return Math.max(0, Math.min(tabs.length - 1, (e.clientX - r.left - 6) / w - .5)); }; // 1 px cam kenarı + 5 px iç boşluk
   const follow = e => { const f = at(e); n.style.setProperty('--x', f.toFixed(3)); tabs.forEach((b, i) => b.classList.toggle('hov', i === Math.round(f))); };
   const lift = e => { drag = true; n.classList.add('drag'); follow(e); };
   n.onpointerdown = e => { if (e.button || id !== null) return; id = e.pointerId; x0 = e.clientX; drag = false; try { n.setPointerCapture(id); } catch {} if (Math.round(at(e)) === cur) lift(e); };
@@ -3165,6 +3204,62 @@ function navInit() {
     if (i !== cur) { buzz(8); nav(tabs[i].dataset.go); } else if (!drag && !e.type.endsWith('cancel')) scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
   };
   n.onpointerup = up; n.onpointercancel = up;
+}
+// iOS tarzı açılır seçici. Her .sel içindeki <select> görünmez olur (değer ve change olayı yerinde kalır), önüne cam menüyü açan düğme konur.
+// route her ekrandan sonra çağırır: ileride bir ekrana eklenen <select> da kendiliğinden dönüşür.
+const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.5 12 5l5 4.5M7 14.5l5 4.5 5-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const GTICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let gpop = null;
+function gselAll(root = document) {
+  root.querySelectorAll('.sel select:not(.gsx)').forEach(s => {
+    const lab = s.closest('.sel').querySelector('span'), b = document.createElement('button'), v = document.createElement('span');
+    b.type = 'button'; b.className = 'gsb'; b.id = s.id + '-b'; b.setAttribute('aria-haspopup', 'listbox'); b.setAttribute('aria-expanded', 'false');
+    if (lab) { lab.id ||= s.id + '-l'; b.setAttribute('aria-labelledby', `${lab.id} ${b.id}`); }
+    b.append(v); b.insertAdjacentHTML('beforeend', CHEV);
+    const sync = () => { v.textContent = s.selectedOptions[0]?.textContent ?? ''; };
+    s.classList.add('gsx'); s.tabIndex = -1; s.setAttribute('aria-hidden', 'true');
+    s.addEventListener('change', sync); sync();
+    b.onclick = e => { e.preventDefault(); gpop?.b === b ? gselClose() : gselOpen(s, b); };
+    s.before(b); // etiketin denetimi artık düğme: yazıya dokunmak da menüyü açar
+  });
+}
+function gselOpen(s, b) {
+  gselClose(false);
+  const p = document.createElement('div'), cur = s.selectedIndex;
+  p.className = 'gpop'; p.setAttribute('role', 'listbox'); p.setAttribute('aria-labelledby', b.getAttribute('aria-labelledby') || b.id); p.tabIndex = -1;
+  const pick = i => { if (s.selectedIndex !== i) { s.selectedIndex = i; s.dispatchEvent(new Event('change', { bubbles: true })); } buzz(8); gselClose(); };
+  [...s.options].forEach((o, i) => {
+    const e = document.createElement('div'); e.className = 'gpo'; e.setAttribute('role', 'option'); e.tabIndex = -1; e.setAttribute('aria-selected', i === cur);
+    e.innerHTML = GTICK; e.append(o.textContent); e.onclick = () => pick(i); p.append(e);
+  });
+  p.onkeydown = e => {
+    const it = [...p.children], k = it.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); it[(k + (e.key === 'ArrowDown' ? 1 : it.length - 1)) % it.length].focus(); }
+    else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); it[e.key === 'Home' ? 0 : it.length - 1].focus(); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (k >= 0) pick(k); }
+    else if (e.key === 'Escape') { e.preventDefault(); gselClose(); }
+    else if (e.key === 'Tab') gselClose(false);
+  };
+  document.body.append(p);
+  // Düğmenin altına, sağ kenarına hizalı açılır; altta yer yoksa üstüne. Menü düğmeden büyüyerek çıkar (transform-origin).
+  const r = b.getBoundingClientRect(), w = Math.max(p.offsetWidth, r.width), h = p.offsetHeight;
+  const left = Math.min(Math.max(12, r.right - w), innerWidth - w - 12), up = r.bottom + 8 + h > innerHeight - 12 && r.top - 8 - h > 12;
+  p.style.cssText = `left:${left}px;top:${up ? r.top - 8 - h : r.bottom + 8}px;min-width:${r.width}px;--ox:${r.left + r.width / 2 - left}px;--oy:${up ? '100%' : '0'}`;
+  b.setAttribute('aria-expanded', 'true');
+  gpop = { p, b, y: scrollY };
+  (p.children[cur] || p.children[0]).focus({ preventScroll: true });
+  addEventListener('pointerdown', gselOut, true); addEventListener('scroll', gselQuit, { passive: true }); addEventListener('resize', gselQuit);
+}
+const gselOut = e => { if (gpop && !gpop.p.contains(e.target) && !gpop.b.contains(e.target)) gselClose(false); };
+const gselQuit = e => { if (e.type === 'resize' || Math.abs(scrollY - gpop.y) > 10) gselClose(false); }; // açılıştan önceki kaydırmanın geç gelen olayı kapatmaz
+function gselClose(back = true) {
+  if (!gpop) return;
+  const { p, b } = gpop; gpop = null;
+  removeEventListener('pointerdown', gselOut, true); removeEventListener('scroll', gselQuit); removeEventListener('resize', gselQuit);
+  b.setAttribute('aria-expanded', 'false');
+  if (back && b.isConnected) b.focus({ preventScroll: true });
+  if (calm.matches) return p.remove();
+  p.classList.add('out'); p.inert = true; setTimeout(() => p.remove(), 170);
 }
 // Üniteler açık; ünite içinde dersler sırayla açılır.
 const unlocked = l => { if (l.op) return true; const j = +l.id.split('-')[1]; return j === 1 || `${l.unit + 1}-${j - 1}` in S.done; };
@@ -3833,7 +3928,7 @@ function route() {
   if (shown) scrollMem[shown] = scrollY;
   chestLeft();
   if (repairCheck(S, dayNum())) save();
-  shown = null; termClose(false); hsClose(false); if (document.getElementById('szo')) szClose();
+  shown = null; termClose(false); hsClose(false); gselClose(false); if (document.getElementById('szo')) szClose();
   if (!h && needHos()) return welcome();
   // konu-: önce konu anlatımı; düğmesi ders-'e gider, geri tuşu anlatıma döner.
   // Pedden ya da "Sorulara başla"dan gelindiyse önce "Hazır mısın?" sahnesi; adresle açılış ve tekrar/antrenman doğrudan başlar.
@@ -3848,7 +3943,7 @@ function route() {
   shown = h === 'profil' || h === 'ayarlar' ? h : h.startsWith('tekrar') ? 'tekrar' : 'ana';
   if (shown === 'ana' && pledgeTick(S, dayNum())) save(); // seri koptuysa söz biter
   app.innerHTML = { profil: profile, ayarlar: settings, tekrar: review, ana: home }[shown]();
-  navInit();
+  navInit(); gselAll(app);
   if (shown === 'ayarlar') { bindReminder(); bindBackup(); cloudUI(); $('#hedef').onchange = e => setGoal(+e.target.value); }
   if (shown === 'ana') { bindPledge(); const pt = $('#pt'); pt.onclick = () => ptTap(pt); }
   bindSoz();
@@ -3931,7 +4026,7 @@ function welcome(step = 0) {
     if (gb.isConnected) $('#hmsg').textContent = 'Giriş tamamlanmadı. Bir daha dene ya da hesapsız başla.';
   }).catch(() => { if (gb.isConnected) { gb.textContent = ''; $('#hmsg').textContent = 'Google\'a bağlanılamadı. İnternetini kontrol et ya da hesapsız başla.'; } });
 }
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), clear = matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more)');
 // Kısa titreşim yalnız destekleyen telefonda (Android); iPhone Safari desteklemez, sessizce geçer.
 const buzz = ms => { if (!calm.matches) navigator.vibrate?.(ms); };
 /* ---------- Ses efektleri: Web Audio ile sentezlenir, ses dosyası yok ---------- */
