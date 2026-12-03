@@ -67,7 +67,7 @@ try {
   assert.ok(osc, 'her nota kısa');
 
   // (d) Profil: gerçek, erişilebilir anahtar; kapatınca çalmaz; ayar kalıcı
-  await page.goto(url + '#profil');
+  await page.goto(url + '#ayarlar');
   const sw = page.getByRole('switch', { name: 'Ses efektleri' });
   assert.equal(await sw.isChecked(), true);
   await sw.click();
@@ -82,7 +82,7 @@ try {
   await page.evaluate(() => party(3));
   assert.deepEqual(await page.evaluate(() => [window.__ac, window.__osc.length]), before, 'ayar kapalı: ses yok, bağlam kurulmaz');
   // Klavyeyle geri aç: açınca kısa bir örnek ses
-  await page.goto(url + '#profil');
+  await page.goto(url + '#ayarlar');
   const sw2 = page.getByRole('switch', { name: 'Ses efektleri' });
   await sw2.focus(); await page.keyboard.press('Space');
   assert.equal(await sw2.isChecked(), true);
@@ -121,7 +121,7 @@ try {
 
   // Ekran görüntüleri: Profil'deki ses anahtarı
   if (shots) for (const scheme of ['light', 'dark']) for (const on of [true, false]) {
-    const p = await newPage(ctx, scheme); await p.goto(url + '#profil');
+    const p = await newPage(ctx, scheme); await p.goto(url + '#ayarlar');
     await p.evaluate(on => { S.snd = on; save(); route(); }, on);
     await p.locator('#snd').scrollIntoViewIfNeeded(); await p.evaluate(() => scrollBy(0, -200));
     if (!on) await p.focus('#snd');

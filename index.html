@@ -40,16 +40,33 @@ sub{font-size:.72em;line-height:0}
   min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .scr{flex:1;display:flex;flex-direction:column;gap:16px;padding-block:16px;min-width:0}
+/* Profil ve Ayarlar: her bölüm kendi kartında, başlıklar birbirinden ayrık. */
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.sec h2{font-size:19px;margin-bottom:2px}
+.sec .note{margin:0}
+.sec .tbl{margin:0}
+.scr>.sec+.sec{margin-top:4px}
 
-/* Alt gezinme */
-nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:1px solid var(--line);
-  margin-inline:calc(-1*var(--gl)) calc(-1*var(--gr));padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--soft);position:relative}
+/* Alt gezinme: ekrandan ayrık cam hap. Seçili sekmenin arkasında kayan vurgu (.pill); basılı tutup kaydırınca vurgu
+   parmağı izleyen büyüteç gibi büyür, bırakınca yaylanarak en yakın sekmeye oturur. */
+.navsp{flex:none;height:calc(88px + env(safe-area-inset-bottom,0px))}
+nav{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;width:min(calc(100% - 24px),460px);
+  display:grid;grid-template-columns:repeat(4,1fr);padding:5px;border-radius:999px;touch-action:none;-webkit-user-select:none;user-select:none;
+  background:var(--bg);background:color-mix(in srgb,var(--card) 70%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);
+  border:1px solid color-mix(in srgb,var(--line) 75%,transparent);box-shadow:0 10px 30px rgb(0 0 0/.18),inset 0 1px 0 rgb(255 255 255/.28)}
+nav .pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:999px;pointer-events:none;
+  background:color-mix(in srgb,var(--ink) 11%,transparent);transform:translateX(calc(var(--x,0)*100%));
+  transition:transform .5s cubic-bezier(.25,1.35,.45,1),scale .3s cubic-bezier(.25,1.5,.45,1),background .25s,box-shadow .25s}
+nav.drag .pill{transition:scale .3s cubic-bezier(.25,1.5,.45,1),background .25s,box-shadow .25s;scale:1.14 1.22;
+  background:color-mix(in srgb,var(--card) 55%,transparent);box-shadow:0 6px 18px rgb(0 0 0/.22),inset 0 0 0 1px rgb(255 255 255/.35),inset 0 1px 1px rgb(255 255 255/.5)}
+nav button{min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;color:var(--soft);position:relative;z-index:1;
+  border-radius:999px;transition:scale .3s cubic-bezier(.25,1.5,.45,1),color .2s}
 nav button[aria-current]{color:var(--ink);font-weight:700}
-nav button[aria-current]::before{content:"";position:absolute;top:-1px;width:44px;height:3px;background:var(--copper)}
-nav button:focus-visible{outline-offset:-4px}
+nav button.hov{scale:1.16;color:var(--ink)}
+nav button:focus-visible{outline-offset:-3px}
 nav svg{width:24px;height:24px}
-nav b{position:absolute;top:5px;left:calc(50% + 8px);min-width:20px;border-radius:10px;padding:0 5px;background:var(--bad);color:var(--bg);font-size:12px;line-height:20px;text-align:center}
+nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radius:10px;padding:0 5px;background:var(--bad);color:var(--bg);font-size:12px;line-height:20px;text-align:center}
+@media (prefers-reduced-motion:reduce){nav .pill,nav button{transition:none}nav.drag .pill{scale:1}nav button.hov{scale:1}}
 
 /* Durum şeridi */
 .stat{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;align-items:center}
@@ -656,6 +673,9 @@ dd{font:700 17px/1.5 var(--mono);font-variant-numeric:tabular-nums;text-align:ri
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .sel{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .sel input.sw{flex:none}
+.sel span{flex:1 1 auto;min-width:0}
+.sel select{flex:0 0 auto;max-width:100%}
+.sec .sel{flex-wrap:wrap}
 /* Açma-kapama düğmesi: gerçek onay kutusu, role=switch */
 .sw{appearance:none;-webkit-appearance:none;position:relative;width:52px;height:32px;margin:0;border-radius:16px;background:var(--line);box-shadow:inset 0 0 0 2px var(--soft);cursor:pointer;transition:background .15s}
 .sw::before{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--soft);box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
@@ -2581,6 +2601,7 @@ const ICON = {
   path: line24('<circle cx="6" cy="5" r="2.5"/><circle cx="17" cy="12" r="2.5"/><circle cx="6" cy="19" r="2.5"/><path d="M8 6.5l7 4M15 13.5l-7 4"/>'),
   rep: line24('<path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/>'),
   me: line24('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>'),
+  gear: line24('<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/>'),
   x: line24('<path d="M5 5l14 14M19 5L5 19"/>'),
   seri: line24('<path stroke="var(--copper)" d="M2 12h4l2-6 4 12 4-12 2 6h4"/>'),
   xp: line24('<path fill="var(--led)" d="M7 3h10v10a5 5 0 0 1-10 0z"/><path d="M5 18h14M9.500 18v4M14.500 18v4"/>')
@@ -3082,8 +3103,32 @@ const scrollMem = {}; let shown = null;
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 /* ---------- Ekranlar ---------- */
-const navBar = (cur, due = dueIds(S, dayNum()).length) => `<nav aria-label="Ana gezinme">${[['ana', 'Dersler', ICON.path], ['tekrar', 'Tekrar', ICON.rep], ['profil', 'Profil', ICON.me]].map(([h, n, i]) =>
+// Sekmeler; navAt: son gösterilen sekmenin yeri. Yeni çubuk orada çizilir, sonra vurgu yeni sekmeye kayar.
+const TABS = [['ana', 'Dersler', ICON.path], ['tekrar', 'Tekrar', ICON.rep], ['profil', 'Profil', ICON.me], ['ayarlar', 'Ayarlar', ICON.gear]];
+let navAt = -1;
+const navBar = (cur, due = dueIds(S, dayNum()).length) => `<div class="navsp" aria-hidden="true"></div><nav aria-label="Ana gezinme" style="--x:${navAt < 0 ? TABS.findIndex(t => t[0] === cur) : navAt}"><i class="pill" aria-hidden="true"></i>${TABS.map(([h, n, i]) =>
   `<button data-go="${h}" ${cur === h ? 'aria-current="page"' : ''}>${i}${n}${h === 'tekrar' && due ? `<b aria-label="${due} soru">${due}</b>` : ''}</button>`).join('')}</nav>`;
+// Dokununca vurgu yeni sekmeye kayar. Basılı tutup kaydırınca vurgu parmağı izler (büyüteç), bırakınca en yakın sekme açılır.
+function navInit() {
+  const n = $('nav'); if (!n) return;
+  const tabs = [...n.querySelectorAll('button')], cur = tabs.findIndex(b => b.hasAttribute('aria-current'));
+  requestAnimationFrame(() => requestAnimationFrame(() => n.style.setProperty('--x', cur)));
+  navAt = cur;
+  let id = null, x0 = 0, drag = false;
+  const at = e => { const r = n.getBoundingClientRect(), w = (r.width - 10) / tabs.length; return Math.max(0, Math.min(tabs.length - 1, (e.clientX - r.left - 5) / w - .5)); };
+  const follow = e => { const f = at(e); n.style.setProperty('--x', f.toFixed(3)); tabs.forEach((b, i) => b.classList.toggle('hov', i === Math.round(f))); };
+  const lift = e => { drag = true; n.classList.add('drag'); follow(e); };
+  n.onpointerdown = e => { if (e.button || id !== null) return; id = e.pointerId; x0 = e.clientX; drag = false; try { n.setPointerCapture(id); } catch {} if (Math.round(at(e)) === cur) lift(e); };
+  n.onpointermove = e => { if (e.pointerId !== id) return; if (drag) follow(e); else if (Math.abs(e.clientX - x0) > 8) lift(e); };
+  const up = e => {
+    if (e.pointerId !== id) return;
+    id = null; n.classList.remove('drag'); tabs.forEach(b => b.classList.remove('hov'));
+    const i = e.type === 'pointercancel' ? cur : Math.round(at(e));
+    if (drag) { n.style.setProperty('--x', i); navAt = i; } // vurgu parmağın bıraktığı yerden oturur
+    if (i !== cur) { buzz(8); nav(tabs[i].dataset.go); } else if (!drag && !e.type.endsWith('cancel')) scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+  };
+  n.onpointerup = up; n.onpointercancel = up;
+}
 // Üniteler açık; ünite içinde dersler sırayla açılır.
 const unlocked = l => { if (l.op) return true; const j = +l.id.split('-')[1]; return j === 1 || `${l.unit + 1}-${j - 1}` in S.done; };
 
@@ -3163,19 +3208,26 @@ function review() {
 const badgeSvg = on => `<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="var(--${on ? 'ink' : 'soft'})" stroke-width="2"><path d="M10 4h20v16a10 10 0 0 1-20 0z" ${on ? 'fill="var(--led)"' : 'stroke-dasharray="3 3"'}/><path d="M6 31h28M15 31v7M25 31v7"/></svg>`;
 function profile() {
   const t = dayNum(), got = BADGES.filter(b => b[2](S)).length;
-  return `<main class="scr"><h1 tabindex="-1">Profil</h1><dl class="tbl"><dt>Toplam XP</dt><dd>${S.xp}</dd><dt>Bugün</dt><dd id="bugun">${todayXp(S, t)} / ${S.goal} XP</dd><dt>Seri</dt><dd>${liveStreak(S, t)} gün</dd><dt>En uzun seri</dt><dd>${S.bestStreak} gün</dd>
+  return `<main class="scr"><h1 tabindex="-1">Profil</h1>
+  <section class="sec" aria-labelledby="h-ist"><h2 id="h-ist">İstatistikler</h2><dl class="tbl"><dt>Toplam XP</dt><dd>${S.xp}</dd><dt>Bugün</dt><dd id="bugun">${todayXp(S, t)} / ${S.goal} XP</dd><dt>Seri</dt><dd>${liveStreak(S, t)} gün</dd><dt>En uzun seri</dt><dd>${S.bestStreak} gün</dd>
   <dt>Kaçırma hakkı</dt><dd>${S.freeze ? 'Var' : `${S.refill} gün sonra`}</dd><dt>Biten ders</dt><dd>${Object.keys(S.done).length} / ${LESSONS.length}</dd></dl>
-  <p class="note">Bir gün kaçırırsan serin bozulmaz. Kullandığın hak, 7 günlük seriyle geri gelir.</p>${saveOk ? '' : '<p class="note err">Bu tarayıcı kayda izin vermiyor. İlerlemen sayfa kapanınca silinir.</p>'}
-  <h2>Günlük hedef</h2><label class="sel"><span>Günde ne kadar?</span><select id="hedef">${GOALS.map(([m, x, n]) => `<option value="${x}" ${S.goal === x ? 'selected' : ''}>${m} dk · ${n} (${x} XP)</option>`).join('')}</select></label>
-  ${sozProfil()}
-  <h2>Sözlük</h2><p class="note">Derslerdeki terim ve simgelerin kısa açıklamaları. Ders metninde noktalı çizgiyle işaretli kelimeye dokunarak da açabilirsin.</p><button class="btn alt" data-go="sozluk">Sözlüğü aç</button>
-  <h2>Ses</h2><label class="sel"><span>Ses efektleri</span><input type="checkbox" role="switch" class="sw" id="snd"${S.snd ? ' checked' : ''}></label><p class="note">Doğru, yanlış, seri ve görev anlarında kısa sesler. iPhone sessiz moddaysa duyulmaz.</p>
-  <h2>Hatırlatıcı</h2><label class="sel"><span>Bildirim sıklığı</span><select id="rem">${['Kapalı', 'Her gün', '2 günde bir'].map((n, i) => `<option value="${i}" ${S.rem === i ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-  <p class="note" id="remst" aria-live="polite"></p><button class="btn" id="remizin" hidden>Bildirimlere izin ver</button><button class="btn alt" id="remtest" hidden>Deneme bildirimi gönder</button>
-  <h2>Rozetler (${got}/${BADGES.length})</h2><ul class="bdg">${BADGES.map(([n, d, f]) => `<li>${badgeSvg(f(S))}<span><b>${n}</b>${d}${f(S) ? '. Kazanıldı' : ''}</span></li>`).join('')}</ul>
-  ${FB ? '<h2>Hesap</h2><div id="hesap"></div>' : ''}<h2>Yedek</h2><p class="note">İlerlemen yalnızca bu tarayıcıda durur. Telefon değiştirmeden ya da site verisini silmeden önce yedeğini indir.</p>
+  <p class="note">Bir gün kaçırırsan serin bozulmaz. Kullandığın hak, 7 günlük seriyle geri gelir.</p></section>
+  <section class="sec">${sozProfil()}</section>
+  <section class="sec" aria-labelledby="h-rz"><h2 id="h-rz">Rozetler (${got}/${BADGES.length})</h2><ul class="bdg">${BADGES.map(([n, d, f]) => `<li>${badgeSvg(f(S))}<span><b>${n}</b>${d}${f(S) ? '. Kazanıldı' : ''}</span></li>`).join('')}</ul></section>
+  <section class="sec" aria-labelledby="h-sz"><h2 id="h-sz">Sözlük</h2><p class="note">Derslerdeki terim ve simgelerin kısa açıklamaları. Ders metninde noktalı çizgiyle işaretli kelimeye dokunarak da açabilirsin.</p><button class="btn alt" data-go="sozluk">Sözlüğü aç</button></section>
+  </main>${navBar('profil')}`;
+}
+
+function settings() {
+  return `<main class="scr"><h1 tabindex="-1">Ayarlar</h1>
+  <section class="sec" aria-labelledby="h-hd"><h2 id="h-hd">Günlük hedef</h2><label class="sel"><span>Günde ne kadar?</span><select id="hedef">${GOALS.map(([m, x, n]) => `<option value="${x}" ${S.goal === x ? 'selected' : ''}>${m} dk · ${n} (${x} XP)</option>`).join('')}</select></label></section>
+  <section class="sec" aria-labelledby="h-ses"><h2 id="h-ses">Ses</h2><label class="sel"><span>Ses efektleri</span><input type="checkbox" role="switch" class="sw" id="snd"${S.snd ? ' checked' : ''}></label><p class="note">Doğru, yanlış, seri ve görev anlarında kısa sesler. iPhone sessiz moddaysa duyulmaz.</p></section>
+  <section class="sec" aria-labelledby="h-hat"><h2 id="h-hat">Hatırlatıcı</h2><label class="sel"><span>Bildirim sıklığı</span><select id="rem">${['Kapalı', 'Her gün', '2 günde bir'].map((n, i) => `<option value="${i}" ${S.rem === i ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+  <p class="note" id="remst" aria-live="polite"></p><button class="btn" id="remizin" hidden>Bildirimlere izin ver</button><button class="btn alt" id="remtest" hidden>Deneme bildirimi gönder</button></section>
+  ${FB ? '<section class="sec" aria-labelledby="h-hs"><h2 id="h-hs">Hesap</h2><div id="hesap"></div></section>' : ''}
+  <section class="sec" aria-labelledby="h-yd"><h2 id="h-yd">Yedek</h2><p class="note">İlerlemen yalnızca bu tarayıcıda durur. Telefon değiştirmeden ya da site verisini silmeden önce yedeğini indir.</p>${saveOk ? '' : '<p class="note err">Bu tarayıcı kayda izin vermiyor. İlerlemen sayfa kapanınca silinir.</p>'}
   <button class="btn alt" id="ydown">Yedeği indir</button><button class="btn alt" id="yup">Yedeği yükle</button><input type="file" id="yfile" accept=".json,application/json" hidden>
-  <p class="note" id="yst" aria-live="polite"></p></main>${navBar('profil')}`;
+  <p class="note" id="yst" aria-live="polite"></p></section></main>${navBar('ayarlar')}`;
 }
 
 function bindReminder() {
@@ -3756,10 +3808,11 @@ function route() {
   if (pz) { const ids = byZ(+pz[1]), p = shuffle(ids.length).slice(0, 8); return start(p.map(i => ids[i]), null, true); }
   C = null;
   if (h === 'sozluk') { app.innerHTML = sozluk(); bindSozluk(app); return focusTop(); }
-  shown = h === 'profil' ? 'profil' : h.startsWith('tekrar') ? 'tekrar' : 'ana';
+  shown = h === 'profil' || h === 'ayarlar' ? h : h.startsWith('tekrar') ? 'tekrar' : 'ana';
   if (shown === 'ana' && pledgeTick(S, dayNum())) save(); // seri koptuysa söz biter
-  app.innerHTML = { profil: profile, tekrar: review, ana: home }[shown]();
-  if (shown === 'profil') { bindReminder(); bindBackup(); cloudUI(); $('#hedef').onchange = e => { setGoal(+e.target.value); $('#bugun').textContent = `${todayXp(S, dayNum())} / ${S.goal} XP`; }; }
+  app.innerHTML = { profil: profile, ayarlar: settings, tekrar: review, ana: home }[shown]();
+  navInit();
+  if (shown === 'ayarlar') { bindReminder(); bindBackup(); cloudUI(); $('#hedef').onchange = e => setGoal(+e.target.value); }
   if (shown === 'ana') { bindPledge(); const pt = $('#pt'); pt.onclick = () => ptTap(pt); }
   bindSoz();
   focusTop(scrollMem[shown] || 0);
@@ -3902,6 +3955,7 @@ app.addEventListener('change', e => { if (e.target.id !== 'snd') return; S.snd =
 // Uygulama içi geçiş. Üstteki kayıt dersin geri tuşu koruması ise (history.state.g) yerine yazılır: geçmişte ölü kayıt kalmaz.
 const nav = h => history.state?.g ? (history.replaceState(null, '', '#' + h), route()) : '#' + h === location.hash ? route() : location.hash = h;
 app.addEventListener('click', e => {
+  if (e.detail && e.target.closest('nav')) return; // dokunuş ve fare navInit'te; klavye (detail 0) burada
   const b = e.target.closest('[data-go]');
   if (!b) return lockTap(e);
   if (b.disabled) return;

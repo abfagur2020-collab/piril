@@ -102,13 +102,14 @@ try {
     await page.click('#hskip'); await page.waitForSelector('.pcb');
     assert.deepEqual(await page.evaluate(() => [S.goal, S.pledge, S.pcta]), [30, [], false]);
     assert.equal(await page.locator('.soz, .shc').count(), 0, 'söz verilmediyse takip ve öneri yok');
-    await page.goto(url + '#profil'); await page.waitForSelector('#hedef');
+    await page.goto(url + '#ayarlar'); await page.waitForSelector('#hedef');
     assert.equal(await page.inputValue('#hedef'), '30');
     assert.deepEqual(await page.$$eval('#hedef option', o => o.map(x => x.textContent)), ['3 dk · Rahat (20 XP)', '5 dk · Normal (30 XP)', '10 dk · Ciddi (60 XP)']);
     await page.selectOption('#hedef', '20');
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('piril-v1')).goal), 20);
-    assert.match(await page.textContent('.tbl'), /Bugün0 \/ 20 XP/);
-    await page.reload(); await page.waitForSelector('#hedef');
+    await page.evaluate(() => location.hash = 'profil'); await page.waitForSelector('.tbl');
+    assert.match(await page.textContent('.tbl'), /Bugün0 \/ 20 XP/, 'profil yeni hedefi gösteriyor');
+    await page.evaluate(() => location.hash = 'ayarlar'); await page.reload(); await page.waitForSelector('#hedef');
     assert.equal(await page.inputValue('#hedef'), '20');
     await home(page);
     assert.equal(await page.getAttribute('.goal .bar', 'aria-valuemax'), '20');
@@ -119,7 +120,7 @@ try {
     assert.deepEqual(await page.evaluate(() => { const s = fresh(); s.goal = 20; addXp(s, 25, 100); s.goal = 60; goalTick(s, 100); addXp(s, 40, 100); const a = s.goalDays; addXp(s, 70, 101); return [a, s.goalDays, s.goalDay]; }), [1, 2, 101]);
     // Gerçek akış: 25 XP'deyken hedef 60'tan 20'ye düşürülünce bugün hemen sayılır; geri 60'a çıkıp geçince yine bir kez
     await page.evaluate(() => { const t = dayNum(); Object.assign(S, { day: t, dayXp: 25, goal: 60, goalDays: 0, goalDay: -1 }); save(); });
-    await page.goto(url + '#profil'); await page.waitForSelector('#hedef');
+    await page.goto(url + '#ayarlar'); await page.waitForSelector('#hedef');
     await page.selectOption('#hedef', '20');
     assert.deepEqual(await page.evaluate(() => [S.goalDays, S.goalDay === dayNum(), JSON.parse(localStorage.getItem('piril-v1')).goalDays]), [1, true, 1], 'düşürülen hedef bugünü sayar');
     await page.selectOption('#hedef', '60'); await page.evaluate(() => { addXp(S, 40, dayNum()); save(); });

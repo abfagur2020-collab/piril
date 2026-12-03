@@ -47,7 +47,7 @@ const hesap = () => page.textContent('#hesap');
 
 // 1. Yapılandırmasız kopya: Hesap bölümü yok, Firebase yüklenmez
 const bos = path.join(path.dirname(tmp), 'bos.html'); fs.writeFileSync(bos, html.replace(FBLINE, 'const FB = null;'));
-await page.goto(pathToFileURL(bos).href + '#profil'); await page.waitForSelector('h1');
+await page.goto(pathToFileURL(bos).href + '#ayarlar'); await page.waitForSelector('h1');
 ok(!(await page.locator('#hesap').count()) && fbReq === 0, 'FB null: Hesap bölümü yok, Firebase yüklenmedi');
 
 // 2. Bu cihazda 10 XP, bulutta 500 XP'lik daha yeni kayıt
@@ -58,7 +58,7 @@ await page.evaluate(() => {
   const r = fresh(); r.xp = 500; r.done = { '1-1': 6, '1-2': 1 }; r.bestStreak = 4;
   localStorage.__fbdb = JSON.stringify({ 'users/u1': { s: JSON.stringify(r), t: Date.now() + 1e6, xp: 500 } });
 });
-await page.goto(url + '#profil'); await page.reload(); await page.waitForSelector('#hesap button');
+await page.goto(url + '#ayarlar'); await page.reload(); await page.waitForSelector('#hesap button');
 ok(fbReq === 0, 'giriş yapılmamışken açılışta Firebase yüklenmez');
 ok(/Google ile giriş yap/.test(await hesap()), 'giriş düğmesi görünür');
 // İlk dokunuş Google'ın düğmesini getirir (GIS); o düğme kimlik belgesi verir, Firebase'e belgeyle girilir.
@@ -93,7 +93,7 @@ await page.waitForFunction(() => S.xp === 900, null, { timeout: 8000 });
 ok(fbReq > 0, 'giriş yapılmışsa açılışta otomatik bağlanır, başka cihazdaki 900 XP geldi');
 
 // 5. Çıkış: bu cihazdaki ilerleme kalır
-await page.evaluate(() => location.hash = 'profil'); await page.waitForSelector('#cout'); await page.click('#cout');
+await page.evaluate(() => location.hash = 'ayarlar'); await page.waitForSelector('#cout'); await page.click('#cout');
 await page.waitForSelector('#cin');
 ok(await page.evaluate(() => S.xp === 900 && !(localStorage.getItem('piril-bulut') || '').includes('u1')), 'çıkışta ilerleme cihazda kalır');
 
@@ -136,7 +136,7 @@ const st = await page.evaluate(() => { const f = o => ({ ...fresh(), ...o }), no
   const A = f({ xp: 900, goal: 30, snd: true, rem: 1, setAt: [now - 5e3, now - 1e3, now - 9e3] }), B = f({ xp: 10, goal: 60, snd: false, rem: 0, setAt: [now - 1e3, now - 5e3, now - 2e3] });
   const ids = Object.keys(QUESTIONS), P = v => parseState(JSON.stringify({ setAt: v }), ids).setAt;
   // Gerçek akış: Profil'den değişen ayar zamanlanır
-  S.setAt = [0, 0, 0]; location.hash = 'profil';
+  S.setAt = [0, 0, 0]; location.hash = 'ayarlar';
   return { ab: g(mergeState(A, B)), ba: g(mergeState(B, A)), at: mergeState(A, B).setAt, tie: g(mergeState(f({ xp: 9, goal: 60 }), f({ xp: 1, goal: 20, snd: false }))), now,
     ps: [P([now - 1, 5, 0]), P([now + 36e5, -1, 'x']), P([NaN, null, 1]), P('x'), P([1, 2])] }; });
 ok(JSON.stringify(st.ab) === '[60,true,0]' && JSON.stringify(st.ba) === '[60,true,0]', `her ayar en yeni cihazdan (${st.ab} / ${st.ba})`);

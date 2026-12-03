@@ -58,7 +58,7 @@ try {
   await page.waitForFunction(() => location.hash === '#konu-1-1' && !document.querySelector('.pcb'), null, { timeout: 2000 });
   await page.waitForSelector('#kapak', { state: 'detached', timeout: 1000 });
   // 4. Oturumda bir kez: ana sayfaya dönünce yeniden çıkmaz
-  await page.evaluate(() => { location.hash = 'profil'; }); await page.waitForSelector('#hedef');
+  await page.evaluate(() => { location.hash = 'ayarlar'; }); await page.waitForSelector('#hedef');
   await page.evaluate(() => { location.hash = 'ana'; }); await page.waitForSelector('.pcb'); await page.waitForTimeout(300);
   assert.equal(await page.locator('#kapak').count(), 0, 'ikinci kez yok');
   // 5. Kendiliğinden söner (~2,2 s)

@@ -28,7 +28,7 @@ let dialogs = 0;
 page.on('dialog', d => { dialogs++; d.accept(); });
 
 const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('piril-v1') || 'null'));
-const setState = async s => { await page.evaluate(s => localStorage.setItem('piril-v1', JSON.stringify(s)), s); await page.goto(url + '#profil'); await page.reload(); await page.waitForSelector('#yup'); };
+const setState = async s => { await page.evaluate(s => localStorage.setItem('piril-v1', JSON.stringify(s)), s); await page.goto(url + '#ayarlar'); await page.reload(); await page.waitForSelector('#yup'); };
 const upload = async (name, text) => { await page.setInputFiles('#yfile', { name, mimeType: 'application/json', buffer: Buffer.from(text) }); await page.waitForFunction(() => document.querySelector('#yst').textContent); };
 
 try {
@@ -48,7 +48,9 @@ try {
   ok(dialogs === 1, 'onay soruldu');
   ok(await page.evaluate(() => S.xp) === 123 && (await stored()).xp === 123, 'yedek yüklendi: S ve localStorage xp 123');
   ok(await page.textContent('#yst') === 'Yedek yüklendi.', 'başarı notu görünüyor');
-  ok(await page.textContent('dl.tbl dd') === '123', 'profil yeniden çizildi');
+  await page.evaluate(() => location.hash = 'profil'); await page.waitForSelector('dl.tbl');
+  ok(await page.textContent('dl.tbl dd') === '123', 'profil yeni ilerlemeyi gösteriyor');
+  await page.evaluate(() => location.hash = 'ayarlar'); await page.waitForSelector('#yup');
 
   for (const [name, text] of [['a.json', '{"a":1}'], ['b.json', 'not json'], ['c.json', 'null'], ['d.json', '{"xp":"9","done":{}}']]) {
     await page.evaluate(() => { document.querySelector('#yst').textContent = ''; });
@@ -64,7 +66,7 @@ try {
   ok(st.xp === 0 && JSON.stringify(st.done) === '{"1-2":4}' && JSON.stringify(st.ok) === '{"num":2}', `kötü alanlar ayıklandı ${JSON.stringify([st.xp, st.done, st.ok])}`);
   await page.goto(url + '#ana'); await page.waitForTimeout(300);
   ok(await page.evaluate(() => window.__x) === 0, 'yedekten gelen HTML çalışmadı');
-  await page.goto(url + '#profil'); await page.waitForSelector('#yup');
+  await page.goto(url + '#ayarlar'); await page.waitForSelector('#yup');
   ok(await page.$eval('#yst', e => e.getAttribute('aria-live')) === 'polite', 'not aria-live="polite"');
   ok(errors.length === 0, `konsolda hata yok ${errors.join(' | ')}`);
 } catch (e) { console.error(e); fails++; }

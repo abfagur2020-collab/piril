@@ -16,7 +16,7 @@ try {
     p.on('pageerror', e => errs.push(String(e)));
     await p.addInitScript(m => { localStorage.setItem('piril-hos', '1'); if (!localStorage.getItem('piril-v1')) localStorage.setItem('piril-v1', JSON.stringify({ rem: 1 }));
       if (m !== 'granted') { Object.defineProperty(Notification, 'permission', { get: () => window.__perm || m }); Notification.requestPermission = async () => (window.__asked = true, window.__perm = 'granted'); } }, mode);
-    await p.goto(url + '#profil'); // ilk açılış: service worker kaydı bitmeden profil çizilir
+    await p.goto(url + '#ayarlar'); // ilk açılış: service worker kaydı bitmeden profil çizilir
     await p.waitForFunction(() => document.querySelector('#remst')?.textContent, null, { timeout: 5000 });
     const r = await p.evaluate(() => ({ msg: document.querySelector('#remst').textContent, btn: !document.querySelector('#remizin').hidden, err: document.querySelector('#remst').classList.contains('err') }));
     assert.doesNotMatch(r.msg, /desteklemiyor|göstermiyor/, `${mode}: ilk açılışta "desteklenmiyor" denmez`);

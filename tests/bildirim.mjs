@@ -33,7 +33,7 @@ try {
   // 2. Girişsiz: hatırlatıcı açılınca giriş istenir (arka plan kontrolü yok → sunucu bildirimi)
   await page.evaluate(() => { PushManager.prototype.getSubscription = async () => window.__sub || null;
     PushManager.prototype.subscribe = async o => (window.__sub = { o, toJSON: () => ({ endpoint: 'https://push.example/abc', keys: { p256dh: 'p', auth: 'a' } }), unsubscribe: async () => { window.__sub = null; return true; } }); });
-  await page.evaluate(() => location.hash = 'profil'); await page.waitForSelector('#rem');
+  await page.evaluate(() => location.hash = 'ayarlar'); await page.waitForSelector('#rem');
   await page.selectOption('#rem', '1');
   await page.waitForFunction(() => /Google ile giriş yap/.test(document.querySelector('#remst').textContent));
   assert.equal(await page.evaluate(() => document.querySelector('#remst').classList.contains('err')), false);
