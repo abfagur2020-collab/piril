@@ -24,7 +24,27 @@ try {
   assert.equal(await cs('nav', 'position'), 'fixed'); // içerik barın arkasından akar
   for (const s of ['.sec', '.gsb', '#snd']) assert.equal(await cs(s, 'backdropFilter'), 'none', s);
   const glass = await page.evaluate(() => { const st = getComputedStyle(document.querySelector('nav')); return st.backdropFilter; });
-  assert.match(glass, /blur\((24|12)px\) saturate\(1\.8\)/);
+  assert.match(glass, /blur\(28px\) saturate\(2\.1\)/);
+  // Koyu temada istenen şeffaf taban ve cam hap
+  const th0 = await page.evaluate(() => { const t = document.documentElement.dataset.theme; document.documentElement.dataset.theme = 'dark'; return t ?? null; });
+  assert.equal(await cs('nav', 'backgroundColor'), 'rgba(20, 35, 32, 0.35)');
+  assert.equal(await cs('nav', 'borderTopColor'), 'rgba(255, 255, 255, 0.28)');
+  assert.match(await cs('nav', 'boxShadow'), /rgba\(255, 255, 255, 0\.45\) 0px 1\.5px 1px 0px inset/);
+  await page.waitForTimeout(400); // hap rengi geçişle değişir
+  assert.equal(await cs('nav .pill', 'backgroundColor'), 'rgba(255, 255, 255, 0.16)');
+  assert.equal(await cs('nav .pill', 'borderTopColor'), 'rgba(255, 255, 255, 0.3)');
+  await page.evaluate(t => t === null ? delete document.documentElement.dataset.theme : document.documentElement.dataset.theme = t, th0);
+  // Ana kartlar 26 px, üst ışık çizgisi, opak
+  for (const k of ['.sec']) { assert.match(await page.evaluate(k => document.getElementById('sqcss').textContent.match(new RegExp(k.replace('.', '\\.') + '\\{[^}]*\\}'))?.[0] || '', k), /41\.6px/); assert.match(await cs(k, 'boxShadow'), /rgba\(255, 255, 255, 0\.12\) 0px 1px 0px 0px inset/); }
+  // Ayar düğmeleri hap, aralarında 10 px; basınca küçülür
+  assert.equal(await cs('#ydown', 'borderTopLeftRadius'), '999px');
+  const [d1, d2] = [await page.locator('#ydown').boundingBox(), await page.locator('#yup').boundingBox()];
+  assert.equal(Math.round(d2.y - d1.y - d1.height), 10);
+  await page.hover('#ydown'); await page.mouse.down(); await page.waitForTimeout(350);
+  assert.match(await cs('#ydown', 'transform'), /matrix\(0\.97/); await page.mouse.up();
+  await page.mouse.move(5, 5);
+  // Sayfa durum çubuğunun altından başlar (testte inset 0 → 18 px)
+  assert.equal(await cs('#app>.scr', 'paddingTop'), '18px');
 
   // Eş merkezli köşe: kart 26 = seçici 10 + boşluk 16 (yerel köşe motorunda ikisi de 1.6 ile ölçeklenir)
   const sq = await page.evaluate(() => document.getElementById('sqcss')?.textContent || '');
@@ -34,8 +54,23 @@ try {
   // UISwitch: 51×31, düğme 27; açınca 20 px kayar
   const sw = await page.locator('#snd').boundingBox();
   assert.deepEqual([sw.width, sw.height], [51, 31]);
-  const knob = () => page.$eval('#snd', e => { const k = getComputedStyle(e, '::before'); return [k.width, k.transform]; });
-  assert.equal((await knob())[0], '27px');
+  const knob = () => page.$eval('#snd', e => { const k = getComputedStyle(e, '::before'); return [k.width, k.backgroundColor, k.scale, k.translate]; });
+  assert.deepEqual(await knob(), ['27px', 'rgb(255, 255, 255)', 'none', '20px']); // açık: opak beyaz, sağda
+  // Basılıyken cam mercek: büyür, saydamlaşır; bırakınca yine opak beyaz
+  await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(100);
+  const sb = await page.locator('#snd').boundingBox();
+  await page.mouse.move(sb.x + 40, sb.y + 15); await page.mouse.down(); await page.waitForTimeout(500);
+  const pr0 = await knob(); assert.equal(pr0[2], '1.28 1.15'); assert.equal(pr0[1], 'rgba(255, 255, 255, 0.22)');
+  assert.notEqual(await page.$eval('#snd', e => getComputedStyle(e, '::before').backdropFilter), 'none');
+  // Sürükle: topuz parmağı izler, bırakınca yarıyı geçtiyse kapanır
+  await page.mouse.move(sb.x + 30, sb.y + 15); await page.mouse.move(sb.x + 18, sb.y + 15);
+  assert.equal(await page.$eval('#snd', e => e.classList.contains('drag')), true);
+  await page.mouse.up(); await page.waitForTimeout(50);
+  assert.equal(await page.evaluate(() => [document.getElementById('snd').checked, S.snd].join()), 'false,false');
+  await page.waitForTimeout(800);
+  assert.deepEqual(await knob(), ['27px', 'rgb(255, 255, 255)', 'none', 'none']);
+  await page.click('#snd'); assert.equal(await page.evaluate(() => S.snd), true); // dokunuş da çalışır
+  assert.equal(await page.$eval('#snd', e => e.classList.contains('is-pressing')), true, 'geçiş boyunca mercek');
 
   // Açılır seçici: gerçek select görünmez ama değer orada; düğme seçili metni gösterir
   assert.equal(await page.$eval('#hedef', e => e.className), 'gsx');

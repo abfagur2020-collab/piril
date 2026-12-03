@@ -26,7 +26,8 @@
 *{box-sizing:border-box}
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+/* Durum çubuğu şeridi: içerik kaydırılınca altında bulanıklaşır. Sayfa başında hiçbir şeyi örtmez: her ekran şeridin altından başlar (#app>.scr). */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
 button,input{font:inherit;color:inherit;touch-action:manipulation}
 button{user-select:none;-webkit-user-select:none;cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
@@ -37,16 +38,24 @@ h2{font-size:20px}
 p{margin:0}
 sub{font-size:.72em;line-height:0}
 #app{--gl:max(16px,env(safe-area-inset-left,0px));--gr:max(16px,env(safe-area-inset-right,0px));max-width:520px;margin:0 auto;
-  min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;
+  min-height:calc(100dvh - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .scr{flex:1;display:flex;flex-direction:column;gap:16px;padding-block:16px;min-width:0}
+#app>.scr{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}
+/* Ana kartlar (.sec .qst .soz .shc .pcb .rp .hello): 26 px köşe, opak, üstte çok hafif ışık çizgisi (--khl). Yeni ana kart da bu ikisini alır. */
+:root{--khl:inset 0 1px 0 rgb(255 255 255/.12)}
 /* Profil ve Ayarlar: her bölüm kendi kartında, başlıklar birbirinden ayrık.
    Eş merkezli köşe kuralı (tüm kartlarda): dış yarıçap = iç öğenin yarıçapı (düğme, seçici: 10) + iç boşluk. .sec 10+16 = 26. */
-.sec{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--khl);padding:16px;display:flex;flex-direction:column;gap:12px}
 .sec h2{font-size:19px;margin-bottom:2px}
 .sec .note{margin:0}
 .sec .tbl{margin:0}
 .scr>.sec+.sec{margin-top:4px}
+/* Ayar/hesap düğmeleri: iOS hap, aralarında 10 px; basınca hafifçe küçülür (3B gölgeli marka düğmesi değil). */
+.bts{display:grid;gap:10px}
+.bts:not(:has(.btn:not([hidden]))){display:none}
+.bts .btn{border-radius:999px;box-shadow:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.bts .btn:active:not([disabled]){transform:scale(.97)}
 
 /* Cam katmanı (iOS 26 Liquid Glass): YALNIZ yüzen kontroller — alt bar, araç çubuğu kapat düğmeleri (.x, .hsc), açılır menü (.gpop).
    Kartlar, listeler, birincil (sarı) düğmeler ve rozetler içerik katmanıdır: opak kalır, cam ALMAZ. Yeni yüzen kontrol eklerken aşağıdaki
@@ -56,6 +65,11 @@ sub{font-size:.72em;line-height:0}
   --gl-blur:blur(24px) saturate(180%);--gl-shadow:0 14px 34px rgb(0 0 0/.2),0 2px 8px rgb(0 0 0/.08)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gl-edge:rgb(255 255 255/.22);--gl-hi:rgb(255 255 255/.3);--gl-lo:rgb(255 255 255/.1);--gl-sheen:rgb(255 255 255/.22)}}
 :root[data-theme="dark"]{--gl-edge:rgb(255 255 255/.22);--gl-hi:rgb(255 255 255/.3);--gl-lo:rgb(255 255 255/.1);--gl-sheen:rgb(255 255 255/.22)}
+/* Alt barın camı: taban çok şeffaf, arkadaki kartların rengi camdan geçer. Koyu temada istenen değerler; açık temada beyaz cam (koyu taban açık zeminde kirli görünür). */
+:root{--nv-bg:rgb(255 255 255/.35);--nv-edge:rgb(255 255 255/.6);--nv-shadow:0 12px 32px rgb(0 0 0/.18);--nv-pill:color-mix(in srgb,var(--ink) 9%,transparent);--nv-pedge:rgb(255 255 255/.75);
+  --nv-blur:blur(28px) saturate(210%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--nv-bg:rgb(20 35 32/.35);--nv-edge:rgb(255 255 255/.28);--nv-shadow:0 12px 32px rgb(0 0 0/.45);--nv-pill:rgb(255 255 255/.16);--nv-pedge:rgb(255 255 255/.3)}}
+:root[data-theme="dark"]{--nv-bg:rgb(20 35 32/.35);--nv-edge:rgb(255 255 255/.28);--nv-shadow:0 12px 32px rgb(0 0 0/.45);--nv-pill:rgb(255 255 255/.16);--nv-pedge:rgb(255 255 255/.3)}
 nav,.x,.hsc,.gpop{background:var(--card);background:var(--gl-bg);-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);border:1px solid var(--gl-edge);
   box-shadow:inset 0 1px 1px var(--gl-hi),inset 0 -1px 1px var(--gl-lo),var(--gl-shadow)}
 
@@ -65,13 +79,14 @@ nav,.x,.hsc,.gpop{background:var(--card);background:var(--gl-bg);-webkit-backdro
 .navsp{flex:none;height:calc(88px + env(safe-area-inset-bottom,0px))}
 nav{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;width:min(calc(100% - 24px),460px);
   display:grid;grid-template-columns:repeat(4,1fr);padding:5px;border-radius:999px;touch-action:none;-webkit-user-select:none;user-select:none;isolation:isolate;
-  box-shadow:inset 0 1px 1px var(--gl-hi),inset 0 -1px 1px var(--gl-lo),inset 0 0 18px rgb(255 255 255/.1),var(--gl-shadow)}
-nav.lgx{-webkit-backdrop-filter:url(#lgref) blur(12px) saturate(180%);backdrop-filter:url(#lgref) blur(12px) saturate(180%)}
+  background:var(--nv-bg);-webkit-backdrop-filter:var(--nv-blur);backdrop-filter:var(--nv-blur);border-color:var(--nv-edge);
+  box-shadow:inset 0 1.5px 1px rgb(255 255 255/.45),inset 0 -1px 1px var(--gl-lo),var(--nv-shadow)}
+nav.lgx{-webkit-backdrop-filter:url(#lgref) var(--nv-blur);backdrop-filter:url(#lgref) var(--nv-blur)}
 nav::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
   background:radial-gradient(120% 90% at 18% -10%,var(--gl-sheen),transparent 55%),radial-gradient(80% 70% at 100% 120%,rgb(255 255 255/.14),transparent 60%);mix-blend-mode:soft-light}
 nav .pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:999px;pointer-events:none;
-  background:color-mix(in srgb,var(--ink) 10%,transparent);
-  box-shadow:inset 0 1px .5px rgb(255 255 255/.55),inset 0 -1px 1px rgb(0 0 0/.06),0 1px 3px rgb(0 0 0/.08);
+  background:var(--nv-pill);border:1px solid var(--nv-pedge);
+  box-shadow:inset 0 1px .5px rgb(255 255 255/.5),0 1px 3px rgb(0 0 0/.1);
   transform:translateX(calc(var(--x,0)*100%));
   transition:transform .55s cubic-bezier(.34,1.56,.64,1),scale .3s cubic-bezier(.34,1.56,.64,1),background .25s,box-shadow .25s}
 nav .pill.mv{animation:goo .55s ease-out}
@@ -104,7 +119,7 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 @keyframes flick{0%{transform:scale(1) rotate(-2deg)}50%{transform:scale(.95,1.07) rotate(1.5deg)}100%{transform:scale(1.03,.97) rotate(-1deg)}}
 @keyframes ignite{0%{transform:scale(.3);filter:grayscale(1) brightness(.8)}55%{transform:scale(1.4);filter:none}100%{transform:none}}
 /* Seri hedefi (söz, 7/14/30/50 gün): 7 ve 14 gün nokta, 30 ve 50 gün bölmeli çubuk; dolu gün, bugünkü (kesik çizgili) ve kalanlar. */
-.soz,.shc{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px 14px;display:grid;gap:8px}
+.soz,.shc{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--khl);padding:12px 14px;display:grid;gap:8px}
 .soz header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .soz h2,.shc h2{font-size:18px}
 .soz .note,.shc .note{margin:0}
@@ -121,7 +136,7 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .sbar li:nth-child(7n){opacity:1} /* haftalık çentik */
 .sbar li.on{opacity:1;background:linear-gradient(180deg,#ffd08a,var(--fire) 70%);box-shadow:0 0 5px color-mix(in oklch,var(--fire) 55%,transparent)}
 .sbar li.now{opacity:1;background:var(--copper)}
-.shc{background:linear-gradient(135deg,var(--hi1),var(--card) 70%);border-color:var(--copper);box-shadow:0 6px 16px -8px var(--psh)}
+.shc{background:linear-gradient(135deg,var(--hi1),var(--card) 70%);border-color:var(--copper);box-shadow:var(--khl),0 6px 16px -8px var(--psh)}
 .ssec{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .sopt{display:grid;place-items:center;min-height:54px;padding:6px 2px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;line-height:1.2;box-shadow:0 3px 0 var(--line);transition:transform .08s}
 .sopt b{font:700 16px var(--disp)}
@@ -139,7 +154,7 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 /* Günlük görevler kartı */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .coin{width:22px;height:22px;flex:none}
-.qst{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:12px}
+.qst{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--khl);padding:12px 14px;display:grid;gap:12px}
 .qst header{display:flex;align-items:center;gap:8px}
 .qst h2{flex:1;font-size:18px}
 .qst .jt{display:flex;align-items:center;gap:6px;font:700 18px var(--disp);font-variant-numeric:tabular-nums}
@@ -269,7 +284,7 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 @keyframes kin{from{opacity:0;transform:translateY(12px)}}
 
 /* Ünite kartı */
-.pcb{background:var(--mask);color:var(--silk);border-radius:14px;padding:16px;box-shadow:inset 0 0 0 2px var(--mask2);min-width:0}
+.pcb{background:var(--mask);color:var(--silk);border-radius:26px;padding:16px;box-shadow:var(--khl),inset 0 0 0 2px var(--mask2);min-width:0}
 .pcb header{display:flex;gap:10px;align-items:baseline;margin-bottom:8px}
 .pcb header b{font:700 14px var(--mono);border:1.5px solid currentColor;padding:0 6px;border-radius:2px}
 .pcb header h2{flex:1;min-width:0}
@@ -586,7 +601,7 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 @keyframes wiggle{0%,70%,100%{transform:none}76%{transform:rotate(-8deg)}84%{transform:rotate(7deg)}92%{transform:rotate(-4deg)}}
 .dxb{display:inline-flex;align-items:center;flex:none;padding:2px 8px;border-radius:999px;background:var(--led);color:var(--ledink);font:800 13px/1.4 var(--disp);white-space:nowrap}
 .dxb.home{align-self:flex-start;font-size:15px;padding:4px 12px}
-.rp{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--card);border:2px solid var(--hot)}
+.rp{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:26px;box-shadow:var(--khl);background:var(--card);border:2px solid var(--hot)}
 .rp>svg{width:40px;flex:none}
 .rp>div{flex:1;min-width:0;display:grid;gap:4px}
 .rp h2{font-size:18px}
@@ -618,7 +633,7 @@ dd{font:700 17px/1.5 var(--mono);font-variant-numeric:tabular-nums;text-align:ri
 .lvl button{border-top:6px solid var(--zc)}
 .lvl .zt::before{display:none}
 .bar i{background:linear-gradient(90deg,var(--led),#ff8a3d)}
-.hello{background:linear-gradient(120deg,var(--hi1),var(--hi2));border-radius:14px;padding:12px 14px}
+.hello{background:linear-gradient(120deg,var(--hi1),var(--hi2));border-radius:26px;box-shadow:var(--khl);padding:12px 14px}
 .hop{animation:hop .5s ease-out}
 .glow{animation:glow 2.6s ease-in-out infinite}
 @keyframes hop{0%{transform:translateY(8px)}45%{transform:translateY(-8px)}100%{transform:none}}
@@ -703,19 +718,26 @@ dd{font:700 17px/1.5 var(--mono);font-variant-numeric:tabular-nums;text-align:ri
   nav,nav.lgx,.x,.hsc,.gpop{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--soft)}
   nav::before{display:none}
   .sw{box-shadow:inset 0 0 0 2px var(--soft)}
+  .sw:active::before,.sw.is-pressing::before{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--soft)}
+  body::before{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
   .sw:checked{box-shadow:none}}
 .sel{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .sel input.sw{flex:none}
 .sel span{flex:1 1 auto;min-width:0}
 .sel select{flex:0 0 auto;max-width:100%}
 .sec .sel{flex-wrap:wrap}
-/* Açma-kapama: gerçek onay kutusu (role=switch), UISwitch ölçüleri 51×31, düğme 27, 2 px iç boşluk. Basılıyken düğme esner. */
-.sw{appearance:none;-webkit-appearance:none;position:relative;width:51px;height:31px;margin:0;border-radius:999px;background:color-mix(in srgb,var(--soft) 38%,transparent);cursor:pointer;transition:background-color .3s cubic-bezier(.25,1,.5,1)}
-.sw::before{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:999px;background:#fff;box-shadow:0 3px 8px rgb(0 0 0/.15),0 3px 1px rgb(0 0 0/.06),0 0 0 .5px rgb(0 0 0/.04);transition:transform .3s cubic-bezier(.25,1,.5,1),width .3s cubic-bezier(.25,1,.5,1)}
+/* Açma-kapama (iOS 26): gerçek onay kutusu (role=switch), 51×31, topuz 27. Beklerken topuz opak beyaz hap; dokunurken, sürüklerken ve
+   geçiş sırasında (.is-pressing, swInit) yatayda büyüyüp altındaki yeşili/griyi kıran berrak cam merceğe döner; bırakınca yayla beyaza oturur.
+   Konum translate, büyüme scale ile ayrı özelliklerde: biri diğerini ezmez. Sürüklerken topuz parmağı izler (--tx). */
+.sw{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:51px;height:31px;margin:0;border-radius:999px;background:rgb(120 120 128/.32);cursor:pointer;touch-action:pan-y;transition:background-color .3s cubic-bezier(.25,1,.5,1)}
+.sw::before{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;box-sizing:border-box;border-radius:999px;background:#fff;border:1.5px solid transparent;
+  box-shadow:0 3px 8px rgb(0 0 0/.15),0 3px 1px rgb(0 0 0/.06),0 0 0 .5px rgb(0 0 0/.04);
+  transition:translate .45s cubic-bezier(.34,1.56,.64,1),scale .45s cubic-bezier(.34,1.56,.64,1),background-color .3s,border-color .3s,box-shadow .3s}
 .sw:checked{background:#34c759}
-.sw:checked::before{transform:translateX(20px)}
-.sw:active::before{width:33px}
-.sw:checked:active::before{transform:translateX(14px)}
+.sw:checked::before{translate:20px 0}
+.sw:active::before,.sw.is-pressing::before{scale:1.28 1.15;background:rgb(255 255 255/.22);-webkit-backdrop-filter:blur(8px) brightness(1.25);backdrop-filter:blur(8px) brightness(1.25);
+  border-color:rgb(255 255 255/.75);box-shadow:inset 0 1px 2px rgb(255 255 255/.8),0 4px 12px rgb(0 0 0/.3)}
+.sw.drag::before{translate:var(--tx) 0;transition:scale .45s cubic-bezier(.34,1.56,.64,1),background-color .3s,border-color .3s,box-shadow .3s}
 label.sel:has(.sw){min-height:48px;cursor:pointer}
 /* Uyarlanan zorluk: iki yanlıştan sonra Pırıl'ın notu ve ısınma sorusu etiketi */
 .nudge{display:grid;grid-template-columns:52px 1fr;gap:4px 10px;align-items:center;margin-top:10px;padding:10px 12px;border:2px solid var(--copper);border-radius:14px;background:var(--hi1)}
@@ -765,7 +787,7 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 .sze dt{font-weight:700}
 .sze dd{margin-top:2px;font:15px/1.5 var(--body);color:var(--soft)}
 </style>
-<style>:root{padding-top:env(safe-area-inset-top,0px)}#app{min-height:calc(100dvh - env(safe-area-inset-top,0px))}</style>
+
 </head><body>
 <div id="app"></div>
 <script>
@@ -3079,7 +3101,7 @@ function cloudUI() {
   box.innerHTML = cloudUser
     ? `<p class="note">Google hesabıyla girdin: <b>${esc(cloudUser.email || cloudUser.displayName || '')}</b>. İlerlemen her cevaptan sonra buluta yedeklenir; başka telefonda aynı hesapla girince kaldığın yerden devam edersin.</p>
       <p class="note" aria-live="polite">${esc(cloudMsg)}</p>
-      <button class="btn alt" id="csync" ${cloudBusy ? 'disabled' : ''}>Şimdi eşitle</button><button class="btn alt" id="cout">Çıkış yap</button><button class="btn alt" id="cdel">Hesabı sil</button>`
+      <div class="bts"><button class="btn alt" id="csync" ${cloudBusy ? 'disabled' : ''}>Şimdi eşitle</button><button class="btn alt" id="cout">Çıkış yap</button><button class="btn alt" id="cdel">Hesabı sil</button></div>`
     : `<p class="note">İstersen Google hesabınla gir: ilerlemen buluta yedeklenir, telefon değiştirsen de kaybolmaz. Girmeden de uygulamayı tam kullanabilirsin.</p>
       <button class="btn" id="cin" ${off ? 'disabled' : ''}>Google ile giriş yap</button><div class="gbtn" id="gbtn" hidden></div><p class="note" aria-live="polite">${esc(off ? 'Giriş için internet gerekir.' : cloudMsg)}</p>`;
   const act = (id, f, done) => { const b = document.getElementById(id); if (b) b.onclick = async () => { b.disabled = true; try { await f(); if (done) cloudMsg = done; } catch (e) { cloudMsg = 'Olmadı, bir daha dene.'; } cloudUI(); }; };
@@ -3264,6 +3286,57 @@ function gselClose(back = true) {
   if (calm.matches) return p.remove();
   p.classList.add('out'); p.inert = true; setTimeout(() => p.remove(), 170);
 }
+// Cam anahtar (her .sw, gelecektekiler de; belge düzeyinde dinlenir): basılıyken ve geçiş boyunca .is-pressing; sürükleyince topuz parmağı izler,
+// bırakınca yarıyı geçtiyse durum değişir (change olayıyla). Dokunup bırakmak tarayıcının kendi click'iyle değiştirir.
+(() => {
+  let sw = null, x0 = 0, on0 = false, drag = false, eat = null;
+  const flash = el => { el.classList.add('is-pressing'); clearTimeout(el._p); el._p = setTimeout(() => el.classList.remove('is-pressing'), 320); };
+  addEventListener('pointerdown', e => {
+    const el = e.target.closest?.('.sw'); if (!el || e.button) return;
+    sw = el; x0 = e.clientX; on0 = el.checked; drag = false; clearTimeout(el._p); el.classList.add('is-pressing');
+    try { el.setPointerCapture(e.pointerId); } catch {}
+  });
+  addEventListener('pointermove', e => {
+    if (!sw) return; const dx = e.clientX - x0;
+    if (!drag && Math.abs(dx) > 5) { drag = true; sw.classList.add('drag'); }
+    if (drag) sw.style.setProperty('--tx', Math.max(0, Math.min(20, (on0 ? 20 : 0) + dx)) + 'px');
+  });
+  const up = e => {
+    if (!sw) return; const el = sw; sw = null;
+    if (drag) { const on = parseFloat(el.style.getPropertyValue('--tx')) > 10; el.classList.remove('drag'); el.style.removeProperty('--tx'); eat = el;
+      setTimeout(() => { eat = null; if (on !== el.checked && e.type === 'pointerup') { el.checked = on; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } }); }
+    flash(el);
+  };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  addEventListener('click', e => { if (eat && e.target === eat) e.preventDefault(); }, true); // sürüklemenin ardından gelen click durumu ikinci kez çevirmez
+  addEventListener('change', e => { if (e.target.classList?.contains('sw')) flash(e.target); }); // klavye ya da dokunuş: geçiş boyunca mercek
+})();
+// iOS esnemesi: sekme sayfaları en üstteyken aşağı çekilince içerik logaritmik dirençle en çok 42 px iner, bırakınca yayla döner.
+// Sayfanın kendi esnemesi html'de kapalı (overscroll-behavior:none: iOS'ta çift zıplama, Android'de çekip yenileme dersi sıfırlamasın).
+(() => {
+  let y0 = null, x0 = 0, el = null, pull = false;
+  addEventListener('touchstart', e => {
+    y0 = null; if (!shown || calm.matches || e.touches.length !== 1 || scrollY > 0) return;
+    if (e.target.closest?.('nav,.hs,.szo,.qd,.gpop,.tpop,.sw,input,textarea,select')) return;
+    el = document.querySelector('#app>.scr'); if (!el) return;
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; pull = false;
+  }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (y0 === null) return;
+    const dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+    if (!pull && (Math.abs(dx) > Math.abs(dy) || dy <= 0)) { y0 = null; return; }
+    pull = true;
+    const d = Math.min(42, 14 * Math.log1p(Math.max(0, dy) / 14));
+    el.style.transition = 'none'; el.style.transform = `translateY(${d.toFixed(1)}px)`;
+  }, { passive: true });
+  const end = () => {
+    if (y0 === null || !pull) { y0 = null; return; }
+    y0 = null; pull = false;
+    el.style.transition = 'transform 320ms cubic-bezier(.22,1,.36,1)'; el.style.transform = '';
+    el.addEventListener('transitionend', () => { el.style.transition = ''; }, { once: true });
+  };
+  addEventListener('touchend', end); addEventListener('touchcancel', end);
+})();
 // Üniteler açık; ünite içinde dersler sırayla açılır.
 const unlocked = l => { if (l.op) return true; const j = +l.id.split('-')[1]; return j === 1 || `${l.unit + 1}-${j - 1}` in S.done; };
 
@@ -3358,10 +3431,10 @@ function settings() {
   <section class="sec" aria-labelledby="h-hd"><h2 id="h-hd">Günlük hedef</h2><label class="sel"><span>Günde ne kadar?</span><select id="hedef">${GOALS.map(([m, x, n]) => `<option value="${x}" ${S.goal === x ? 'selected' : ''}>${m} dk · ${n} (${x} XP)</option>`).join('')}</select></label></section>
   <section class="sec" aria-labelledby="h-ses"><h2 id="h-ses">Ses</h2><label class="sel"><span>Ses efektleri</span><input type="checkbox" role="switch" class="sw" id="snd"${S.snd ? ' checked' : ''}></label><p class="note">Doğru, yanlış, seri ve görev anlarında kısa sesler. iPhone sessiz moddaysa duyulmaz.</p></section>
   <section class="sec" aria-labelledby="h-hat"><h2 id="h-hat">Hatırlatıcı</h2><label class="sel"><span>Bildirim sıklığı</span><select id="rem">${['Kapalı', 'Her gün', '2 günde bir'].map((n, i) => `<option value="${i}" ${S.rem === i ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-  <p class="note" id="remst" aria-live="polite"></p><button class="btn" id="remizin" hidden>Bildirimlere izin ver</button><button class="btn alt" id="remtest" hidden>Deneme bildirimi gönder</button></section>
+  <p class="note" id="remst" aria-live="polite"></p><div class="bts"><button class="btn" id="remizin" hidden>Bildirimlere izin ver</button><button class="btn alt" id="remtest" hidden>Deneme bildirimi gönder</button></div></section>
   ${FB ? '<section class="sec" aria-labelledby="h-hs"><h2 id="h-hs">Hesap</h2><div id="hesap"></div></section>' : ''}
   <section class="sec" aria-labelledby="h-yd"><h2 id="h-yd">Yedek</h2><p class="note">İlerlemen yalnızca bu tarayıcıda durur. Telefon değiştirmeden ya da site verisini silmeden önce yedeğini indir.</p>${saveOk ? '' : '<p class="note err">Bu tarayıcı kayda izin vermiyor. İlerlemen sayfa kapanınca silinir.</p>'}
-  <button class="btn alt" id="ydown">Yedeği indir</button><button class="btn alt" id="yup">Yedeği yükle</button><input type="file" id="yfile" accept=".json,application/json" hidden>
+  <div class="bts"><button class="btn alt" id="ydown">Yedeği indir</button><button class="btn alt" id="yup">Yedeği yükle</button></div><input type="file" id="yfile" accept=".json,application/json" hidden>
   <p class="note" id="yst" aria-live="polite"></p></section></main>${navBar('ayarlar')}`;
 }
 
