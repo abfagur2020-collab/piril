@@ -25,6 +25,8 @@
   --led:#f6b932; --ledink:#2c1f02; --good:#6fd79a; --goodbg:#123d28; --bad:#ff9c8b; --badbg:#46201b; --focus:#8cc4ff; --sel:#4a3c12; --hi1:#3a3110; --hi2:#123049; --hot:#ff7657; --cold:#5ea8ff; --bdo:.72; --coinink:#4a2a0e; --term:#f0b27a; --fire:#ff7a45; --ash:#4d6762; --skyd:.8; --an1:#1e272d; --an2:#2f3a41; --key:#1d3e39; --lcd:#061d1a; --psh:rgba(0,0,0,.55); --rd1:#081d1a; --rd2:#030c0b; color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+/* iPhone/iPad (yalnız WebKit -webkit-touch-callout tanır): sistemin kendi esnemesi açık. Android'de kapalı kalır (çekip yenileme dersi sıfırlamasın), orada JS esnemesi var. */
+@supports (-webkit-touch-callout:none){html{overscroll-behavior-y:auto}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
 /* Durum çubuğu şeridi: içerik kaydırılınca altında bulanıklaşır. Sayfa başında hiçbir şeyi örtmez: her ekran şeridin altından başlar (#app>.scr). */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
@@ -3312,8 +3314,9 @@ function gselClose(back = true) {
   addEventListener('change', e => { if (e.target.classList?.contains('sw')) flash(e.target); }); // klavye ya da dokunuş: geçiş boyunca mercek
 })();
 // iOS esnemesi: sekme sayfaları en üstteyken aşağı çekilince içerik logaritmik dirençle en çok 42 px iner, bırakınca yayla döner.
-// Sayfanın kendi esnemesi html'de kapalı (overscroll-behavior:none: iOS'ta çift zıplama, Android'de çekip yenileme dersi sıfırlamasın).
+// iPhone'da sistemin kendi esnemesi çalışır (CSS @supports), bu yalnız Android ve diğerleri için: çift zıplama olmaz.
 (() => {
+  if (CSS.supports?.('-webkit-touch-callout', 'none')) return;
   let y0 = null, x0 = 0, el = null, pull = false;
   addEventListener('touchstart', e => {
     y0 = null; if (!shown || calm.matches || e.touches.length !== 1 || scrollY > 0) return;

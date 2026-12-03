@@ -35,6 +35,19 @@ try {
   await page.evaluate(() => location.hash = 'ders-1-1'); await page.waitForSelector('.top .x'); await page.waitForTimeout(400);
   await pull(300, 600); assert.equal(await ty(), 0); await touch('touchEnd');
 
+  // iPhone (WebKit, -webkit-touch-callout tanır): sistemin kendi esnemesi çalışır, JS esnemesi devreye girmez (çift zıplama yok)
+  const ip = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  ip.on('pageerror', e => errors.push(String(e)));
+  await ip.addInitScript(() => { localStorage.setItem('piril-hos', '1'); const f = CSS.supports.bind(CSS); CSS.supports = (p, v) => p === '-webkit-touch-callout' ? true : f(p, v); });
+  const c2 = await ip.context().newCDPSession(ip);
+  await ip.goto(url + '#ayarlar'); await ip.waitForSelector('#hedef-b'); await ip.waitForTimeout(400);
+  await c2.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 200 }] });
+  for (let k = 1; k <= 10; k++) await c2.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y: 200 + 40 * k }] });
+  assert.equal(await ip.evaluate(() => getComputedStyle(document.querySelector('#app>main')).transform), 'none', 'iPhone yolunda JS esnemesi yok');
+  await c2.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  // CSS: @supports kuralı yerinde (WebKit'te html'in esnemesi açılır)
+  assert.ok(await page.evaluate(() => [...document.styleSheets].some(sh => [...sh.cssRules].some(r => /-webkit-touch-callout: ?none/.test(r.conditionText) && /overscroll-behavior-y: auto/.test(r.cssText)))));
+
   assert.deepEqual(errors, []);
   console.log('esneme: tamam');
 } catch (e) { console.error('BAŞARISIZ:', e.message, errors); process.exitCode = 1; }
