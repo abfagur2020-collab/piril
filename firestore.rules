@@ -1,15 +1,18 @@
 rules_version = '2';
 // Her kullanıcı yalnız kendi belgesini (users/{uid}) okuyup yazabilir ve silebilir.
-// Belge: { s: ilerleme JSON metni, t: yazma zamanı (ms), xp: toplam XP, p: bildirim aboneliği JSON (boş = kapalı),
-//          ps: son hatırlatma günü (yalnız sunucu yazar) }.
+// Google ile ya da anonim (Firebase Anonymous Authentication) giriş yapan herkes kendi belgesine yazar.
+// Belge: { s: ilerleme JSON metni, t: yazma zamanı (ms), xp: toplam XP, ad: karakter adı, lakap: karakter lakabı,
+//          p: bildirim aboneliği JSON (boş = kapalı), ps: son hatırlatma günü (yalnız sunucu yazar) }.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['s', 't', 'xp', 'p', 'ps'])
+        && request.resource.data.keys().hasOnly(['s', 't', 'xp', 'ad', 'lakap', 'p', 'ps'])
         && (!('p' in request.resource.data) || (request.resource.data.p is string && request.resource.data.p.size() < 4000))
         && (!('ps' in request.resource.data) || request.resource.data.ps == resource.data.ps)
+        && (!('ad' in request.resource.data) || (request.resource.data.ad is string && request.resource.data.ad.size() <= 20))
+        && (!('lakap' in request.resource.data) || (request.resource.data.lakap is string && request.resource.data.lakap.size() <= 16))
         && request.resource.data.s is string && request.resource.data.s.size() < 200000
         && request.resource.data.t is int && request.resource.data.xp is int;
     }

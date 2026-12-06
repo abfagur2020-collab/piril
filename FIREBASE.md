@@ -34,6 +34,26 @@ bildirim gider. Karar ve metin `sw.js`'teki `reminderText` ile aynıdır (Androi
 4. **Actions → Günlük hatırlatma → Run workflow** ile elle dene; günlükte "gönderilen" sayısı görünür.
 Kullanıcı tarafı: Profil → Hatırlatıcı açılır, Google ile giriş yapılmış olmalı; iPhone'da uygulama ana ekrana eklenmiş olmalı (iOS 16.4+).
 
+## 2d. Girişsiz kullanıcılar da buluta (anonim kayıt) — otomatik
+Karakterini oluşturan herkes, Google'a girmese de, Firebase'e kimliksiz (Anonymous) hesapla girer. Belgesi `users/{uid}`:
+`ad`, `lakap`, `xp` ayrı alan (konsolda belgeyi açmadan okunur), `s` tüm ilerleme. Sonra Google ile girerse aynı hesap
+Google'a bağlanır (`linkWithCredential`), uid ve belge aynı kalır. O Google hesabı daha önce kullanılmışsa anonim kayıt
+silinir, Google hesabına girilir, iki ilerleme birleşir. Çıkış ya da "Buluttaki kaydımı sil" sonrası o cihazda bir daha
+anonim kayıt açılmaz.
+
+Kurulum elle gerekmez: `.github/workflows/kurulum.yml` (`.github/kurulum/kur.mjs`), `firestore.rules` main'e her
+geldiğinde FIREBASE_SA ile (a) Anonymous girişi açar, (b) kuralları yayınlar. Sonuç: GitHub → Actions → Firebase kurulumu
+(her adım "açıldı / zaten açık / yayınlandı / zaten güncel" yazar). Elle yapmak istersen:
+1. Authentication → Sign-in method → **Anonymous** → Etkinleştir.
+2. Firestore → Kurallar → `firestore.rules`'u yapıştır → Yayınla (`ad`, `lakap` alanları eklendi).
+İkisi yapılmadan da uygulama bozulmaz: anonim giriş sessizce başarısız olur; eski kurallarda yedek `ad`/`lakap`sız yazılır.
+
+Kimleri görürüm: Firestore Database → Veri → `users`. Her belgede `ad`, `lakap`, `xp`. Anonim kullanıcılar
+Authentication → Users'ta "(anonim)" görünür.
+
+KVKK: karakter ekranında "adın, lakabın, XP'n ve ilerlemen buluta kaydedilir; geliştirici görebilir; Ayarlar › Hesap'tan
+silebilirsin" bilgisi gösterilir (6698 sayılı Kanun m.10 aydınlatma). Ad gerçek ad olmak zorunda değildir (karakter adı).
+
 ## 3. Veritabanı
 1. **Firestore Database** → **Veritabanı oluştur** → konum `eur3 (europe-west)` → **Üretim modunda başla**.
 2. **Kurallar** sekmesine bu klasördeki `firestore.rules` dosyasının içeriğini yapıştır → **Yayınla**.
@@ -46,7 +66,7 @@ const FB = { apiKey: '…', authDomain: 'piril-xxxx.firebaseapp.com', projectId:
 Bu değerler gizli bilgi değildir (her Firebase web uygulamasında sayfanın içinde durur); veriyi kurallar korur.
 
 ## Nasıl çalışır
-- Giriş isteğe bağlıdır. Girişsiz kullanım tam çalışır (App Store 5.1.1(v)).
+- Google girişi isteğe bağlıdır. Girişsiz kullanım tam çalışır (App Store 5.1.1(v)); girişsiz kullanıcının karakteri ve ilerlemesi anonim hesapla yedeklenir (bkz. 2d).
 - Giriş Google düğmesiyle (GIS) yapılır, Firebase'e kimlik belgesiyle girilir (bkz. 2b). Firebase'in açılır penceresi ve yönlendirmeli girişi iPhone Safari'de çalışmaz.
 - Her kullanıcının tek belgesi vardır: `users/{uid}`. Cevaplardan 3 sn sonra yazılır; uygulama arka plana geçince hemen yazılır.
 - Her yazmadan önce bulut okunur. Başka cihaz daha yeni bir kayıt bıraktıysa birleştirilir: XP'si yüksek olan temel, biten derslerin en iyi puanı ve en uzun seri ikisinden alınır.
@@ -57,4 +77,4 @@ Bu değerler gizli bilgi değildir (her Firebase web uygulamasında sayfanın i�
 - iOS sürümünde Google girişi varsa **Apple ile Giriş** de eklenmeli (App Store 4.8).
 - Gizlilik politikası ve KVKK aydınlatma metni gerekir: toplanan veri e-posta, ad ve uygulama ilerlemesidir.
 
-Test: `node tests/bulut.mjs` (sahte Firebase ile, internet gerekmez).
+Test: `node tests/bulut.mjs`, `node tests/anonim.mjs`, `node tests/kurulum.mjs` (sahte Firebase/Google ile, internet gerekmez).

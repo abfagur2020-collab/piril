@@ -3086,6 +3086,15 @@ function mergeState(a, b) {
 }
 
 let cloudP = null;
+/* Anonim kayıt: karakteri tamamlanan herkes, Google'a girmese de, Firebase'e kimliksiz (anonim) hesapla girer; ad, lakap,
+   XP ve ilerleme users/{uid} belgesine yazılır (Firebase Anonymous Authentication). Google ile girince aynı hesap Google'a
+   bağlanır (linkWithCredential), ilerleme bölünmez. Çıkış yapan ya da kaydını silen için meta.cikis: bir daha anonim açılmaz.
+   Konsolda Anonymous kapalıysa giriş sessizce başarısız olur, uygulama eskisi gibi cihazda çalışır. */
+const isGoogle = u => !!u && !u.isAnonymous;
+function anonStart() {
+  if (!FB || !profOk(S.prof) || syncMeta().cikis || !navigator.onLine) return Promise.resolve();
+  return cloudLoad().then(({ au, auth }) => auth.currentUser ? null : au.signInAnonymously(auth)).catch(() => {});
+}
 // Firebase bir kez indirilir; ekran açılınca önceden çağrılır ki giriş düğmesi beklemeden pencere açabilsin.
 function cloudLoad() { return cloudP ||= cloud ? Promise.resolve(cloud) : cloudInit().catch(e => { cloudP = null; throw e; }); }
 async function cloudInit() {
@@ -3104,8 +3113,12 @@ const cloudRef = () => cloud.fs.doc(cloud.db, 'users', cloudUser.uid);
 const hhmm = t => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 
 // Her yazmadan önce bulut okunur: başka cihaz daha yeni bir kayıt bıraktıysa önce birleştirilir, böylece hiçbir cihaz ötekinin ilerlemesini ezmez.
-async function cloudPush() {
-  if (!cloudUser) return;
+// Yazımlar sıraya girer (aynı anda iki yazım olmaz); silme ve çıkış süren yazımın bitmesini bekler ki silinen belge geri yazılmasın.
+let cloudPushP = Promise.resolve();
+const cloudPush = () => (cloudPushP = cloudPushP.catch(() => {}).then(cloudPush1));
+const goneUids = new Set(); // silinen hesaplar: sırada bekleyen yazım silinen belgeyi geri yazmasın
+async function cloudPush1() {
+  if (!cloudUser || goneUids.has(cloudUser.uid)) return;
   const u = cloudUser, meta = syncMeta(), snap = await cloud.fs.getDoc(cloudRef());
   if (snap.exists()) {
     const d = snap.data();
@@ -3115,10 +3128,15 @@ async function cloudPush() {
       if (JSON.stringify(S) !== before) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} shareState(); if (!C) route(); }
     }
   }
-  if (cloudUser !== u) return; // bu arada çıkış yapıldı
+  if (cloudUser !== u || goneUids.has(u.uid)) return; // bu arada çıkış yapıldı ya da hesap silindi
   const t = Date.now();
-  await cloud.fs.setDoc(cloudRef(), { s: JSON.stringify(S), t, xp: S.xp }, { merge: true }); // merge: abonelik alanları (p, ps) kalır
-  setMeta({ uid: u.uid, t }); cloudMsg = `Son yedek ${hhmm(t)}`; cloudUI();
+  // ad ve lakap ayrı alan: Firebase konsolunda kim olduğu belgeyi açmadan okunur. merge: abonelik alanları (p, ps) kalır.
+  const doc = { s: JSON.stringify(S), t, xp: S.xp };
+  // Sunucudaki kurallar henüz eskiyse (ad, lakap tanınmıyor) yazım reddedilir: yedek yine de ad/lakapsız yapılır.
+  await cloud.fs.setDoc(cloudRef(), { ...doc, ad: S.prof.ad, lakap: S.prof.lakap }, { merge: true })
+    .catch(e => { if (e?.code !== 'permission-denied') throw e; return cloud.fs.setDoc(cloudRef(), doc, { merge: true }); });
+  if (cloudUser !== u) return; // yazım sürerken çıkış/silme yapıldı: çıkışın meta kaydı (cikis) ezilmesin
+  setMeta({ uid: u.uid, t, g: !u.isAnonymous }); cloudMsg = `Son yedek ${hhmm(t)}`; cloudUI();
 }
 // Girişte, açılışta ve "Şimdi eşitle"de: durum ekranda görünerek eşitlenir.
 async function cloudPull() {
@@ -3133,7 +3151,7 @@ function cloudQueue() {
   cloudTimer = setTimeout(() => (cloudTimer = 0, cloudPush()).catch(() => { cloudMsg = 'Yedeklenemedi, internet gelince denenecek.'; cloudUI(); }), 3000);
 }
 addEventListener('visibilitychange', () => { if (document.hidden && cloudTimer && cloudUser) { clearTimeout(cloudTimer); cloudTimer = 0; cloudPush().catch(() => {}); } });
-addEventListener('online', () => cloudUser && cloudPull());
+addEventListener('online', () => cloudUser ? cloudPull() : anonStart());
 
 // Yalnız açılır pencere: uygulama github.io'da, Firebase alanı firebaseapp.com'da olduğu için sayfa yönlendirmeli giriş
 // üçüncü taraf depolamayı engelleyen tarayıcılarda (güncel Chrome, Safari) dönüşte tamamlanmaz.
@@ -3151,8 +3169,21 @@ const gisLoad = () => gisP ||= new Promise((res, rej) => {
   document.head.append(t);
 });
 async function gisCred(r) {
-  try { const { au, auth } = await cloudLoad(); await au.signInWithCredential(auth, au.GoogleAuthProvider.credential(r.credential)); gisDone?.(null); }
-  catch (e) { gisDone?.(e); }
+  try {
+    const { au, auth, fs, db } = await cloudLoad(), cred = au.GoogleAuthProvider.credential(r.credential), an = auth.currentUser?.isAnonymous ? auth.currentUser : null;
+    if (an) {
+      try { // aynı uid Google'a bağlanır: belge ve ilerleme yerinde kalır. Bağlama durum olayı tetiklemez, eşitleme elle.
+        const res = await au.linkWithCredential(an, cred); cloudUser = res.user; gisDone?.(null); cloudPull(); return;
+      } catch (e) {
+        if (e.code !== 'auth/credential-already-in-use' && e.code !== 'auth/email-already-in-use') throw e;
+        // Bu Google hesabı daha önce kullanılmış: anonim kayıt silinir, Google hesabına girilir; ilerlemeler birleşir (mergeState).
+        goneUids.add(an.uid); await cloudPushP.catch(() => {});
+        await fs.deleteDoc(fs.doc(db, 'users', an.uid)).catch(() => {});
+        await au.deleteUser(an).catch(() => {});
+      }
+    }
+    await au.signInWithCredential(auth, cred); gisDone?.(null);
+  } catch (e) { gisDone?.(e); }
 }
 // el içine Google'ın düğmesi çizilir; done(hata | null) giriş bitince çağrılır.
 function gisButton(el, text, done) {
@@ -3162,14 +3193,15 @@ function gisButton(el, text, done) {
     g.accounts.id.renderButton(el, { type: 'standard', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'filled_black' : 'outline', size: 'large', text, shape: 'pill', logo_alignment: 'center', width: Math.min(340, el.clientWidth || 340), locale: 'tr' });
   });
 }
-async function cloudSignOut() { await cloudPush().catch(() => {}); await cloud.au.signOut(cloud.auth); setMeta({}); cloudMsg = ''; }
-// Hesap silme: bulut kaydı ve Google bağlantısı silinir; bu cihazdaki ilerleme kalır.
+async function cloudSignOut() { clearTimeout(cloudTimer); cloudTimer = 0; await cloudPush().catch(() => {}); await cloud.au.signOut(cloud.auth); setMeta({ cikis: 1 }); cloudMsg = ''; }
+// Hesap silme (Google ya da anonim): bulut kaydı ve hesap silinir; bu cihazdaki ilerleme kalır, bir daha anonim kayıt açılmaz.
 async function cloudDelete() {
+  clearTimeout(cloudTimer); cloudTimer = 0; goneUids.add(cloudUser.uid); await cloudPushP.catch(() => {});
   const { au, fs, auth } = cloud, u = cloudUser;
-  await fs.deleteDoc(cloudRef());
+  await fs.deleteDoc(cloudRef()).catch(e => { goneUids.delete(u.uid); throw e; }); // belge silinemediyse yedek sürsün
   try { await au.deleteUser(u); }
-  catch (e) { if (e.code !== 'auth/requires-recent-login') throw e; await au.reauthenticateWithPopup(u, new au.GoogleAuthProvider()); await au.deleteUser(u); }
-  clearTimeout(cloudTimer); cloudTimer = 0; setMeta({}); cloudMsg = 'Hesabın ve bulut yedeğin silindi. Bu cihazdaki ilerlemen duruyor.';
+  catch (e) { if (e.code !== 'auth/requires-recent-login' || u.isAnonymous) throw e; await au.reauthenticateWithPopup(u, new au.GoogleAuthProvider()); await au.deleteUser(u); }
+  clearTimeout(cloudTimer); cloudTimer = 0; setMeta({ cikis: 1 }); cloudMsg = u.isAnonymous ? 'Buluttaki kaydın silindi. Bu cihazdaki ilerlemen duruyor.' : 'Hesabın ve bulut yedeğin silindi. Bu cihazdaki ilerlemen duruyor.';
   if (auth.currentUser) await au.signOut(auth);
 }
 
@@ -3178,12 +3210,13 @@ function cloudUI() {
   const box = document.getElementById('hesap');
   if (!box) return;
   const off = !navigator.onLine;
-  box.innerHTML = cloudUser
+  box.innerHTML = isGoogle(cloudUser)
     ? `<p class="note">Google hesabıyla girdin: <b>${esc(cloudUser.email || cloudUser.displayName || '')}</b>. İlerlemen her cevaptan sonra buluta yedeklenir; başka telefonda aynı hesapla girince kaldığın yerden devam edersin.</p>
       <p class="note" aria-live="polite">${esc(cloudMsg)}</p>
       <div class="bts"><button class="btn alt" id="csync" ${cloudBusy ? 'disabled' : ''}>Şimdi eşitle</button><button class="btn alt" id="cout">Çıkış yap</button><button class="btn alt" id="cdel">Hesabı sil</button></div>`
     : `<p class="note">İstersen Google hesabınla gir: ilerlemen buluta yedeklenir, telefon değiştirsen de kaybolmaz. Girmeden de uygulamayı tam kullanabilirsin.</p>
-      <button class="btn" id="cin" ${off ? 'disabled' : ''}>Google ile giriş yap</button><div class="gbtn" id="gbtn" hidden></div><p class="note" aria-live="polite">${esc(off ? 'Giriş için internet gerekir.' : cloudMsg)}</p>`;
+      <button class="btn" id="cin" ${off ? 'disabled' : ''}>Google ile giriş yap</button><div class="gbtn" id="gbtn" hidden></div><p class="note" aria-live="polite">${esc(off ? 'Giriş için internet gerekir.' : cloudMsg)}</p>
+      ${cloudUser ? '<p class="note" id="anonbilgi">Adın, lakabın ve ilerlemen bu cihaz adına buluta kaydediliyor. Google ile girersen telefon değiştirsen de kaybolmaz.</p><div class="bts"><button class="btn alt" id="cdel">Buluttaki kaydımı sil</button></div>' : ''}`;
   const act = (id, f, done) => { const b = document.getElementById(id); if (b) b.onclick = async () => { b.disabled = true; try { await f(); if (done) cloudMsg = done; } catch (e) { cloudMsg = 'Olmadı, bir daha dene.'; } cloudUI(); }; };
   const cin = document.getElementById('cin'), gb = document.getElementById('gbtn');
   if (cin) cin.onclick = () => {
@@ -3195,10 +3228,11 @@ function cloudUI() {
   act('csync', cloudPull);
   act('cout', cloudSignOut, 'Çıkış yaptın. İlerlemen bu cihazda duruyor.');
   const del = document.getElementById('cdel');
-  if (del) del.onclick = () => { if (confirm('Hesabın ve buluttaki yedeğin kalıcı olarak silinsin mi? Bu geri alınamaz. Bu cihazdaki ilerlemen silinmez.')) { del.disabled = true; cloudDelete().catch(() => { cloudMsg = 'Silinemedi, bir daha dene.'; }).then(cloudUI); } };
+  if (del) del.onclick = () => { if (confirm(isGoogle(cloudUser) ? 'Hesabın ve buluttaki yedeğin kalıcı olarak silinsin mi? Bu geri alınamaz. Bu cihazdaki ilerlemen silinmez.' : 'Buluttaki kaydın (ad, lakap, ilerleme) kalıcı olarak silinsin mi? Bu cihazdaki ilerlemen silinmez.')) { del.disabled = true; cloudDelete().catch(() => { cloudMsg = 'Silinemedi, bir daha dene.'; }).then(cloudUI); } };
 }
 // Daha önce giriş yapıldıysa açılışta arka planda bağlan; internet yoksa sessizce geç.
 if (FB && syncMeta().uid) cloudLoad().catch(() => { cloudMsg = 'Buluta bağlanılamadı.'; });
+anonStart();
 
 // İlk açılışta kayıt henüz bitmemiş olabilir: hazır olmasını kısa süre bekle (yoksa yanlışlıkla "desteklenmiyor" denirdi).
 const swReg = () => 'serviceWorker' in navigator ? Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 1500))]).then(x => x || navigator.serviceWorker.getRegistration()) : Promise.resolve(null);
@@ -4207,7 +4241,7 @@ function ptTap(b) {
 }
 /* ---------- Hoş geldin: ilk açılışta önce tanıtım (tanit), sonra Pırıl karşılar; yeniye karakteri, günlük hedefi ve seri hedefini (söz), sonra hesabı sorar. Giriş isteğe bağlı (App Store 5.1.1(v)). ---------- */
 const HOS = 'piril-hos';
-const needHos = () => { try { return !localStorage.getItem(HOS) && !syncMeta().uid; } catch { return false; } };
+const needHos = () => { try { const m = syncMeta(); return !localStorage.getItem(HOS) && !(m.uid && m.g !== false); } catch { return false; } };
 function welcome(step = 't') {
   if (step === 't') return tanit(0);
   shown = null;
@@ -4311,6 +4345,7 @@ function karakter(mode) {
   <section class="sec" aria-labelledby="h-kg"><h2 id="h-kg">Görünüş</h2><h3>Ten rengi</h3>${sw('ten', TEN, 'Ten rengi')}<h3>Saç</h3>${seg('sac', [['uzun', 'Uzun saç'], ['kisa', 'Kısa saç']])}<h3>Saç rengi</h3>${sw('sr', SAC_R.map(x => x[1]), 'Saç rengi')}</section>
   <section class="sec" aria-labelledby="h-ko"><h2 id="h-ko">Kostüm</h2><div id="kkost">${kostHtml()}</div></section>
   <section class="sec" aria-labelledby="h-ka"><h2 id="h-ka">Elektronik aksesuar</h2><div class="kgrid">${AKS.map(([v, n]) => `<button type="button" class="kopt" data-k="aks" data-v="${v}" aria-pressed="${d.aks === v}"><span class="kth"></span><span>${n}</span></button>`).join('')}</div></section>
+  ${FB ? '<p class="note" id="kvbilgi">Kaydedince adın, lakabın, XP’n ve ilerlemen buluta (Firebase) kaydedilir; uygulamanın geliştiricisi görebilir. İstediğin zaman Ayarlar › Hesap’tan silebilirsin.</p>' : ''}
   <p class="note err" id="kerr" aria-live="polite"></p>
   <div class="bts"><button class="btn" id="ksave">${mode === 'hos' ? 'Devam et' : 'Kaydet'}</button>${req ? '' : '<button class="btn alt" id="kvaz">Vazgeç</button>'}</div></main>`;
   const draw = () => { // önizleme ve küçük resimler taslakla yeniden çizilir; düğmeler yerinde kalır (odak kaybolmaz)
@@ -4339,7 +4374,7 @@ function karakter(mode) {
   $('#ksave').onclick = () => {
     const miss = profMissing(d);
     if (miss.length) { $('#kerr').textContent = `Eksik: ${miss.join(', ')}. ${miss.some(m => /ad|lakap/.test(m)) ? 'Ad ve lakap en az 2 harf olmalı.' : ''}`.trim(); snd('yanlis'); return; }
-    S.prof = profFix({ ...d, at: Date.now() }); save(); snd('dogru'); buzz(12);
+    S.prof = profFix({ ...d, at: Date.now() }); save(); snd('dogru'); buzz(12); anonStart();
     if (mode === 'hos') return welcome(3);
     if (mode === 'duzen') return nav('profil');
     route();

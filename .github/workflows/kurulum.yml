@@ -1,0 +1,25 @@
+# Firebase kurulumu: firestore.rules'u yayınlar, Anonymous girişi açar (.github/kurulum/kur.mjs). Konsola girmek gerekmez.
+# main'de firestore.rules ya da kurulum dosyaları değişince kendiliğinden çalışır; Actions → Firebase kurulumu → Run workflow ile elle de.
+# Gizli değer: FIREBASE_SA (hatırlatma ile aynı hizmet hesabı). Kurulum: FIREBASE.md
+name: Firebase kurulumu
+on:
+  push:
+    branches: [main]
+    paths: [firestore.rules, .github/kurulum/**, .github/workflows/kurulum.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: firebase-kurulum
+jobs:
+  kur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock firebase-admin@13.0.2
+      - run: node .github/kurulum/kur.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}

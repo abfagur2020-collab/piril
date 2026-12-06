@@ -8,7 +8,9 @@ const url = pathToFileURL(fileURLToPath(new URL('../index.html', import.meta.url
 let fail = 0;
 const ok = (c, m) => { console.log((c ? 'ok   ' : 'HATA ') + m); if (!c) fail++; };
 const browser = await chromium.launch(), errs = [];
-async function open({ w = 390, h = 844, dark = false, init } = {}) {
+// Test verisi (seed) uygulama açılmadan önce boş bir sayfadan (aynı file:// kökeni) bir kez yazılır. Başlangıç betiğiyle
+// (addInitScript) belge başında localStorage'a dokunmak Chromium'da yeniden yüklemede ara sıra eski anlık görüntüyü okutuyordu.
+async function open({ w = 390, h = 844, dark = false, init, seed } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: dark ? 'dark' : 'light' });
   await ctx.route('https://**/*', r => r.abort()); // Google ve Firebase bu testte yüklenmez
   if (init) await ctx.addInitScript(init);
@@ -16,6 +18,7 @@ async function open({ w = 390, h = 844, dark = false, init } = {}) {
   page.on('console', m => m.type() === 'error' && !/ERR_FAILED/.test(m.text()) && errs.push(m.text()));
   page.on('pageerror', e => errs.push(e.message));
   page.on('dialog', d => d.accept());
+  if (seed) { await page.goto(new URL('bos.html', import.meta.url).href); await page.evaluate(o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); }, seed); }
   return page;
 }
 const h1 = p => p.textContent('h1');
@@ -76,7 +79,7 @@ try {
 
   // 2b. Uygulamayı daha önce kullanan (hoş geldini geçmiş) kişi de tanıtımı bir kez görür; sonra karakter; Ayarlar'dan yeniden izlenir
   {
-    const p = await open({ init: () => { if (!localStorage.getItem('piril-v1')) { localStorage.setItem('piril-hos', '1'); localStorage.setItem('piril-v1', JSON.stringify({ xp: 50, done: { '1-1': 4 } })); } } });
+    const p = await open({ seed: { 'piril-hos': '1', 'piril-v1': { xp: 50, done: { '1-1': 4 } } } });
     await p.goto(url); await p.waitForSelector('main');
     ok(await h1(p) === 'Akımlı nedir?', 'eski kullanıcı: açılışta tanıtım');
     for (let i = 0; i < 3; i++) await p.click('#tnext');
@@ -93,7 +96,7 @@ try {
 
   // 3. Zorunlu profil: ilerlemesi olan eski kullanıcı karakter doldurmadan hiçbir ekranı açamaz
   for (const hash of ['', '#profil', '#ayarlar', '#tekrar', '#ders-1-1', '#sozluk']) {
-    const p = await open({ init: () => { if (!localStorage.getItem('piril-v1')) { localStorage.setItem('piril-hos', '1'); localStorage.setItem('piril-tanit', '1'); localStorage.setItem('piril-v1', JSON.stringify({ xp: 77, done: { '1-1': 5 } })); } } });
+    const p = await open({ seed: { 'piril-hos': '1', 'piril-tanit': '1', 'piril-v1': { xp: 77, done: { '1-1': 5 } } } });
     await p.goto(url + hash); await p.waitForSelector('main');
     ok(await h1(p) === 'Önce karakterini oluştur' && await p.locator('nav, #kvaz').count() === 0, `${hash || 'ana'}: karakter ekranı zorunlu, kaçış yok`);
     if (hash === '#profil') {
@@ -121,7 +124,7 @@ try {
 
   // 4. Güvenlik ve kayıt: ad/lakap ayıklanır, bozuk profil düzeltilir, cihazlar birleşir, yedek karakteri silmez
   {
-    const p = await open({ init: () => { localStorage.setItem('piril-hos', '1'); localStorage.setItem('piril-tanit', '1'); } }); await p.goto(url); await p.waitForSelector('main');
+    const p = await open({ seed: { 'piril-hos': '1', 'piril-tanit': '1' } }); await p.goto(url); await p.waitForSelector('main');
     await p.evaluate(() => window.__x = 0);
     await p.fill('#kname', '<img src=x onerror="window.__x=1">'); await p.fill('#knick', 'a"b');
     ok(await p.inputValue('#kname') !== '' && await p.evaluate(() => !document.querySelector('#kprev img, #kad img')), 'ad HTML olarak işlenmez');
@@ -159,7 +162,7 @@ try {
 
   // 5. Google düğmesi: koyu temada bile kapsayıcı ve iframe açık şemada (iframe saydam kalır, köşede zemin görünmez)
   for (const dark of [false, true]) {
-    const p = await open({ dark, init: () => { localStorage.setItem('piril-hos', '1'); localStorage.setItem('piril-tanit', '1'); localStorage.setItem('piril-v1', JSON.stringify({ prof: { ad: 'Ali', lakap: 'Ohm', g: 'e', sac: 'kisa', kost: 'mdevre' } })); } });
+    const p = await open({ dark, seed: { 'piril-hos': '1', 'piril-tanit': '1', 'piril-v1': { prof: { ad: 'Ali', lakap: 'Ohm', g: 'e', sac: 'kisa', kost: 'mdevre' } } } });
     await p.goto(url + '#ayarlar'); await p.waitForSelector('#hesap');
     const cs = await p.evaluate(() => { const g = document.getElementById('gbtn'), f = document.createElement('iframe'); g.hidden = false; g.append(f);
       return [getComputedStyle(document.documentElement).colorScheme, getComputedStyle(g).colorScheme, getComputedStyle(f).colorScheme, getComputedStyle(f).backgroundColor]; });
@@ -169,7 +172,7 @@ try {
 
   // 6. Ana sayfadaki sıradaki ders pedi: halka (8 px) ve dokunma ışıması iPhone genişliklerinde kartın içinde, ekran taşmaz
   for (const [ad, w, h] of [['iPhone SE 1', 320, 568], ['iPhone SE/8', 375, 667], ['iPhone 12–14', 390, 844], ['iPhone 15/16', 393, 852], ['Pro Max', 430, 932]]) {
-    const p = await open({ w, h, init: () => { localStorage.setItem('piril-hos', '1'); localStorage.setItem('piril-tanit', '1'); localStorage.setItem('piril-v1', JSON.stringify({ prof: { ad: 'Ali', lakap: 'Ohm', g: 'e', sac: 'kisa', kost: 'mdevre' } })); } });
+    const p = await open({ w, h, seed: { 'piril-hos': '1', 'piril-tanit': '1', 'piril-v1': { prof: { ad: 'Ali', lakap: 'Ohm', g: 'e', sac: 'kisa', kost: 'mdevre' } } } });
     await p.goto(url); await p.waitForSelector('.node.next');
     const g = await p.evaluate(() => {
       const n = document.querySelector('.node.next'), pad = n.querySelector('.pad').getBoundingClientRect(), card = n.closest('.pcb').getBoundingClientRect(), hd = n.closest('.pcb').querySelector('header').getBoundingClientRect();

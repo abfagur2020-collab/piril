@@ -46,8 +46,10 @@ try {
   assert.deepEqual(b.m, ['1-1-1', '1-1-2'], 'birleşme: birleşim');
 
   // (c) arayüz: aynı ders iki kez
+  // #ana işlenmeden (C temizlenmeden) derse gidilirse biten dersin geri tuşu koruması (popstate) aynı ders adresini görüp
+  // geri döner. Kullanıcı iki dokunuşu bu kadar hızlı yapamaz; test her adres değişikliğinin işlenmesini bekler.
   const play = async () => {
-    await page.goto(url + '#ana'); await page.goto(url + '#ders-1-1'); await page.waitForFunction(() => C && C.q && C.lid && C.n === 0);
+    await page.goto(url + '#ana'); await page.waitForFunction(() => !C && document.querySelector('.node')); await page.goto(url + '#ders-1-1'); await page.waitForFunction(() => C && C.q && C.lid && C.n === 0);
     await page.evaluate(() => { rnd = () => 0; }); // sandık zarı her zaman tutar
       for (;;) {
       await page.evaluate(() => { const q = C.q; C.ans = q.t === 'mc' || q.t === 'ariza' ? q.a : q.t === 'sira' ? q.o.map((_, i) => i) : String(q.a).replace('.', ','); check(); });
@@ -64,7 +66,7 @@ try {
 
   // (d) Kullanıcının bulduğu açık: ilk oyunda bir yanlış; yeniden oynayınca ne vadeli soru ne hatasız ödülü XP verir.
   const play2 = async (id, wrong) => {
-    await page.goto(url + '#ana'); await page.goto(url + '#ders-' + id);
+    await page.goto(url + '#ana'); await page.waitForFunction(() => !C && document.querySelector('.node')); await page.goto(url + '#ders-' + id);
     await page.waitForFunction(() => C && C.q && C.lid && C.n === 0);
     for (let i = 0; ; i++) {
       await page.evaluate(w => { const q = C.q; C.ans = w ? (q.t === 'mc' ? (q.a + 1) % q.o.length : q.t === 'sira' ? q.o.map((_, i) => q.o.length - 1 - i) : '999999')

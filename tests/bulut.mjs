@@ -20,6 +20,8 @@ const MOCK = {
     export async function signInWithCredential(a, c) { if (c !== 'tok') { const e = new Error('x'); e.code = 'auth/invalid-credential'; throw e; } st.user = { uid: 'u1', email: 'test@ornek.com' }; fire(); return { user: st.user }; }
     export async function signInWithPopup() { if (window.__popup) { const e = new Error('x'); e.code = window.__popup === 'closed' ? 'auth/popup-closed-by-user' : 'auth/popup-blocked'; throw e; } st.user = { uid: 'u1', email: 'test@ornek.com' }; fire(); }
     export async function signInWithRedirect() {}
+    export async function signInAnonymously() { const e = new Error('x'); e.code = 'auth/admin-restricted-operation'; throw e; } // konsolda Anonymous kapalı (açık hali: tests/anonim.mjs)
+    export async function linkWithCredential() { throw new Error('anonim yok'); }
     export async function signOut() { st.user = null; fire(); }
     export async function deleteUser() { window.__deleted = true; st.user = null; fire(); }
     export async function reauthenticateWithPopup() {}`,
@@ -60,7 +62,7 @@ await page.evaluate(() => {
   localStorage.__fbdb = JSON.stringify({ 'users/u1': { s: JSON.stringify(r), t: Date.now() + 1e6, xp: 500 } });
 });
 await page.goto(url + '#ayarlar'); await page.reload(); await page.waitForSelector('#hesap button');
-ok(fbReq === 0, 'giriş yapılmamışken açılışta Firebase yüklenmez');
+ok(await page.evaluate(() => !cloudUser), 'Anonymous kapalıyken açılışta oturum açılmaz, uygulama cihazda çalışır');
 ok(/Google ile giriş yap/.test(await hesap()), 'giriş düğmesi görünür');
 // İlk dokunuş Google'ın düğmesini getirir (GIS); o düğme kimlik belgesi verir, Firebase'e belgeyle girilir.
 ok(gisReq === 0, 'Google betiği açılışta yüklenmez');

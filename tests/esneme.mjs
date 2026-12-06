@@ -20,7 +20,10 @@ try {
 
   await page.goto(url + '#ayarlar'); await page.waitForSelector('#hedef-b'); await page.waitForTimeout(400);
   await pull(200, 260); const a = await ty();
-  await touch('touchMove', 700); const b = await ty();
+  // Kaydırma başlayınca Chromium touchmove'u eşzamansız (seyreltilerek) gönderir: olay işlenene dek bekle, sonra ölç.
+  await touch('touchMove', 700);
+  await page.waitForFunction(a => { const t = getComputedStyle(document.querySelector('#app>main')).transform; return t !== 'none' && +t.split(',')[5].replace(')', '') > a; }, a, { timeout: 3000 }).catch(() => {});
+  const b = await ty();
   assert.ok(a > 15 && a < 35, `kısa çekiş dirençli: ${a}`);
   assert.ok(b > a && b <= 42, `uzun çekiş en çok 42: ${b}`);
   await touch('touchEnd'); await page.waitForTimeout(450);
