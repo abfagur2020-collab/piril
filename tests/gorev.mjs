@@ -1,5 +1,6 @@
 // Günlük görevler: günün 3 görevi gün sayısından seçilir, gerçek oyunla ilerler, bitince jeton verir; gün değişince sıfırlanır; yedekteki bozuk değerler atılır.
 // Çalıştır: node tests/gorev.mjs [ekran-görüntüsü-klasörü]
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';

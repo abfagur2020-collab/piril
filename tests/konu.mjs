@@ -1,4 +1,5 @@
 // Konu anlatımı: ders pedinden önce kısa kartlar, sonra sorular. node tests/konu.mjs [ekran-görüntüsü-klasörü]
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');

@@ -1,5 +1,6 @@
 // Sanal multimetre: arıza sorusunda ölçüler gizli başlar, ölçünce görünür, Seç ile cevaplanır.
 // Çalıştır: node tests/multimetre.mjs [ekran-görüntüsü-klasörü]
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';

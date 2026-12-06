@@ -3,6 +3,7 @@
 // Sayım kuralı: ısınma sorusu XP'si ve tekrar kutusu normal işler, görevlerde normal bir cevap sayılır; ama ilerleme çubuğu, C.total,
 // C.right, ders sonucu (done/perfect, "Hatasız bitirdin") ve "Hatasız bir ders bitir" görevi onu saymaz. Tekrar ve antrenmanda hiç girmez.
 // Çalıştır: node tests/uyarlama.mjs [ekran-görüntüsü-klasörü]
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';

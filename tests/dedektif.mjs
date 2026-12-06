@@ -1,4 +1,5 @@
 // Hata dedektifi testi: node tests/dedektif.mjs
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');

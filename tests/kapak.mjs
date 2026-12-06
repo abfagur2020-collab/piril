@@ -1,5 +1,6 @@
 // Açılış kapağı: günün teması (özel gün > seri > mevsim, saate göre gökyüzü), ana sayfaya açılışta bir kez, dokunmayı engellemez.
 // Çalıştır: node tests/kapak.mjs [ekran-görüntüsü-klasörü]
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';

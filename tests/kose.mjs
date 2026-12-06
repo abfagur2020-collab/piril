@@ -1,6 +1,7 @@
 // Sürekli köşe: Chromium'da corner-shape kuralları eklenir; Safari yolunda (window.__sqPoly) öğeler clip-path ile kırpılır,
 // sabit kartta kenarlık SVG katmanı olur, rengi canlı değişen şıkta gerçek kenarlık kalır, dışa taşan ✓ rozeti olan şık kırpılmaz.
 // Daire ve hap şekilleri dokunulmaz. Liquid Glass: Chromium'da kırılma filtresi (lgx). Çalıştır: node tests/kose.mjs
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';

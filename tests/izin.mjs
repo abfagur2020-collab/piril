@@ -1,5 +1,6 @@
 // Bildirim izni durumları: hiç sorulmadıysa "izin ver" düğmesi (hata değil), reddedildiyse ayar yolu, verildiyse kurulum.
 // Önceki sürüm sorulmamış izne "verilmedi" diyordu ve izin isteyecek düğme yoktu. Çalıştır: node tests/izin.mjs
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { fileURLToPath } from 'node:url';

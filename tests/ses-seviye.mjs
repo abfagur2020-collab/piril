@@ -1,5 +1,6 @@
 // Ses seviyesi: her ses gerçek Web Audio ile çevrimdışı çizilir; tepe −10 dBFS'ten yüksek (duyulur) ve 0 dBFS'in altında (patlamaz) olmalı.
 // Önceki sürümde sesler −19 dBFS'teydi ve hoparlörde duyulmuyordu. Hesap makinesi tuşları (tus, esit) bilerek daha kısık: −20…−9 dBFS. Çalıştır: node tests/ses-seviye.mjs
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');

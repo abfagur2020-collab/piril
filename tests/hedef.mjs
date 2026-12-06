@@ -2,6 +2,7 @@
 // bozuk hedef ve söz kayıtları atılır, söz günleri sayılır (7'de bir kez kutlama + jeton), seri koparsa söz nazikçe biter,
 // hatırlatıcılar kişisel hedefi kullanır, alev bugün XP yokken sönük, varken yanar ve günün ilk dersinden sonra bir kez tutuşur.
 // Çalıştır: node tests/hedef.mjs [ekran-görüntüsü-klasörü]
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,7 +44,7 @@ try {
     await page.clock.setFixedTime(base);
     // 1. Yeni kullanıcı: Ben yeniyim → hedef → söz → hesap
     await page.goto(url); await page.waitForSelector('.hos');
-    await page.click('[data-h="3"]');
+    await page.click('#tskip'); await page.click('[data-h="k"]'); await page.click('#ksave');
     assert.match(await page.textContent('h1'), /Günde ne kadar zaman ayırmak istersin/);
     assert.deepEqual(await page.$$eval('.gopt', b => b.map(x => x.textContent)), ['3 dkRahat · günde 20 XP', '5 dkNormal · günde 30 XP', '10 dkCiddi · günde 60 XP']);
     assert.equal(await page.locator('#hskip, #gbtn').count(), 0, 'hesap adımı henüz yok');
@@ -97,7 +98,7 @@ try {
   // 2. "Şimdilik değil": söz yok, varsayılan hedef seçilebilir; Profil'den hedef değişir
   {
     const [ctx, page] = await newCtx(false, false);
-    await page.goto(url); await page.click('[data-h="3"]'); await page.click('[data-g="30"]'); await page.click('#hsozyok');
+    await page.goto(url); await page.click('#tskip'); await page.click('[data-h="k"]'); await page.click('#ksave'); await page.click('[data-g="30"]'); await page.click('#hsozyok');
     assert.match(await page.textContent('h1'), /kaydol/i);
     await page.click('#hskip'); await page.waitForSelector('.pcb');
     assert.deepEqual(await page.evaluate(() => [S.goal, S.pledge, S.pcta]), [30, [], false]);

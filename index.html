@@ -179,7 +179,45 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .hos .pr .w{transform-box:fill-box;transform-origin:center;animation:flap .18s ease-in-out infinite alternate}
 .bubble{font-family:var(--body);font-weight:500;position:relative;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;font-size:18px;line-height:1.45;max-width:340px;animation:scr-in .3s ease-out .5s both}
 .bubble::before{content:"";position:absolute;top:-11px;left:50%;margin-left:-10px;border:10px solid transparent;border-top:0;border-bottom-color:var(--line)}
-.gbtn{display:flex;justify-content:center;min-height:44px}
+/* Google düğmesi bir iframe. Sayfa koyu temada color-scheme:dark iken iframe'in belgesi açık şemada kalır; şemalar
+   farklı olunca tarayıcı iframe'e opak zemin verir (CSS Color Adjust 1, §2.3) ve hap düğmenin köşeleri beyaz/yeşil
+   dikdörtgen gibi görünür (iPhone Safari). Kapsayıcı açık şemaya sabitlenir: iframe saydam kalır. */
+.gbtn{display:flex;justify-content:center;min-height:44px;color-scheme:light}
+.gbtn iframe{color-scheme:light;background:transparent}
+/* Tanıtım sayfaları */
+.tnt .tart{width:150px;height:150px;display:flex;justify-content:center;align-items:flex-end;animation:scr-in .3s ease-out both}
+.tnt .tart svg{width:150px;height:150px}
+.tnt .tart.iki{width:240px}.tnt .tart.iki svg{width:120px}
+.tnt .tx{max-width:340px;font-size:17px;line-height:1.5;color:var(--soft)}
+.tnt .tx b{color:var(--ink)}
+.tdots{display:flex;gap:8px;list-style:none;margin:0;padding:0}
+.tdots li{width:8px;height:8px;border-radius:50%;background:var(--line);transition:width .2s}
+.tdots li.on{width:22px;border-radius:4px;background:var(--copper)}
+/* Karakter ekranı: önizleme, ad/lakap alanları, iki seçenekli düğmeler (.sopt), renk yuvarlakları, kostüm ve aksesuar kartları. */
+.kar .kprev{align-self:center;width:168px;aspect-ratio:120/150;border-radius:26px;background:radial-gradient(circle at 50% 38%,var(--hi2),transparent 70%)}
+.kar .kprev svg,.kmini svg,.kth svg{display:block;width:100%;height:100%}
+.kad{text-align:center;font:700 20px var(--disp);min-height:24px;overflow-wrap:anywhere}
+.sec h3{font:700 15px var(--disp);margin:2px 0 -4px;color:var(--soft)}
+.kin{display:grid;gap:6px}
+.kin span{font-weight:600}
+.kin input{min-height:48px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-size:17px;min-width:0}
+.kin input:focus{border-color:var(--copper);outline:none}
+.kseg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ksw{display:flex;flex-wrap:wrap;gap:10px}
+.ksw button{width:44px;height:44px;border-radius:50%;background:var(--c);border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}
+.ksw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--copper),0 0 12px 2px color-mix(in oklch,var(--led) 60%,transparent)}
+#kkost{display:grid;gap:10px}
+#kkost h3{margin:4px 0 0}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.kopt{display:grid;justify-items:center;align-content:start;gap:4px;padding:8px 6px 10px;border:2px solid var(--line);border-radius:16px;background:var(--card);font-size:13px;line-height:1.25;text-align:center;box-shadow:0 3px 0 var(--line);min-width:0}
+.kopt .kth{width:64px;aspect-ratio:120/150}
+.kopt[aria-pressed=true]{border-color:var(--copper);background:linear-gradient(180deg,var(--hi1),color-mix(in oklch,var(--led) 30%,var(--card)));box-shadow:0 3px 0 var(--copper)}
+.kopt:active{transform:translateY(2px)}
+.kme{flex-direction:row;align-items:center;gap:14px}
+.kmini{width:92px;flex:none;aspect-ratio:120/150}
+.kmt{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.kmt h2{overflow-wrap:anywhere}
+.kmt .btn{min-height:44px;font-size:15px;border-radius:999px;box-shadow:none}
 .hos .acts{display:grid;gap:12px;width:100%;max-width:340px;animation:scr-in .3s ease-out .7s both}
 @keyframes fly-in{from{transform:translate(140px,-220px) rotate(25deg) scale(.5);opacity:0}}
 @keyframes bob{50%{transform:translateY(-8px)}}
@@ -291,8 +329,9 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .pcb header b{font:700 14px var(--mono);border:1.5px solid currentColor;padding:0 6px;border-radius:2px}
 .pcb header h2{flex:1;min-width:0}
 .pcb header small{font:13px var(--mono)}
-.road{position:relative}
-.road>svg{position:absolute;left:0;top:0;width:150px;pointer-events:none}
+/* Sıradaki dersin halkası (8 px) ve dokunma ışıması kartın içinde kalsın: yol 8 px içeriden başlar. */
+.road{position:relative;padding:8px 0 0 8px}
+.road>svg{position:absolute;left:8px;top:8px;width:150px;pointer-events:none}
 .node{display:flex;align-items:center;gap:14px;width:100%;height:96px;text-align:left;color:inherit;position:relative;border-radius:10px}
 .node:nth-of-type(even){padding-left:56px}
 .node:focus-visible{outline-color:#fff;outline-offset:-3px}
@@ -302,7 +341,7 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .node.zap .pad i{animation:zap .32s ease-out forwards}
 .node.zap .pad{animation:halo .32s ease-out forwards}
 @keyframes zap{40%{background:var(--led);color:var(--ledink);transform:scale(1.25)}100%{background:var(--led);color:var(--ledink);transform:scale(1.1)}}
-@keyframes halo{100%{box-shadow:0 0 0 6px color-mix(in oklch,var(--led) 55%,transparent),0 0 28px 14px color-mix(in oklch,var(--led) 45%,transparent)}}
+@keyframes halo{100%{box-shadow:0 0 0 6px color-mix(in oklch,var(--led) 55%,transparent),0 0 14px 6px color-mix(in oklch,var(--led) 45%,transparent)}}
 .pad i{width:34px;height:34px;border-radius:50%;background:var(--mask2);display:grid;place-items:center;font:700 16px var(--mono);color:var(--silk)}
 .node.done .pad{background:var(--tin)}
 .node.done .pad i{background:var(--led);color:var(--ledink)}
@@ -2126,11 +2165,45 @@ const P_CHEST = .35, P_FREEZE = .1, P_DX = .2, DX_MS = 15 * 6e4, MS = [[7, 20], 
 let rnd = Math.random;
 const dxLeft = (s, now = Date.now()) => Math.max(0, s.dxEnd - now), dxMul = s => dxLeft(s) > 0 ? 2 : 1;
 
+/* ---------- Karakter (profil): ad, lakap, cinsiyet, ten, saç, kostüm, elektronik aksesuar. Tamamlanmadan uygulama açılmaz. ---------- */
+// Ten tonları: Unicode emoji ten değiştiricileri (UTS #51, Fitzpatrick ölçeği 1–6) aralığında, açıktan koyuya altı ton.
+const TEN = ['#ffe0c7', '#f6c9a3', '#e0a878', '#c3875a', '#8d5a3b', '#5e3b26'];
+const SAC_R = [['Siyah', '#1f1a17'], ['Koyu kahve', '#4a2c1a'], ['Kahve', '#7a4a2a'], ['Kumral', '#a8743f'], ['Sarı', '#e3c16f'], ['Kızıl', '#b5472a'], ['Pembe', '#ff8fc0'], ['Mavi', '#4f8ff7']];
+// Kostüm: [kimlik, ad, önerilen set (k: kadın, e: erkek), biçim, ana renk, ikinci renk, elektronik desen]. Hepsi herkese açık; kendi seti önce gelir.
+const KOST = [
+  ['pdevre', 'Pembe devre tişört', 'k', 'tee', '#ff7eb6', '#ffe3f0', 'devre'],
+  ['lhoodie', 'Lila LED kapüşonlu', 'k', 'hoodie', '#b48cf0', '#fff2a8', 'led'],
+  ['felbise', 'Fuşya LED elbise', 'k', 'dress', '#e0458f', '#ffd1e6', 'led'],
+  ['plab', 'Pembe laboratuvar önlüğü', 'k', 'lab', '#ff9ccf', '#e0458f', 'cip'],
+  ['mtulum', 'Mor tulum', 'k', 'overall', '#8e5cc9', '#ffd1e6', 'cip'],
+  ['mdevre', 'Mavi devre tişört', 'e', 'tee', '#2f6fd6', '#bcd6ff', 'devre'],
+  ['khoodie', 'Kırmızı şimşek kapüşonlu', 'e', 'hoodie', '#d93a2b', '#ffd23f', 'simsek'],
+  ['sceket', 'Siyah çip ceket', 'e', 'jacket', '#23262b', '#e04848', 'cip'],
+  ['blab', 'Mavi laboratuvar önlüğü', 'e', 'lab', '#2f6fd6', '#1f3a6b', 'devre'],
+  ['ltulum', 'Lacivert tulum', 'e', 'overall', '#1f3a6b', '#d93a2b', 'simsek']
+];
+const AKS = [['yok', 'Aksesuarsız'], ['kulaklik', 'LED’li kulaklık'], ['gozluk', 'Lehim gözlüğü'], ['havya', 'Havya'], ['multimetre', 'Multimetre'], ['toka', 'LED toka'], ['kupe', 'Direnç küpe'], ['kolye', 'Çip kolye']];
+const AD_N = [2, 20], LAKAP_N = [2, 16];
+// Ad ve lakap ekrana yazılır: denetim karakteri ve < > atılır, boşluklar teke iner.
+const pClean = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n) : '';
+// Dışarıdan gelen profil (yedek, bulut, eski kayıt): bilinen değerler kalır, gerisi boşa ya da varsayılana döner.
+function profFix(p) {
+  p = p && typeof p === 'object' && !Array.isArray(p) ? p : {};
+  const ix = (v, n, d) => Number.isInteger(v) && v >= 0 && v < n ? v : d;
+  return { ad: pClean(p.ad, AD_N[1]), lakap: pClean(p.lakap, LAKAP_N[1]), g: p.g === 'k' || p.g === 'e' ? p.g : '', ten: ix(p.ten, TEN.length, 1),
+    sac: p.sac === 'uzun' || p.sac === 'kisa' ? p.sac : '', sr: ix(p.sr, SAC_R.length, 1), kost: KOST.some(k => k[0] === p.kost) ? p.kost : '',
+    aks: AKS.some(a => a[0] === p.aks) ? p.aks : 'yok', at: typeof p.at === 'number' && p.at >= 0 && p.at <= Date.now() + 6e5 ? p.at : 0 };
+}
+// Eksik alanların adları; boşsa profil tamam.
+const profMissing = p => [[p.ad.length < AD_N[0], 'karakter adı'], [p.lakap.length < LAKAP_N[0], 'lakap'], [!p.g, 'cinsiyet'], [!p.sac, 'saç uzunluğu'], [!p.kost, 'kostüm']].filter(x => x[0]).map(x => x[1]);
+const profOk = p => !profMissing(p).length;
+
 // Yerel takvim günü; UTC ile sayılır ki yaz saati geçişi günü kaydırmasın.
 const dayNum = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
 
-const fresh = () => ({ xp: 0, done: {}, box: {}, ok: {}, perfect: 0, fixed: 0, last: -1, streak: 0, bestStreak: 0, freeze: true, refill: 0, day: -1, dayXp: 0, goalDays: 0, rem: 0, coins: 0, qd: -1, qp: [0, 0, 0], goal: GOAL, pledge: [], snd: true, ms: [], dxEnd: 0, dxDay: -1, rpFor: -1, rpDay: -1, rpLost: 0, rpN: 0, goalDay: -1, setAt: [0, 0, 0], plen: SOZ, pcta: true, sv: [] });
+const fresh = () => ({ xp: 0, done: {}, box: {}, ok: {}, perfect: 0, fixed: 0, last: -1, streak: 0, bestStreak: 0, freeze: true, refill: 0, day: -1, dayXp: 0, goalDays: 0, rem: 0, coins: 0, qd: -1, qp: [0, 0, 0], goal: GOAL, pledge: [], snd: true, ms: [], dxEnd: 0, dxDay: -1, rpFor: -1, rpDay: -1, rpLost: 0, rpN: 0, goalDay: -1, setAt: [0, 0, 0], plen: SOZ, pcta: true, sv: [], prof: profFix({}) });
 // plen: seri hedefinin gün sayısı; pcta: söz yokken ana sayfada "Seri hedefi koy" önerisi (kapatılınca false, yeni söz verince yine true).
+// prof: karakter (profFix); at: son düzenleme anı, cihazlar birleşirken yeni olan kalır.
 // sv: doğru çözülmüş soru kimlikleri; bir soru XP'yi bir kez verir (Tekrar'da vadesi gelince yine verir).
 // setAt: kullanıcının hedef, ses ve hatırlatıcıyı son değiştirdiği an (ms); cihazlar birleşirken yeni olan ayar kalır.
 const SET = { goal: 0, snd: 1, rem: 2 }, setNow = (s, k) => { s.setAt[SET[k]] = Date.now(); };
@@ -2171,6 +2244,7 @@ function parseState(raw, validIds, today = dayNum()) {
   if (!int(p.goalDay, -1, today)) s.goalDay = int(s.day, 0, today) && s.dayXp >= s.goal ? s.day : -1;
   // Ayar zamanları: sayı, negatif değil, saatten en çok 10 dk ileride; değilse 0 (öteki cihazın ayarı geçer).
   s.setAt = [0, 1, 2].map(i => { const v = s.setAt[i]; return typeof v === 'number' && v >= 0 && v <= Date.now() + 6e5 ? v : 0; });
+  s.prof = profFix(s.prof);
   return s;
 }
 
@@ -3004,6 +3078,9 @@ function mergeState(a, b) {
   if (a.rpDay !== b.rpDay) [m.rpDay, m.rpN, m.rpLost] = a.rpDay > b.rpDay ? [a.rpDay, a.rpN, a.rpLost] : [b.rpDay, b.rpN, b.rpLost];
   else { m.rpN = Math.max(a.rpN, b.rpN); m.rpLost = m.rpN >= RP_N || !a.rpLost || !b.rpLost ? 0 : Math.max(a.rpLost, b.rpLost); }
   if (m.rpLost && m.rpFor >= 0 && m.last - m.streak + 1 <= m.rpFor) m.rpLost = 0; // birleşen seri kopan günü kapsıyor: onarılacak bir şey yok
+  // Karakter: tamamlanmış olan, ikisi de öyleyse en son düzenlenen; eşitse XP'si yüksek olan.
+  const [ka, kb] = [profOk(a.prof), profOk(b.prof)];
+  m.prof = JSON.parse(JSON.stringify(ka !== kb ? (ka ? a : b).prof : a.prof.at !== b.prof.at ? (a.prof.at > b.prof.at ? a : b).prof : hi.prof));
   return m;
 }
 
@@ -3419,7 +3496,9 @@ function review() {
 const badgeSvg = on => `<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="var(--${on ? 'ink' : 'soft'})" stroke-width="2"><path d="M10 4h20v16a10 10 0 0 1-20 0z" ${on ? 'fill="var(--led)"' : 'stroke-dasharray="3 3"'}/><path d="M6 31h28M15 31v7M25 31v7"/></svg>`;
 function profile() {
   const t = dayNum(), got = BADGES.filter(b => b[2](S)).length;
+  const pr = S.prof;
   return `<main class="scr"><h1 tabindex="-1">Profil</h1>
+  <section class="sec kme" aria-labelledby="h-kr"><div class="kmini">${avatar(pr, profLabel(pr))}</div><div class="kmt"><h2 id="h-kr">${esc(pr.ad)}</h2><p class="note">“${esc(pr.lakap)}”</p><p class="note">${esc(kostAd(pr.kost))}${pr.aks !== 'yok' ? ' · ' + esc(aksAd(pr.aks)) : ''}</p><button class="btn alt" data-go="karakter">Karakteri düzenle</button></div></section>
   <section class="sec" aria-labelledby="h-ist"><h2 id="h-ist">İstatistikler</h2><dl class="tbl"><dt>Toplam XP</dt><dd>${S.xp}</dd><dt>Bugün</dt><dd id="bugun">${todayXp(S, t)} / ${S.goal} XP</dd><dt>Seri</dt><dd>${liveStreak(S, t)} gün</dd><dt>En uzun seri</dt><dd>${S.bestStreak} gün</dd>
   <dt>Kaçırma hakkı</dt><dd>${S.freeze ? 'Var' : `${S.refill} gün sonra`}</dd><dt>Biten ders</dt><dd>${Object.keys(S.done).length} / ${LESSONS.length}</dd></dl>
   <p class="note">Bir gün kaçırırsan serin bozulmaz. Kullandığın hak, 7 günlük seriyle geri gelir.</p></section>
@@ -3476,6 +3555,7 @@ function bindBackup() {
     if (!p || typeof p !== 'object' || typeof p.xp !== 'number' || !p.done || typeof p.done !== 'object') return note('Bu dosya bir Akımlı yedeği değil. İlerlemen değişmedi.', true);
     const n = parseState(raw, Object.keys(QUESTIONS));
     if (!confirm(`Şu anki ilerlemen (${S.xp} XP, ${Object.keys(S.done).length} ders) silinip yedektekiyle (${n.xp} XP, ${Object.keys(n.done).length} ders) değiştirilsin mi?`)) return note('Yükleme iptal edildi.', false);
+    if (!profOk(n.prof) && profOk(S.prof)) n.prof = S.prof; // karaktersiz (eski) yedek: bu cihazdaki karakter kalır
     S = n; save(); route(); setTimeout(() => $('#yst').textContent = 'Yedek yüklendi.', 100); // route ekranı yeniden çizer; yeni canlı bölge önce yerleşmeli ki okunsun
   };
 }
@@ -4054,6 +4134,8 @@ function route() {
   if (repairCheck(S, dayNum())) save();
   shown = null; termClose(false); hsClose(false); gselClose(false); if (document.getElementById('szo')) szClose();
   if (!h && needHos()) return welcome();
+  if (needProf()) return karakter('zorunlu'); // karakter tamamlanmadan hiçbir ekran (ders, profil, ayarlar) açılmaz
+  if (h === 'karakter') return karakter('duzen');
   // konu-: önce konu anlatımı; düğmesi ders-'e gider, geri tuşu anlatıma döner.
   // Pedden ya da "Sorulara başla"dan gelindiyse önce "Hazır mısın?" sahnesi; adresle açılış ve tekrar/antrenman doğrudan başlar.
   const r = rdy; rdy = null;
@@ -4119,10 +4201,11 @@ function ptTap(b) {
   snd(dz ? 'piril4' : PT_R[k][1]); buzz(8);
   clearTimeout(ptTm); ptTm = setTimeout(() => { b.className = 'pt'; pb.classList.remove('on'); pb.textContent = ''; }, 2800);
 }
-/* ---------- Hoş geldin: ilk açılışta Pırıl karşılar; yeniye günlük hedefi ve seri hedefini (söz), sonra hesabı sorar. Giriş isteğe bağlı (App Store 5.1.1(v)). ---------- */
+/* ---------- Hoş geldin: ilk açılışta önce tanıtım (tanit), sonra Pırıl karşılar; yeniye karakteri, günlük hedefi ve seri hedefini (söz), sonra hesabı sorar. Giriş isteğe bağlı (App Store 5.1.1(v)). ---------- */
 const HOS = 'piril-hos';
 const needHos = () => { try { return !localStorage.getItem(HOS) && !syncMeta().uid; } catch { return false; } };
-function welcome(step = 0) {
+function welcome(step = 't') {
+  if (step === 't') return tanit(0);
   shown = null;
   const say = [
     'Merhaba, ben <b>Pırıl</b>! Günde 3 dakikada elektroniği birlikte öğreneceğiz. Burada yeni misin?',
@@ -4131,13 +4214,13 @@ function welcome(step = 0) {
     'Günde ne kadar zaman ayırmak istersin? Sonra Profil’den değiştirebilirsin.',
     'Kaç günlük seri hedefi koyalım? Her gün biraz çalış, sonunda jeton kazan.'
   ][step];
-  const acts = step === 0 ? `<button class="btn" data-h="3">Ben yeniyim</button><button class="btn alt" data-h="2">Hesabım var</button>`
+  const acts = step === 0 ? `<button class="btn" data-h="k">Ben yeniyim</button><button class="btn alt" data-h="2">Hesabım var</button>`
     : step === 3 ? GOALS.map(([m, x, n]) => `<button class="btn alt gopt" data-g="${x}"><b>${m} dk</b><small>${n} · günde ${x} XP</small></button>`).join('')
     : step === 4 ? SOZLAR.map(([d, c, n]) => `<button class="btn alt gopt" data-s="${d}"><b>${d} gün</b><small>${n} · +${c} jeton</small></button>`).join('') + '<button class="btn alt" id="hsozyok">Şimdilik değil</button>'
     : (FB ? `<div class="gbtn" id="gbtn"><p class="note">Google hazırlanıyor…</p></div>` : '') + `<button class="btn alt" id="hskip">${step === 1 ? 'Hesapsız başla' : 'Şimdilik geç'}</button>`;
   app.innerHTML = `<main class="scr hos"><div class="pr">${mascot('iyi').replace('<svg ', '<svg role="img" aria-label="Pırıl" ')}</div><h1 class="bubble" tabindex="-1">${say}</h1><div class="acts">${acts}</div><p class="note" id="hmsg" aria-live="polite"></p></main>`;
   $('h1').focus({ preventScroll: true });
-  $$('[data-h]').forEach(b => b.onclick = () => { buzz(8); welcome(+b.dataset.h); });
+  $$('[data-h]').forEach(b => b.onclick = () => { buzz(8); b.dataset.h === 'k' ? karakter('hos') : welcome(+b.dataset.h); });
   $$('[data-g]').forEach(b => b.onclick = () => { buzz(8); setGoal(+b.dataset.g); welcome(4); });
   $$('[data-s]').forEach(b => b.onclick = () => { buzz(8); pledgeNew(+b.dataset.s); welcome(1); });
   if (step === 4) $('#hsozyok').onclick = () => { buzz(8); S.pcta = false; save(); welcome(1); };
@@ -4149,6 +4232,137 @@ function welcome(step = 0) {
     if (!e) return done();
     if (gb.isConnected) $('#hmsg').textContent = 'Giriş tamamlanmadı. Bir daha dene ya da hesapsız başla.';
   }).catch(() => { if (gb.isConnected) { gb.textContent = ''; $('#hmsg').textContent = 'Google\'a bağlanılamadı. İnternetini kontrol et ya da hesapsız başla.'; } });
+}
+/* ---------- Karakter çizimi: 120×150 büst. Katmanlar: arka saç, gövde (kostüm), boyun, kostüm ayrıntısı, kulak, baş, yüz, ön saç, aksesuar. ---------- */
+const hexMix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+const MOTIF = {
+  devre: c => `<path d="M-13-6h8v6h9M13-9v7h-6M-11 9h11v-6" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><circle cx="4" cy="0" r="2.4" fill="${c}"/><circle cx="7" cy="-2" r="2.4" fill="${c}"/><circle cx="0" cy="3" r="2.4" fill="${c}"/>`,
+  simsek: c => `<path d="M3-12L-7 2h7l-3 11 10-15h-7l3-10z" fill="${c}" stroke="#12302c" stroke-width="1.2" stroke-linejoin="round"/>`,
+  led: c => `<path d="M-14 3q14 9 28 0" fill="none" stroke="${c}" stroke-width="1.6"/>` + [[-10, '#ff4d6d'], [0, '#ffd23f'], [10, '#39d98a']].map(([x, k]) => `<circle cx="${x}" cy="${x ? 4 : 7}" r="6" fill="${k}" opacity=".3"/><circle cx="${x}" cy="${x ? 4 : 7}" r="3.4" fill="${k}" stroke="#12302c" stroke-width=".8"/>`).join(''),
+  cip: c => `<rect x="-8" y="-8" width="16" height="16" rx="2" fill="#23262b" stroke="${c}" stroke-width="1.5"/>` + [-4, 0, 4].map(i => `<path d="M${i}-8v-4M${i} 8v4M-8 ${i}h-4M8 ${i}h4" stroke="${c}" stroke-width="1.6"/>`).join('') + `<circle cx="-4" cy="-4" r="1.3" fill="${c}"/>`
+};
+const KYER = { tee: [60, 112, 1], hoodie: [60, 108, .9], dress: [60, 104, .9], overall: [60, 128, .9], jacket: [38, 112, .7], lab: [38, 114, .7] }; // desenin yeri ve ölçeği
+function kostSvg(k, skin) { // gövde: [biçim, ana, ikinci, desen]; boyun da burada (yaka üstte kalsın)
+  const [, , , type, c0, c1, motif] = k, ln = '#12302c', dk = hexMix(c0, '#000000', .25), lt = hexMix(c0, '#ffffff', .18);
+  const TOR = 'M22 150V112q0-28 24-32h28q24 4 24 32V150z', neck = `<path d="M53 64h14v18q-7 5-14 0z" fill="${hexMix(skin, '#000000', .12)}"/>`;
+  const [mx, my, ms] = KYER[type], mot = `<g transform="translate(${mx} ${my}) scale(${ms})">${MOTIF[motif](type === 'lab' ? c1 : c1)}</g>`;
+  const base = f => `<path d="${TOR}" fill="${f}" stroke="${ln}" stroke-width="2" stroke-linejoin="round"/>`;
+  return {
+    tee: () => base(c0) + neck + `<path d="M48 80q12 11 24 0" fill="none" stroke="${dk}" stroke-width="3.5" stroke-linecap="round"/>` + mot,
+    hoodie: () => base(c0) + neck + `<path d="M38 83q22-14 44 0q-6 11-22 11t-22-11z" fill="${dk}"/><path d="M54 92v14M66 92v14" stroke="${c1}" stroke-width="2.4" stroke-linecap="round"/><path d="M42 126h36l5 24H37z" fill="${dk}" opacity=".55"/>` + mot,
+    dress: () => base(c0) + neck + `<path d="M47 80q13 15 26 0z" fill="${skin}"/><path d="M30 126h60l8 24H22z" fill="${lt}" stroke="${ln}" stroke-width="2" stroke-linejoin="round"/><path d="M30 125h60" stroke="${c1}" stroke-width="4"/><circle cx="30" cy="92" r="10" fill="${lt}" stroke="${ln}" stroke-width="2"/><circle cx="90" cy="92" r="10" fill="${lt}" stroke="${ln}" stroke-width="2"/>` + mot,
+    lab: () => base('#f4f7f8') + neck + `<path d="M48 80L60 112L72 80z" fill="${c0}"/><path d="M48 80L60 112L72 80M60 112V150" fill="none" stroke="#b9c6c1" stroke-width="2" stroke-linejoin="round"/><path d="M76 113v12" stroke="${c1}" stroke-width="3" stroke-linecap="round"/><rect x="72" y="118" width="15" height="12" rx="2" fill="#f4f7f8" stroke="#b9c6c1" stroke-width="2"/>` + mot,
+    overall: () => base(c1) + neck + `<path d="M48 80q12 10 24 0" fill="none" stroke="${hexMix(c1, '#000000', .2)}" stroke-width="3" stroke-linecap="round"/><path d="M40 106h40v44H40z" fill="${c0}" stroke="${ln}" stroke-width="2"/><path d="M34 86l9 22M86 86l-9 22" stroke="${c0}" stroke-width="7" stroke-linecap="round"/><circle cx="44" cy="110" r="2.6" fill="#ffd23f"/><circle cx="76" cy="110" r="2.6" fill="#ffd23f"/>` + mot,
+    jacket: () => base(c0) + neck + `<path d="M52 82h16v68H52z" fill="${c1}"/><path d="M52 82V150M68 82V150" stroke="${lt}" stroke-width="2"/><path d="M42 82l10 12V80zM78 82l-10 12V80z" fill="${dk}" stroke="${ln}" stroke-width="1.5" stroke-linejoin="round"/>` + mot
+  }[type]();
+}
+const AKSV = { // aksesuarın çizimi; s: ten (eli tutan aksesuarlarda)
+  yok: () => '',
+  kulaklik: () => `<path d="M31 50A29 31 0 0 1 89 50" fill="none" stroke="#2b2f36" stroke-width="5" stroke-linecap="round"/><rect x="25" y="41" width="12" height="21" rx="5" fill="#2b2f36"/><rect x="83" y="41" width="12" height="21" rx="5" fill="#2b2f36"/><circle cx="31" cy="51.500" r="6" fill="#39ff88" opacity=".3"/><circle cx="31" cy="51.500" r="2.600" fill="#39ff88"/><circle cx="89" cy="51.500" r="6" fill="#39ff88" opacity=".3"/><circle cx="89" cy="51.500" r="2.600" fill="#39ff88"/>`,
+  gozluk: () => `<path d="M33 49h54" stroke="#2b2f36" stroke-width="4"/><rect x="40" y="41" width="40" height="17" rx="7" fill="rgb(120 200 255/.45)" stroke="#2b2f36" stroke-width="3"/><path d="M60 41v17" stroke="#2b2f36" stroke-width="2.500"/><path d="M45 45l5-1" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>`,
+  havya: s => `<g transform="translate(97 130) rotate(-22)"><rect x="-4.500" y="-32" width="9" height="30" rx="3.500" fill="#d93a2b" stroke="#12302c" stroke-width="1.500"/><rect x="-1.600" y="-48" width="3.200" height="17" fill="#c3c7ca"/><path d="M-1.600-48L0-55l1.600 7z" fill="#8b8f92"/><circle cx="0" cy="-55" r="4" fill="#ff9a3c" opacity=".55"/><circle cx="0" cy="0" r="7" fill="${s}" stroke="#12302c" stroke-width="1.500"/></g>`,
+  multimetre: s => `<g transform="translate(23 120)"><rect x="-12" y="-20" width="24" height="33" rx="4" fill="#f6b932" stroke="#12302c" stroke-width="1.500"/><rect x="-8" y="-16" width="16" height="8" rx="1" fill="#9fd6a0" stroke="#12302c" stroke-width=".8"/><path d="M-5-12h3M0-12h4" stroke="#12302c" stroke-width="1.400"/><circle cx="0" cy="3" r="5" fill="#23262b"/><path d="M0 3l3-3" stroke="#fff" stroke-width="1.400"/><circle cx="0" cy="15" r="7" fill="${s}" stroke="#12302c" stroke-width="1.500"/></g>`,
+  toka: () => `<circle cx="81" cy="25" r="9" fill="#ff4d6d" opacity=".25"/><path d="M79 30v7M83 30v7" stroke="#c3c7ca" stroke-width="1.500"/><path d="M76 31v-6a5 5 0 0 1 10 0v6z" fill="#ff4d6d" stroke="#12302c" stroke-width="1.200"/><path d="M79 24v3" stroke="#fff" stroke-width="1.400" stroke-linecap="round"/>`,
+  kupe: () => [34, 86].map(x => `<path d="M${x} 57v4" stroke="#c9a227" stroke-width="1.400"/><rect x="${x - 3}" y="61" width="6" height="13" rx="3" fill="#e6cfa0" stroke="#8a6f3c" stroke-width=".8"/>` + ['#7a4520', '#1c1c1c', '#cf2a27'].map((c, i) => `<rect x="${x - 3}" y="${63.5 + i * 3}" width="6" height="1.600" fill="${c}"/>`).join('')).join(''),
+  kolye: () => `<path d="M47 80Q60 98 73 80" fill="none" stroke="#c9a227" stroke-width="1.600"/><rect x="54" y="91" width="12" height="9" rx="1.500" fill="#23262b" stroke="#c9a227" stroke-width="1"/><path d="M57 91v-2M60 91v-2M63 91v-2M57 100v2M60 100v2M63 100v2" stroke="#c9a227" stroke-width="1"/>`
+};
+// p: profil ya da taslak; eksik alanlar varsayılanla çizilir (cinsiyet seçilmediyse ilk kostüm).
+function avatar(p, label) {
+  const skin = TEN[p.ten] ?? TEN[1], hair = (SAC_R[p.sr] || SAC_R[1])[1], hd = hexMix(hair, '#000000', .3), ln = '#12302c';
+  const k = KOST.find(x => x[0] === p.kost) || KOST.find(x => x[2] === (p.g || 'k')), long = (p.sac || (p.g === 'e' ? 'kisa' : 'uzun')) === 'uzun';
+  const back = long ? `<path d="M30 50Q25 18 60 16Q95 18 90 50L94 100Q60 110 26 100Z" fill="${hair}" stroke="${hd}" stroke-width="1.500"/>` : '';
+  const front = long
+    ? `<path d="M33 50Q30 17 60 16Q90 17 87 50Q82 31 66 29Q60 38 44 33Q37 40 33 50Z" fill="${hair}" stroke="${hd}" stroke-width="1.500" stroke-linejoin="round"/><path d="M33 44Q27 70 33 98L43 96Q36 72 38 48Z" fill="${hair}" stroke="${hd}" stroke-width="1.500"/><path d="M87 44Q93 70 87 98L77 96Q84 72 82 48Z" fill="${hair}" stroke="${hd}" stroke-width="1.500"/>`
+    : `<path d="M33 47Q31 18 60 17Q89 18 87 47Q84 33 74 29Q66 38 48 35Q38 37 33 47Z" fill="${hair}" stroke="${hd}" stroke-width="1.500" stroke-linejoin="round"/>`;
+  const lash = p.g === 'k' ? `<path d="M45.500 47l-3-2.500M74.500 47l3-2.500" stroke="${ln}" stroke-width="1.800" stroke-linecap="round"/>` : '';
+  const face = `<ellipse cx="50" cy="51" rx="3.400" ry="4.200" fill="${ln}"/><ellipse cx="70" cy="51" rx="3.400" ry="4.200" fill="${ln}"/><circle cx="51.300" cy="49.500" r="1.200" fill="#fff"/><circle cx="71.300" cy="49.500" r="1.200" fill="#fff"/>${lash}
+    <path d="M45 42q5-3 10 0M65 42q5-3 10 0" fill="none" stroke="${hd}" stroke-width="2.400" stroke-linecap="round"/><circle cx="43.500" cy="59" r="4.500" fill="#ff7a8a" opacity=".3"/><circle cx="76.500" cy="59" r="4.500" fill="#ff7a8a" opacity=".3"/>
+    <path d="M53 60q7 6 14 0" fill="none" stroke="${ln}" stroke-width="2.400" stroke-linecap="round"/>`;
+  const aks = AKSV[p.aks] || AKSV.yok;
+  return `<svg viewBox="0 0 120 150" ${label ? `role="img" aria-label="${escA(label)}"` : 'aria-hidden="true"'} class="avt">${back}${kostSvg(k, skin)}
+  <circle cx="34" cy="51" r="6" fill="${skin}" stroke="${ln}" stroke-width="2"/><circle cx="86" cy="51" r="6" fill="${skin}" stroke="${ln}" stroke-width="2"/><circle cx="60" cy="46" r="27" fill="${skin}" stroke="${ln}" stroke-width="2"/>${face}${front}${aks(skin)}</svg>`;
+}
+const escA = s => esc(s).replace(/"/g, '&quot;');
+const kostAd = id => (KOST.find(k => k[0] === id) || [, ''])[1], aksAd = id => (AKS.find(a => a[0] === id) || [, ''])[1];
+const profLabel = p => `${p.ad || 'Karakter'}: ${p.g === 'e' ? 'erkek' : p.g === 'k' ? 'kadın' : ''}, ${p.sac === 'kisa' ? 'kısa' : 'uzun'} ${SAC_R[p.sr][0].toLocaleLowerCase('tr')} saç, ${kostAd(p.kost) || 'kostüm seçilmedi'}${p.aks !== 'yok' ? ', ' + aksAd(p.aks) : ''}`;
+const needProf = () => !profOk(S.prof);
+
+/* ---------- Karakter ekranı. mode: 'hos' (ilk açılış, sonra günlük hedef), 'zorunlu' (profil eksik, uygulama kapalı), 'duzen' (Profil'den). ---------- */
+function karakter(mode) {
+  shown = null;
+  const d = { ...S.prof }, chose = { kost: !!d.kost, sac: !!d.sac }, req = mode !== 'duzen';
+  const seg = (k, opts) => `<div class="kseg" role="group" aria-label="${k === 'g' ? 'Cinsiyet' : 'Saç uzunluğu'}">${opts.map(([v, n]) => `<button type="button" class="sopt" data-k="${k}" data-v="${v}" aria-pressed="${d[k] === v}"><b>${n}</b></button>`).join('')}</div>`;
+  const sw = (k, list, name) => `<div class="ksw" role="group" aria-label="${name}">${list.map((c, i) => `<button type="button" data-k="${k}" data-v="${i}" style="--c:${c}" aria-pressed="${d[k] === i}" aria-label="${name} ${i + 1}${k === 'sr' ? ', ' + SAC_R[i][0] : ''}"></button>`).join('')}</div>`;
+  const kostHtml = () => { const own = d.g || 'k', grp = (t, l) => `<h3>${t}</h3><div class="kgrid">${l.map(k => `<button type="button" class="kopt" data-k="kost" data-v="${k[0]}" aria-pressed="${d.kost === k[0]}"><span class="kth"></span><span>${k[1]}</span></button>`).join('')}</div>`;
+    return grp(d.g ? 'Sana önerilenler' : 'Kadın kombinleri', KOST.filter(k => k[2] === own)) + grp(d.g ? 'Diğer kombinler' : 'Erkek kombinleri', KOST.filter(k => k[2] !== own)); };
+  const [h, sub] = { hos: ['Karakterini oluştur', 'Akımlı’da seni temsil edecek karakteri hazırla. Hepsini sonra Profil’den değiştirebilirsin.'],
+    zorunlu: ['Önce karakterini oluştur', 'Devam etmek için profilini doldur: ad, lakap, cinsiyet, saç ve kostüm. İlerlemen yerinde duruyor.'],
+    duzen: ['Karakteri düzenle', 'Görünüşünü değiştir, sonra kaydet.'] }[mode];
+  app.innerHTML = `<main class="scr kar"><h1 tabindex="-1">${h}</h1><p class="note">${sub}</p>
+  <div class="kprev" id="kprev"></div><p class="kad" id="kad" aria-live="polite"></p>
+  <section class="sec" aria-labelledby="h-kk"><h2 id="h-kk">Kimlik</h2>
+  <label class="kin"><span>Karakter adı</span><input id="kname" maxlength="${AD_N[1]}" autocomplete="off" autocapitalize="words" enterkeyhint="next" value="${escA(d.ad)}" placeholder="Örn. Elif"></label>
+  <label class="kin"><span>Lakap</span><input id="knick" maxlength="${LAKAP_N[1]}" autocomplete="off" enterkeyhint="done" value="${escA(d.lakap)}" placeholder="Örn. Volt Kraliçesi"></label>
+  <h3>Cinsiyet</h3>${seg('g', [['k', 'Kadın'], ['e', 'Erkek']])}</section>
+  <section class="sec" aria-labelledby="h-kg"><h2 id="h-kg">Görünüş</h2><h3>Ten rengi</h3>${sw('ten', TEN, 'Ten rengi')}<h3>Saç</h3>${seg('sac', [['uzun', 'Uzun saç'], ['kisa', 'Kısa saç']])}<h3>Saç rengi</h3>${sw('sr', SAC_R.map(x => x[1]), 'Saç rengi')}</section>
+  <section class="sec" aria-labelledby="h-ko"><h2 id="h-ko">Kostüm</h2><div id="kkost">${kostHtml()}</div></section>
+  <section class="sec" aria-labelledby="h-ka"><h2 id="h-ka">Elektronik aksesuar</h2><div class="kgrid">${AKS.map(([v, n]) => `<button type="button" class="kopt" data-k="aks" data-v="${v}" aria-pressed="${d.aks === v}"><span class="kth"></span><span>${n}</span></button>`).join('')}</div></section>
+  <p class="note err" id="kerr" aria-live="polite"></p>
+  <div class="bts"><button class="btn" id="ksave">${mode === 'hos' ? 'Devam et' : 'Kaydet'}</button>${req ? '' : '<button class="btn alt" id="kvaz">Vazgeç</button>'}</div></main>`;
+  const draw = () => { // önizleme ve küçük resimler taslakla yeniden çizilir; düğmeler yerinde kalır (odak kaybolmaz)
+    $('#kprev').innerHTML = avatar(d, profLabel(d));
+    $('#kad').textContent = d.ad || d.lakap ? `${d.ad}${d.lakap ? ` · “${d.lakap}”` : ''}` : '';
+    $$('.kopt[data-k=kost]').forEach(b => $('.kth', b).innerHTML = avatar({ ...d, kost: b.dataset.v, aks: 'yok' }));
+    $$('.kopt[data-k=aks]').forEach(b => $('.kth', b).innerHTML = avatar({ ...d, aks: b.dataset.v }));
+  };
+  const press = () => $$('[data-k]').forEach(b => b.setAttribute('aria-pressed', String(String(d[b.dataset.k]) === b.dataset.v)));
+  app.querySelector('.kar').addEventListener('click', e => {
+    const b = e.target.closest('[data-k]'); if (!b) return;
+    const k = b.dataset.k, v = k === 'ten' || k === 'sr' ? +b.dataset.v : b.dataset.v;
+    buzz(8); d[k] = v;
+    if (k === 'kost' || k === 'sac') chose[k] = true;
+    if (k === 'g') { // cinsiyet seçilince kendi setinin ilk kombini ve saç önerilir (kullanıcı kendisi seçtiyse dokunulmaz)
+      if (!chose.kost) d.kost = KOST.find(x => x[2] === v)[0];
+      if (!chose.sac) d.sac = v === 'k' ? 'uzun' : 'kisa';
+      $('#kkost').innerHTML = kostHtml();
+    }
+    press(); draw(); $('#kerr').textContent = '';
+  });
+  const inp = (id, k, n) => { const el = $(id); el.oninput = () => { d[k] = pClean(el.value, n); draw(); $('#kerr').textContent = ''; }; };
+  inp('#kname', 'ad', AD_N[1]); inp('#knick', 'lakap', LAKAP_N[1]);
+  $('#kname').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#knick').focus(); } };
+  $('#knick').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } };
+  $('#ksave').onclick = () => {
+    const miss = profMissing(d);
+    if (miss.length) { $('#kerr').textContent = `Eksik: ${miss.join(', ')}. ${miss.some(m => /ad|lakap/.test(m)) ? 'Ad ve lakap en az 2 harf olmalı.' : ''}`.trim(); snd('yanlis'); return; }
+    S.prof = profFix({ ...d, at: Date.now() }); save(); snd('dogru'); buzz(12);
+    if (mode === 'hos') return welcome(3);
+    if (mode === 'duzen') return nav('profil');
+    route();
+  };
+  if (!req) $('#kvaz').onclick = () => nav('profil');
+  draw(); focusTop();
+}
+
+/* ---------- Tanıtım: ilk açılışta uygulamanın ne olduğu ve nasıl çalıştığı, 4 sayfa. Sonra hoş geldin adımları. ---------- */
+function tanit(i = 0) {
+  shown = null;
+  const nU = UNITS.length, nL = LESSONS.length, nQ = Object.keys(QUESTIONS).length;
+  const P = [
+    ['Akımlı nedir?', `Akımlı, elektroniği <b>günde 3 dakikalık</b> kısa derslerle öğreten bir uygulama. Rehberin <b>Pırıl</b>, her adımda yanında.`, mascot('iyi')],
+    ['Ne öğreneceksin?', `${nU} ünitede ${nL} ders ve ${nQ} soru: yük ve akımdan Ohm yasasına, kondansatörden transistöre, op-amp’tan motorlara. Her ders kısa bir konu anlatımı ve devre çizimli sorulardan oluşur.`,
+      `<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="8" y="14" width="104" height="92" rx="14" fill="var(--mask)"/><path d="M34 40L86 66 34 92" fill="none" stroke="var(--copper)" stroke-width="6" stroke-linejoin="round"/><circle cx="34" cy="40" r="12" fill="var(--copper)"/><circle cx="86" cy="66" r="12" fill="var(--copper)"/><circle cx="34" cy="92" r="12" fill="var(--copper)"/><circle cx="34" cy="40" r="6" fill="var(--led)"/></svg>`],
+    ['Her gün biraz', 'Doğru cevaplar <b>XP</b> kazandırır. Günlük hedefini tuttur, <b>serini</b> büyüt, görevlerden <b>jeton</b> topla, rozet kazan. Yanlış yaptığın sorular <b>Tekrar</b> sekmesinde yeniden gelir.',
+      `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 14c8 18 30 28 30 54a30 30 0 0 1-60 0c0-14 8-22 14-30 2 10 8 14 12 14-6-16 0-30 4-38z" fill="var(--fire)"/><path d="M60 58c4 8 14 12 14 24a14 14 0 0 1-28 0c0-8 6-14 14-24z" fill="var(--led)"/></svg>`],
+    ['Önce karakterin', 'Başlamadan önce kendine bir karakter oluştur: <b>adın, lakabın</b>, ten rengin, saçın, <b>kostümün</b> ve elektronik aksesuarın. Profil’den istediğin zaman değiştirebilirsin.',
+      avatar({ g: 'k', ten: 1, sac: 'uzun', sr: 3, kost: 'pdevre', aks: 'kulaklik' }) + avatar({ g: 'e', ten: 3, sac: 'kisa', sr: 0, kost: 'khoodie', aks: 'gozluk' })]
+  ], [t, x, art] = P[i], last = i === P.length - 1;
+  app.innerHTML = `<main class="scr hos tnt"><div class="tart${i === 3 ? ' iki' : ''}">${art}</div><h1 tabindex="-1">${t}</h1><p class="tx">${x}</p>
+  <ol class="tdots" aria-label="Sayfa ${i + 1} / ${P.length}">${P.map((_, j) => `<li class="${j === i ? 'on' : ''}"></li>`).join('')}</ol>
+  <div class="acts"><button class="btn" id="tnext">${last ? 'Başlayalım' : 'Devam'}</button>${i ? '<button class="btn alt" id="tback">Geri</button>' : '<button class="btn alt" id="tskip">Tanıtımı geç</button>'}</div></main>`;
+  $('#tnext').onclick = () => { buzz(8); last ? welcome(0) : tanit(i + 1); };
+  if (i) $('#tback').onclick = () => { buzz(8); tanit(i - 1); }; else $('#tskip').onclick = () => { buzz(8); welcome(0); };
+  focusTop();
 }
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), clear = matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more)');
 // Kısa titreşim yalnız destekleyen telefonda (Android); iPhone Safari desteklemez, sessizce geçer.

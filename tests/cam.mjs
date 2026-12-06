@@ -1,6 +1,7 @@
 // iOS 26 görünümü: cam yalnız yüzen kontrollerde (alt bar, kapat düğmeleri, açılır menü), kartlar ve sarı düğmeler opak.
 // Özel açılır seçici (dokunma, klavye, dışarı dokunma, Escape), UISwitch ölçüleri, hap esnemesi, eş merkezli köşeler,
 // "Saydamlığı azalt" açıkken cam opak. Çalıştır: node tests/cam.mjs
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';

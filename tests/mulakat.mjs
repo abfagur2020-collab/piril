@@ -1,4 +1,5 @@
 // Savunma Sanayi Mülakat ünitesi: 20 soru açılır, doğru şık seçilir, çözüm ve akım akışı görünür. Çalıştır: node tests/mulakat.mjs [ekran-klasörü]
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');

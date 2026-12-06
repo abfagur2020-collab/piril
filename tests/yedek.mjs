@@ -1,4 +1,5 @@
 // Yedek indir / yükle testi: node tests/yedek.mjs
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';

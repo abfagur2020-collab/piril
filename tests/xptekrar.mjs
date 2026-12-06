@@ -1,6 +1,7 @@
 // XP bir soru için bir kez: çözülmüş soru dersi yeniden oynayınca XP vermez; Tekrar'da vadesi gelen soru verir.
 // Ders bitiş ve hatasız ödülü ile sandık yalnız ilk kez. Eski kayıtta bitmiş derslerin doğru soruları çözülmüş sayılır.
 // Çalıştır: node tests/xptekrar.mjs
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';

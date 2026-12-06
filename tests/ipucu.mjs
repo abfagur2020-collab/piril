@@ -1,5 +1,6 @@
 // Pırıl'dan ipucu: hiçbir ipucu cevabı ele vermez; iki adım açılır; ipucu XP'yi düşürür, ipucusuz soru tam XP verir.
 // Çalıştır: node tests/ipucu.mjs [ekran-görüntüsü-klasörü]
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';

@@ -2,6 +2,7 @@
 // ve bir büyük hedef önerisi, eski 4 öğeli söz kaydının 7 güne taşınması, parseState ve mergeState kuralları, Profil'den başlat/bırak,
 // hedefi olmayan eski kullanıcıya kapatılabilir öneri, seri koparsa her uzunlukta nazik kart.
 // Çalıştır: node tests/serihedef.mjs
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,7 +34,7 @@ try {
   {
     const [ctx, page] = await newCtx(false);
     await page.clock.setFixedTime(base); await page.goto(url); await page.waitForSelector('.hos');
-    await page.click('[data-h="3"]'); await page.click('[data-g="30"]');
+    await page.click('#tskip'); await page.click('[data-h="k"]'); await page.click('#ksave'); await page.click('[data-g="30"]');
     assert.match(await page.textContent('h1'), /Kaç günlük seri hedefi koyalım\?/);
     await page.click('[data-s="14"]');
     const t0 = await page.evaluate(() => dayNum());

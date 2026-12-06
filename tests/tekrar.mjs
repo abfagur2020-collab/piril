@@ -1,5 +1,6 @@
 // Akıllı tekrar: yanlış soru kutuya girer, doğrular 1, 3, 7 gün sonraya atar, 4. doğruda çıkar; eski wrong kaydı taşınır.
 // Çalıştır: node tests/tekrar.mjs [ekran-görüntüsü-klasörü]
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';

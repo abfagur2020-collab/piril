@@ -1,6 +1,7 @@
 // Pırıl'a dokun: ana sayfadaki Pırıl gerçek bir düğme; her dokunuş rastgele bir tepki, kısa balon ve ses verir.
 // 5 hızlı dokunuşta başı döner, art arda dokunuşlar düğüm biriktirmez, azaltılmış harekette yalnız balon kalır, bazı cümleler bağlama göredir.
 // Çalıştır: node tests/pirildokun.mjs
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 const { chromium } = createRequire(import.meta.url)('playwright');

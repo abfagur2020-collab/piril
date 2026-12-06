@@ -1,6 +1,7 @@
 // Ders sonu: XP sayacı, günlük hedef, seri alevi yalnız günün ilk dersinde, "Sıradaki ders" doğru derse gider; sandık, çift XP saati,
 // seri kilometre taşları ve seri onarma; yedek/bulut alanları doğrulanır ve birleşir.
 // Çalıştır: node tests/dersonu.mjs [ekran-görüntüsü-klasörü]
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';

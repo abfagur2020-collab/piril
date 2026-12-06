@@ -1,5 +1,6 @@
 // Soru geçişi ve geri bildirim animasyonları: yalnız görünüm. İçerik anında değişir ve hemen dokunulabilir; süsler dokunmayı engellemez ve kendiliğinden kalkar.
 // Çalıştır: node tests/gecis.mjs
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';

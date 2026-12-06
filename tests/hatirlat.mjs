@@ -1,4 +1,5 @@
 // Sunucu hatırlatması: kime gönderilir, kime gönderilmez; süresi dolan abonelik silinir. Çalıştır: node tests/hatirlat.mjs
+import './_profil.mjs';
 import assert from 'node:assert/strict';
 import { run, trNow, GOAL } from '../.github/hatirlat/gonder.mjs';
 const now = new Date('2026-11-26T16:47:00Z'), { today, hour } = trNow(now);

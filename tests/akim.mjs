@@ -1,4 +1,5 @@
 // Akım akışı: DC çözücü, çizim katmanı ve "Akımı göster" düğmesi. Çalıştır: node tests/akim.mjs
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');

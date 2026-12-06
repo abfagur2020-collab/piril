@@ -1,5 +1,6 @@
 // Kutlama: her doğruda kısa tebrik, 3 doğru arka arkaya tam ekran kutlama; yanlış seriyi sıfırlar; kutlama dokunmayı engellemez.
 // Çalıştır: node tests/kutlama.mjs [ekran-görüntüsü-klasörü]
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';

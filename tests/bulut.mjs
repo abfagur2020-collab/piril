@@ -1,4 +1,5 @@
 // Bulut yedeği: sahte Firebase ile giriş, birleştirme, otomatik yedek, çıkış, hesap silme. Çalıştır: node tests/bulut.mjs
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';

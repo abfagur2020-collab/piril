@@ -1,5 +1,6 @@
 // Ders girişi ve çıkışı: ped sesi, kilitli ped, "Hazır mısın?" sahnesi, Başla'da akım çizgisi, yarıda çıkış onayı.
 // Çalıştır: node tests/giris.mjs
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';

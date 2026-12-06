@@ -1,4 +1,5 @@
 // Dokun-öğren terimleri ve Sözlük. node tests/sozluk.mjs [ekran-görüntüsü-klasörü]
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');

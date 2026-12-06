@@ -1,6 +1,7 @@
 // Canlı denetim (internet gerekir): Google, uygulamanın adresine giriş düğmesi veriyor mu?
 // Google Cloud'da OAuth istemcisine "Yetkili JavaScript kaynağı" eklenmemişse düğme 403 döner ve iPhone'da giriş olmaz.
 // Çalıştır: node tests/gis-koken.mjs
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import fs from 'node:fs';

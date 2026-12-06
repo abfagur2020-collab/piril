@@ -1,6 +1,7 @@
 // Alt gezinme: 4 sekme (Dersler, Tekrar, Profil, Ayarlar). Dokununca sekme açılır ve vurgu (--x) eski yerden yenisine kayar;
 // basılı tutup kaydırınca vurgu parmağı izler (drag sınıfı), bırakınca en yakın sekme açılır. Klavyeyle Enter de çalışır.
 // Ayarlar ekranında ayar bölümleri, Profil'de istatistik ve rozetler kartlarda. Çalıştır: node tests/gezinme.mjs
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -36,7 +37,7 @@ try {
   await page.waitForFunction(() => location.hash === '#profil' && document.querySelector('nav [aria-current]')?.textContent === 'Profil');
   assert.equal(await page.evaluate(() => document.querySelector('nav').classList.contains('drag')), false);
   assert.equal(await page.textContent('nav [aria-current]'), 'Profil');
-  assert.deepEqual(await page.$$eval('main .sec h2', h => h.map(x => x.textContent.replace(/ \(.*/, ''))), ['İstatistikler', 'Seri hedefi', 'Rozetler', 'Sözlük']);
+  assert.deepEqual(await page.$$eval('main .sec h2', h => h.map(x => x.textContent.replace(/ \(.*/, ''))), ['Test', 'İstatistikler', 'Seri hedefi', 'Rozetler', 'Sözlük']);
 
   // Klavye
   await page.focus('nav button[data-go="tekrar"]'); await page.keyboard.press('Enter');

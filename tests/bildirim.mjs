@@ -1,6 +1,7 @@
 // Bildirim (telefon tarafı): gerçek service worker sunucudan gelen push'u bildirim olarak gösterir; hatırlatıcı
 // açılınca arka plan kontrolü olmayan cihazda giriş istenir, girişliyse abonelik Firestore belgesine (p) yazılır.
 // Çalıştır: node tests/bildirim.mjs
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { fileURLToPath } from 'node:url';

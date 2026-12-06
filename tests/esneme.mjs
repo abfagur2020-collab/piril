@@ -1,5 +1,6 @@
 // iOS esnemesi: sekme sayfası en üstteyken aşağı çekince içerik logaritmik dirençle en çok 42 px iner, bırakınca yayla 0'a döner.
 // Sayfa kaydırılmışken, yukarı çekerken ve ders ekranında esneme yok. Çalıştır: node tests/esneme.mjs
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';

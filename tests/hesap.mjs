@@ -1,6 +1,7 @@
 // Hesap makinesi: calc() güvenli çözücü (öncelik, parantez, SI önekleri, paralel ∥, ×10^n, √, ², π; Hata/Tanımsız),
 // SI biçimi; arayüz yalnız "Hesapla" sorularında, tuş sesi, klavye, Cevaba yaz → Doğru, Esc ile odak geri döner.
 // Çalıştır: node tests/hesap.mjs [ekran-görüntüsü-klasörü]
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';

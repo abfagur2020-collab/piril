@@ -1,6 +1,7 @@
 // Ses efektleri: doğru/yanlış/ders sonu/3'lü seri/görev sesleri tek snd() kapısından geçer; ayar kapalıyken ses çalmaz;
 // ayar kalıcıdır ve parseState bozuk değeri atar; AudioContext yoksa hata yok; otomatik testlerde (webdriver) varsayılan olarak sessiz.
 // Çalıştır: node tests/ses.mjs [ekran-görüntüsü-klasörü]
+import './_profil.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
