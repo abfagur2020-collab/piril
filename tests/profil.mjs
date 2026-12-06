@@ -74,9 +74,26 @@ try {
     await p.context().close();
   }
 
+  // 2b. Uygulamayı daha önce kullanan (hoş geldini geçmiş) kişi de tanıtımı bir kez görür; sonra karakter; Ayarlar'dan yeniden izlenir
+  {
+    const p = await open({ init: () => { if (!localStorage.getItem('piril-v1')) { localStorage.setItem('piril-hos', '1'); localStorage.setItem('piril-v1', JSON.stringify({ xp: 50, done: { '1-1': 4 } })); } } });
+    await p.goto(url); await p.waitForSelector('main');
+    ok(await h1(p) === 'Akımlı nedir?', 'eski kullanıcı: açılışta tanıtım');
+    for (let i = 0; i < 3; i++) await p.click('#tnext');
+    await p.click('#tnext'); ok(await h1(p) === 'Önce karakterini oluştur', 'tanıtım bitince zorunlu karakter');
+    await p.reload(); await p.waitForSelector('main');
+    ok(await h1(p) === 'Önce karakterini oluştur', 'tanıtım bir kez gösterilir');
+    await p.fill('#kname', 'Can'); await p.fill('#knick', 'Diyot'); await p.click('[data-k=g][data-v=e]'); await p.click('#ksave');
+    await p.waitForSelector('.pcb'); ok(await p.evaluate(() => S.xp) === 50, 'sonra ana sayfa, ilerleme yerinde');
+    await p.goto(url + '#ayarlar'); await p.waitForSelector('[data-go=tanitim]');
+    await p.click('[data-go=tanitim]'); await p.waitForSelector('.tnt'); ok(await h1(p) === 'Akımlı nedir?', 'Ayarlar → Tanıtımı yeniden izle');
+    await p.click('#tskip'); await p.waitForSelector('[data-go=tanitim]'); ok(await h1(p) === 'Ayarlar', 'tanıtımdan Ayarlar’a dönülür');
+    await p.context().close();
+  }
+
   // 3. Zorunlu profil: ilerlemesi olan eski kullanıcı karakter doldurmadan hiçbir ekranı açamaz
   for (const hash of ['', '#profil', '#ayarlar', '#tekrar', '#ders-1-1', '#sozluk']) {
-    const p = await open({ init: () => { if (!localStorage.getItem('piril-v1')) { localStorage.setItem('piril-hos', '1'); localStorage.setItem('piril-v1', JSON.stringify({ xp: 77, done: { '1-1': 5 } })); } } });
+    const p = await open({ init: () => { if (!localStorage.getItem('piril-v1')) { localStorage.setItem('piril-hos', '1'); localStorage.setItem('piril-tanit', '1'); localStorage.setItem('piril-v1', JSON.stringify({ xp: 77, done: { '1-1': 5 } })); } } });
     await p.goto(url + hash); await p.waitForSelector('main');
     ok(await h1(p) === 'Önce karakterini oluştur' && await p.locator('nav, #kvaz').count() === 0, `${hash || 'ana'}: karakter ekranı zorunlu, kaçış yok`);
     if (hash === '#profil') {
@@ -104,7 +121,7 @@ try {
 
   // 4. Güvenlik ve kayıt: ad/lakap ayıklanır, bozuk profil düzeltilir, cihazlar birleşir, yedek karakteri silmez
   {
-    const p = await open({ init: () => localStorage.setItem('piril-hos', '1') }); await p.goto(url); await p.waitForSelector('main');
+    const p = await open({ init: () => { localStorage.setItem('piril-hos', '1'); localStorage.setItem('piril-tanit', '1'); } }); await p.goto(url); await p.waitForSelector('main');
     await p.evaluate(() => window.__x = 0);
     await p.fill('#kname', '<img src=x onerror="window.__x=1">'); await p.fill('#knick', 'a"b');
     ok(await p.inputValue('#kname') !== '' && await p.evaluate(() => !document.querySelector('#kprev img, #kad img')), 'ad HTML olarak işlenmez');
@@ -142,7 +159,7 @@ try {
 
   // 5. Google düğmesi: koyu temada bile kapsayıcı ve iframe açık şemada (iframe saydam kalır, köşede zemin görünmez)
   for (const dark of [false, true]) {
-    const p = await open({ dark, init: () => { localStorage.setItem('piril-hos', '1'); localStorage.setItem('piril-v1', JSON.stringify({ prof: { ad: 'Ali', lakap: 'Ohm', g: 'e', sac: 'kisa', kost: 'mdevre' } })); } });
+    const p = await open({ dark, init: () => { localStorage.setItem('piril-hos', '1'); localStorage.setItem('piril-tanit', '1'); localStorage.setItem('piril-v1', JSON.stringify({ prof: { ad: 'Ali', lakap: 'Ohm', g: 'e', sac: 'kisa', kost: 'mdevre' } })); } });
     await p.goto(url + '#ayarlar'); await p.waitForSelector('#hesap');
     const cs = await p.evaluate(() => { const g = document.getElementById('gbtn'), f = document.createElement('iframe'); g.hidden = false; g.append(f);
       return [getComputedStyle(document.documentElement).colorScheme, getComputedStyle(g).colorScheme, getComputedStyle(f).colorScheme, getComputedStyle(f).backgroundColor]; });
@@ -152,15 +169,18 @@ try {
 
   // 6. Ana sayfadaki sıradaki ders pedi: halka (8 px) ve dokunma ışıması iPhone genişliklerinde kartın içinde, ekran taşmaz
   for (const [ad, w, h] of [['iPhone SE 1', 320, 568], ['iPhone SE/8', 375, 667], ['iPhone 12–14', 390, 844], ['iPhone 15/16', 393, 852], ['Pro Max', 430, 932]]) {
-    const p = await open({ w, h, init: () => { localStorage.setItem('piril-hos', '1'); localStorage.setItem('piril-v1', JSON.stringify({ prof: { ad: 'Ali', lakap: 'Ohm', g: 'e', sac: 'kisa', kost: 'mdevre' } })); } });
+    const p = await open({ w, h, init: () => { localStorage.setItem('piril-hos', '1'); localStorage.setItem('piril-tanit', '1'); localStorage.setItem('piril-v1', JSON.stringify({ prof: { ad: 'Ali', lakap: 'Ohm', g: 'e', sac: 'kisa', kost: 'mdevre' } })); } });
     await p.goto(url); await p.waitForSelector('.node.next');
     const g = await p.evaluate(() => {
       const n = document.querySelector('.node.next'), pad = n.querySelector('.pad').getBoundingClientRect(), card = n.closest('.pcb').getBoundingClientRect(), hd = n.closest('.pcb').querySelector('header').getBoundingClientRect();
-      const ring = 8, glow = 20; // halka: 5 + 3 px; ışıma: 6 px yayılma + 14 px bulanıklık
-      return { l: pad.left - ring - card.left, t: pad.top - ring - hd.bottom, gl: pad.left - glow - card.left, sw: document.documentElement.scrollWidth, iw: innerWidth,
+      const ring = 8, glow = 12; // halka: 5 + 3 px; ışıma: 4 px yayılma + 8 px bulanıklık
+      const nb = n.getBoundingClientRect(), gl2 = 12; // iPhone Safari <button> içeriğini düğme kutusunda kırpar: halka ve ışıma düğmenin içinde olmalı
+      const inBtn = [pad.left - gl2 - nb.left, pad.top - gl2 - nb.top, nb.bottom - (pad.bottom + 4) - 8, nb.right - pad.right - gl2].map(v => +v.toFixed(1));
+      return { inBtn, l: pad.left - ring - card.left, t: pad.top - ring - hd.bottom, gl: pad.left - glow - card.left, sw: document.documentElement.scrollWidth, iw: innerWidth,
         shadow: getComputedStyle(n.querySelector('.pad')).boxShadow };
     });
     ok(/8px/.test(g.shadow), `${ad}: sıradaki ders halkası çizili`);
+    ok(g.inBtn.every(v => v >= 0), `${ad}: halka ve ışıma ped düğmesinin kutusu içinde (iPhone kırpmaz): ${g.inBtn}`);
     ok(g.l >= 12 && g.t >= 8 && g.gl >= 0 && g.sw <= g.iw, `${ad} (${w}px): halka karttan ${g.l.toFixed(0)} px, başlıktan ${g.t.toFixed(0)} px içeride; ışıma payı ${g.gl.toFixed(0)} px; taşma yok`);
     await p.context().close();
   }

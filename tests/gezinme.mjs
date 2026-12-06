@@ -18,7 +18,7 @@ try {
   await page.goto(url + '#ayarlar'); await page.waitForSelector('#hedef');
   assert.deepEqual(await page.$$eval('nav button', b => b.map(x => x.textContent)), ['Dersler', 'Tekrar', 'Profil', 'Ayarlar']);
   assert.equal(await page.textContent('nav [aria-current]'), 'Ayarlar');
-  assert.deepEqual(await page.$$eval('main .sec h2', h => h.map(x => x.textContent)), ['Günlük hedef', 'Ses', 'Hatırlatıcı', 'Hesap', 'Yedek']);
+  assert.deepEqual(await page.$$eval('main .sec h2', h => h.map(x => x.textContent)), ['Günlük hedef', 'Ses', 'Hatırlatıcı', 'Hesap', 'Uygulama nasıl kullanılır?', 'Yedek']);
   const r = await page.locator('nav').boundingBox(), y = r.y + r.height / 2, tx = i => r.x + 5 + (r.width - 10) / 4 * (i + .5);
   const x = () => page.evaluate(() => getComputedStyle(document.querySelector('nav')).getPropertyValue('--x').trim());
 

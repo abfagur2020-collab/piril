@@ -329,11 +329,12 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .pcb header b{font:700 14px var(--mono);border:1.5px solid currentColor;padding:0 6px;border-radius:2px}
 .pcb header h2{flex:1;min-width:0}
 .pcb header small{font:13px var(--mono)}
-/* Sıradaki dersin halkası (8 px) ve dokunma ışıması kartın içinde kalsın: yol 8 px içeriden başlar. */
-.road{position:relative;padding:8px 0 0 8px}
-.road>svg{position:absolute;left:8px;top:8px;width:150px;pointer-events:none}
-.node{display:flex;align-items:center;gap:14px;width:100%;height:96px;text-align:left;color:inherit;position:relative;border-radius:10px}
-.node:nth-of-type(even){padding-left:56px}
+/* Sıradaki dersin halkası (8 px) ve dokunma ışıması (12 px) DÜĞMENİN içinde kalsın: iPhone Safari <button> içeriğini düğmenin
+   kutusunda kırpar, dışa taşan halka yarım görünür. Bu yüzden ped düğmenin içinde 12 px boşlukla başlar (yol çizimi de 12 px kayar). */
+.road{position:relative;padding-top:8px}
+.road>svg{position:absolute;left:12px;top:8px;width:150px;pointer-events:none}
+.node{display:flex;align-items:center;gap:14px;width:100%;height:96px;padding-left:12px;text-align:left;color:inherit;position:relative;border-radius:10px}
+.node:nth-of-type(even){padding-left:68px}
 .node:focus-visible{outline-color:#fff;outline-offset:-3px}
 .pad{width:64px;height:64px;border-radius:50%;background:var(--copper);display:grid;place-items:center;flex:none;transition:transform .1s ease-out,box-shadow .1s ease-out;box-shadow:0 4px 0 color-mix(in oklch,var(--copper) 60%,#000)}
 .node:active:not([disabled]) .pad{transform:translateY(4px);box-shadow:0 0 0 color-mix(in oklch,var(--copper) 60%,#000)}
@@ -341,7 +342,7 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .node.zap .pad i{animation:zap .32s ease-out forwards}
 .node.zap .pad{animation:halo .32s ease-out forwards}
 @keyframes zap{40%{background:var(--led);color:var(--ledink);transform:scale(1.25)}100%{background:var(--led);color:var(--ledink);transform:scale(1.1)}}
-@keyframes halo{100%{box-shadow:0 0 0 6px color-mix(in oklch,var(--led) 55%,transparent),0 0 14px 6px color-mix(in oklch,var(--led) 45%,transparent)}}
+@keyframes halo{100%{box-shadow:0 0 0 6px color-mix(in oklch,var(--led) 55%,transparent),0 0 8px 4px color-mix(in oklch,var(--led) 45%,transparent)}}
 .pad i{width:34px;height:34px;border-radius:50%;background:var(--mask2);display:grid;place-items:center;font:700 16px var(--mono);color:var(--silk)}
 .node.done .pad{background:var(--tin)}
 .node.done .pad i{background:var(--led);color:var(--ledink)}
@@ -3515,6 +3516,7 @@ function settings() {
   <section class="sec" aria-labelledby="h-hat"><h2 id="h-hat">Hatırlatıcı</h2><label class="sel"><span>Bildirim sıklığı</span><select id="rem">${['Kapalı', 'Her gün', '2 günde bir'].map((n, i) => `<option value="${i}" ${S.rem === i ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
   <p class="note" id="remst" aria-live="polite"></p><div class="bts"><button class="btn" id="remizin" hidden>Bildirimlere izin ver</button><button class="btn alt" id="remtest" hidden>Deneme bildirimi gönder</button></div></section>
   ${FB ? '<section class="sec" aria-labelledby="h-hs"><h2 id="h-hs">Hesap</h2><div id="hesap"></div></section>' : ''}
+  <section class="sec" aria-labelledby="h-nk"><h2 id="h-nk">Uygulama nasıl kullanılır?</h2><p class="note">Akımlı’nın ne olduğunu ve nasıl çalıştığını anlatan kısa tanıtım.</p><button class="btn alt" data-go="tanitim">Tanıtımı yeniden izle</button></section>
   <section class="sec" aria-labelledby="h-yd"><h2 id="h-yd">Yedek</h2><p class="note">İlerlemen yalnızca bu tarayıcıda durur. Telefon değiştirmeden ya da site verisini silmeden önce yedeğini indir.</p>${saveOk ? '' : '<p class="note err">Bu tarayıcı kayda izin vermiyor. İlerlemen sayfa kapanınca silinir.</p>'}
   <div class="bts"><button class="btn alt" id="ydown">Yedeği indir</button><button class="btn alt" id="yup">Yedeği yükle</button></div><input type="file" id="yfile" accept=".json,application/json" hidden>
   <p class="note" id="yst" aria-live="polite"></p></section></main>${navBar('ayarlar')}`;
@@ -4134,6 +4136,8 @@ function route() {
   if (repairCheck(S, dayNum())) save();
   shown = null; termClose(false); hsClose(false); gselClose(false); if (document.getElementById('szo')) szClose();
   if (!h && needHos()) return welcome();
+  if (needTanit() && h !== 'tanitim') return tanit(0, 'eski'); // daha önce kullananlara da bir kez: uygulama nedir, nasıl kullanılır
+  if (h === 'tanitim') return tanit(0, 'tekrar');
   if (needProf()) return karakter('zorunlu'); // karakter tamamlanmadan hiçbir ekran (ders, profil, ayarlar) açılmaz
   if (h === 'karakter') return karakter('duzen');
   // konu-: önce konu anlatımı; düğmesi ders-'e gider, geri tuşu anlatıma döner.
@@ -4345,7 +4349,9 @@ function karakter(mode) {
 }
 
 /* ---------- Tanıtım: ilk açılışta uygulamanın ne olduğu ve nasıl çalıştığı, 4 sayfa. Sonra hoş geldin adımları. ---------- */
-function tanit(i = 0) {
+// mode: 'yeni' (hoş geldinin ilk adımı), 'eski' (uygulamayı daha önce kullanan, bir kez), 'tekrar' (Ayarlar'dan).
+const TANIT = 'piril-tanit', needTanit = () => { try { return !localStorage.getItem(TANIT); } catch { return false; } };
+function tanit(i = 0, mode = 'yeni') {
   shown = null;
   const nU = UNITS.length, nL = LESSONS.length, nQ = Object.keys(QUESTIONS).length;
   const P = [
@@ -4360,8 +4366,9 @@ function tanit(i = 0) {
   app.innerHTML = `<main class="scr hos tnt"><div class="tart${i === 3 ? ' iki' : ''}">${art}</div><h1 tabindex="-1">${t}</h1><p class="tx">${x}</p>
   <ol class="tdots" aria-label="Sayfa ${i + 1} / ${P.length}">${P.map((_, j) => `<li class="${j === i ? 'on' : ''}"></li>`).join('')}</ol>
   <div class="acts"><button class="btn" id="tnext">${last ? 'Başlayalım' : 'Devam'}</button>${i ? '<button class="btn alt" id="tback">Geri</button>' : '<button class="btn alt" id="tskip">Tanıtımı geç</button>'}</div></main>`;
-  $('#tnext').onclick = () => { buzz(8); last ? welcome(0) : tanit(i + 1); };
-  if (i) $('#tback').onclick = () => { buzz(8); tanit(i - 1); }; else $('#tskip').onclick = () => { buzz(8); welcome(0); };
+  const end = () => { try { localStorage.setItem(TANIT, '1'); } catch {} mode === 'yeni' ? welcome(0) : mode === 'tekrar' ? nav('ayarlar') : route(); };
+  $('#tnext').onclick = () => { buzz(8); last ? end() : tanit(i + 1, mode); };
+  if (i) $('#tback').onclick = () => { buzz(8); tanit(i - 1, mode); }; else $('#tskip').onclick = () => { buzz(8); end(); };
   focusTop();
 }
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), clear = matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more)');
