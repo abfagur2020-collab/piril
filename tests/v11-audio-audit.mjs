@@ -51,7 +51,7 @@ try {
 const ivCode = fs.readFileSync('js/interview-video.js', 'utf8');
 assert.ok(ivCode.includes('a.onplaying =') && ivCode.includes('a.onpause ='), 'Ağız hareketi sadece gerçek ses çalarken tetiklenmeli');
 const sw = fs.readFileSync('sw.js', 'utf8');
-assert.ok(sw.includes("const CACHE = 'piril-v2.4.3'"), 'sw.js v11-voice sürümünde olmalı');
+assert.ok(sw.includes("const CACHE = 'piril-v2.4.4'"), 'sw.js v11-voice sürümünde olmalı');
 const html = fs.readFileSync('index.html', 'utf8');
 assert.ok(html.includes('feedbackSpokenIdx'), 'Pırıl geri bildirimi sesli söylemeli');
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];

@@ -449,103 +449,307 @@
     return { analysis: analysis, questions: out };
   }
 
-  var TR_STOP = {
-    ve:1, veya:1, ile:1, icin:1, bir:1, bu:1, su:1, o:1, da:1, de:1, ki:1, mi:1, mu:1,
-    gibi:1, olarak:1, daha:1, cok:1, az:1, her:1, tum:1, en:1, ne:1, nasil:1, neden:1,
-    ama:1, fakat:1, ancak:1, ise:1, ya:1, hem:1, sadece:1, yalnizca:1, zaman:1, aninda:1,
-    olan:1, olur:1, edilir:1, yapar:1, eder:1, gore:1, uzerinde:1, icinde:1, arasinda:1
+  var TR_SYNONYMS = {
+    'emi': ['gurultu', 'parazit', 'radyasyon', 'girisim', 'sinyal boz', 'elektromanyetik', 'bozucu etki'],
+    'emc': ['uyumluluk', 'parazit dayanimi', 'gurultu bagisiklik', 'girisim koruma'],
+    'dv/dt': ['yavas acil', 'hizli acil', 'gerilim egim', 'voltaj artis hiz', 'gecis hiz', 'ani voltaj', 'dik kenar'],
+    'di/dt': ['akim artis hiz', 'ani akim', 'akim egim', 'hizli akim degis'],
+    'anahtarlama kaybi': ['isinir', 'isinma', 'kayip', 'verim dus', 'enerji harc', 'sicaklik art', 'switching kayb'],
+    'switching loss': ['isinir', 'isinma', 'kayip', 'verim dus', 'enerji harc', 'anahtarlama kayb'],
+    'iletim kaybi': ['rds', 'ic direnc', 'akim gecerken isin', 'conduction', 'iletkenlik kayb', 'direncten isin'],
+    'rds(on)': ['ic direnc', 'iletim direnc', 'acikken direnc', 'kayip direnc', 'mosfet direnc'],
+    'bootstrap': ['ust mosfet', 'kapasitor', 'dolmaz', 'sarj', 'yuksek taraf', 'alt mosfet', 'pompa', 'high side'],
+    'uvlo': ['dusuk voltaj', 'gerilim duserse', 'kapatir', 'koruma', 'yetersiz besleme', 'yari acik kalma', 'voltaj yetmez'],
+    'shoot-through': ['kisa devre', 'ayni anda', 'cakisma', 'patlar', 'yanar', 'ust alt ayni', 'capraz iletim'],
+    'dead time': ['olu zaman', 'bekleme sure', 'gecikme', 'ara sure', 'bosluk birak', 'cakisma onle'],
+    'olu zaman': ['dead time', 'bekleme sure', 'gecikme', 'ara sure', 'bosluk birak', 'cakisma onle'],
+    'gate direnci': ['kapi direnc', 'rg', 'surucu direnc', 'acma hiz', 'yavaslat', 'sinirla', 'gate resistor'],
+    'miller': ['plato', 'durdurma bolge', 'gecikme bolge', 'kapasitans etki', 'cgd', 'parazitik acilma', 'yanlis tetik'],
+    'back-emf': ['zit emk', 'ters gerilim', 'hiz', 'dururken sifir', 'donerken uret', 'ters voltaj', 'motor gerilim'],
+    'foc': ['sinus', 'vektor', 'alan yonlendir', 'puruzsuz', 'sessiz', 'tork kontrol', 'dq eksen', 'hassas kontrol'],
+    'bldc': ['fircasiz', 'komutasyon', 'uc faz', 'motor surucu', 'trapez', 'sargilar'],
+    'six-step': ['alti adim', 'trapez', 'kare dalga', 'tork dalgalanma', 'gurultulu calis', 'basit surus'],
+    'derating': ['sinirin altinda', 'guvenlik marji', 'omur', 'dayaniklilik', 'stres azalt', 'pay birak', 'tam kapasite kullanma'],
+    'snubber': ['sonumle', 'rc devre', 'voltaj pik', 'sivri uc', 'dalgalanma bastir', 'ringing azalt'],
+    'ringing': ['salinim', 'titresim', 'dalgalanma', 'osile', 'cinlama', 'voltaj pik'],
+    'freewheeling': ['serbest donus', 'akim yolu', 'bobin akim', 'ters voltaj koru', 'diyot yolu', 'flyback diyot'],
+    'buck': ['dusurucu', 'voltaj dusur', 'indirici', 'step down'],
+    'boost': ['yukseltici', 'voltaj artir', 'cikartici', 'step up'],
+    'pwm': ['darbe genislik', 'gorev dongusu', 'ac kapa', 'ortalama voltaj', 'anahtarlama sinyali', 'duty'],
+    'duty cycle': ['doluluk oran', 'acik kalma sure', 'gorev cevrim', 'yuzde acik', 'pwm oran'],
+    'esr': ['esdeger seri direnc', 'kapasitor direnc', 'kapasitor isin', 'ic direnc', 'dalgalanma gerilim'],
+    'dekuplaj': ['decoupling', 'bypass', 'besleme filtre', 'yakin kapasitor', 'ani akim karsila', 'gurultu temizle'],
+    'kelvin': ['ayri donus', 'temiz referans', 'source baglanti', 'parazitik enduktans azalt', 'surucu donus'],
+    'parazitik enduktans': ['yol uzunlug', 'loop alan', 'halka alan', 'kacak enduktans', 'voltaj sicrama', 'pcb yol'],
+    'doyum': ['saturation', 'cekirdek dol', 'induktans dus', 'akim firla', 'manyetik sinir', 'doyma'],
+    'cekirdek kaybi': ['core loss', 'histerezis', 'fuko', 'eddy', 'manyetik kayip', 'bobin isin'],
+    'termal': ['sogutma', 'sogutucu', 'heatsink', 'isi yay', 'sicaklik', 'junction', 'termal direnc', 'termal macun'],
+    'ocp': ['asiri akim', 'akim sinir', 'akim koruma', 'kisa devre koru', 'akimi kes'],
+    'ovp': ['asiri gerilim', 'yuksek voltaj koru', 'voltaj sinir', 'gerilim yukselirse'],
+    'soft start': ['yumusak basla', 'yavas kalkis', 'ani akim onle', 'inrush azalt', 'kademeli artir'],
+    'shunt': ['sant', 'akim olc', 'dusuk direnc', 'voltaj dusumu', 'akim algila'],
+    'galvanik izolasyon': ['izole', 'toprak ayir', 'optokuplor', 'trafo', 'guvenlik bariyer', 'fiziksel baglanti yok'],
+    'tvs': ['ani voltaj bastir', 'surge', 'esd', 'yildirim', 'pik koruma', 'diyot koruma'],
+    'ripple': ['dalgalanma', 'titreme', 'cikis salinim', 'duzgun degil', 'filtreleme'],
+    'zvs': ['sifir gerilim', 'yumusak anahtarlama', 'soft switching', 'voltaj sifirken ac'],
+    'mil-std': ['askeri standart', 'savunma standart', 'zorlu ortam', 'sicaklik sok', 'titresim testi', 'dayanim'],
+    'mtbf': ['ariza arasi sure', 'guvenilirlik', 'omur hesabi', 'bozulma sure', 'dayaniklilik'],
+    'can bus': ['haberlesme', 'diferansiyel hat', 'gurultuye dayanikli', 'arac agi', 'iki tel', 'sonlandirma direnc'],
+    'pid': ['geri besleme', 'hata duzelt', 'oransal', 'integral', 'turev', 'kararlilik', 'asim']
   };
 
-  function tokenizeRoots(text) {
-    var norm = normalizeText(text);
-    if (!norm) return [];
-    var parts = norm.split(' '), out = [];
-    for (var i = 0; i < parts.length; i++) {
-      var w = parts[i];
-      if (w.length < 3 || TR_STOP[w]) continue;
-      // Türkçe ek toleransı: 5+ harfli kelimelerde ilk 5 harf kök yaklaşımı
-      out.push(w.length >= 6 ? w.slice(0, 5) : w);
-    }
-    return out;
+  var TR_STOP_WORDS = new Set([
+    've', 'veya', 'ile', 'icin', 'gibi', 'ama', 'fakat', 'ancak', 'bu', 'su', 'o',
+    'bir', 'iki', 'cok', 'az', 'daha', 'en', 'da', 'de', 'ki', 'mi', 'mu',
+    'olan', 'olarak', 'ise', 'ya', 'yani', 'hem', 'her', 'sey', 'kadar', 'sonra',
+    'once', 'gore', 'uzere', 'tarafindan', 'var', 'yok', 'olur', 'olmaz', 'eder',
+    'etmek', 'yapmak', 'yapar', 'bunu', 'buna', 'bunun', 'onun', 'biz',
+    'ben', 'sen', 'siz', 'onlar', 'mesela', 'ornegin', 'iste', 'aslinda'
+  ]);
+
+  var CAUSAL_MARKERS = [
+    'cunku', 'bu yuzden', 'dolayisiyla', 'sonucunda', 'neden olur', 'sebep olur',
+    'boylece', 'olmazsa', 'aksi halde', 'yoksa', 'artarsa', 'azalirsa', 'duserse',
+    'yukselirse', 'engeller', 'onler', 'korur', 'saglar', 'etkiler', 'artirir',
+    'azaltir', 'dusurur', 'icin', 'ama', 'fakat', 'ancak', 'farkli olarak',
+    'karsin', 'ragmen', 'denge', 'odunlesim', 'trade off'
+  ];
+
+  function normalizeTr(text) {
+    if (!text || typeof text !== 'string') return '';
+    return text
+      .replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i')
+      .replace(/Ğ/g, 'g').replace(/ğ/g, 'g')
+      .replace(/Ü/g, 'u').replace(/ü/g, 'u')
+      .replace(/Ş/g, 's').replace(/ş/g, 's')
+      .replace(/Ö/g, 'o').replace(/ö/g, 'o')
+      .replace(/Ç/g, 'c').replace(/ç/g, 'c')
+      .toLowerCase()
+      .replace(/\u0307/g, '')
+      .replace(/[^a-z0-9/+\-\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 
-  function keywordMatches(normAns, ansRoots, kw) {
-    var nkw = normalizeText(kw);
-    if (!nkw) return false;
-    if (normAns.indexOf(nkw) !== -1) return true;
-    var kwParts = nkw.split(' ').filter(function (x) { return x.length >= 2; });
-    if (!kwParts.length) return false;
-    var hit = 0;
-    for (var i = 0; i < kwParts.length; i++) {
-      var kp = kwParts[i];
-      var root = kp.length >= 6 ? kp.slice(0, 5) : kp;
-      if (normAns.indexOf(root) !== -1 || ansRoots.indexOf(root) !== -1) hit++;
+  function tokenizeGentle(normText) {
+    if (!normText) return [];
+    return normText
+      .replace(/[/+\-]/g, ' ')
+      .split(/\s+/)
+      .filter(function (w) { return w.length >= 2 && !TR_STOP_WORDS.has(w); });
+  }
+
+  function getStem(word) {
+    return word.length > 5 ? word.slice(0, 5) : word;
+  }
+
+  function getSynonymsForKeyword(normKw) {
+    var collected = new Set();
+    var kwPlain = normKw.replace(/[/+\-]/g, ' ').replace(/\s+/g, ' ').trim();
+    var keys = Object.keys(TR_SYNONYMS);
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i];
+      var synList = TR_SYNONYMS[key];
+      var normKey = normalizeTr(key);
+      var keyPlain = normKey.replace(/[/+\-]/g, ' ').replace(/\s+/g, ' ').trim();
+      var directKeyMatch =
+        normKw === normKey ||
+        kwPlain === keyPlain ||
+        (normKey.length >= 3 && (normKw.indexOf(normKey) !== -1 || normKey.indexOf(normKw) !== -1)) ||
+        (keyPlain.length >= 3 && (kwPlain.indexOf(keyPlain) !== -1 || keyPlain.indexOf(kwPlain) !== -1));
+      if (directKeyMatch) {
+        collected.add(normKey);
+        collected.add(keyPlain);
+        for (var j = 0; j < synList.length; j++) collected.add(normalizeTr(synList[j]));
+      }
     }
-    return hit >= Math.ceil(kwParts.length * 0.65);
+    return Array.from(collected).filter(Boolean);
+  }
+
+  function matchesPhrase(normAnswer, answerPlain, answerTokens, phrase) {
+    if (!phrase) return false;
+    var phrasePlain = phrase.replace(/[/+\-]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (normAnswer.indexOf(phrase) !== -1 || answerPlain.indexOf(phrasePlain) !== -1) return true;
+    var phraseTokens = tokenizeGentle(phrasePlain);
+    if (!phraseTokens.length) return false;
+    return phraseTokens.every(function (pt) {
+      var stem = getStem(pt);
+      return answerTokens.some(function (at) {
+        return at.indexOf(stem) === 0 || (at.length >= 4 && pt.indexOf(at) === 0);
+      });
+    });
   }
 
   function evaluateTextAnswer(question, userAnswer) {
-    var raw = String(userAnswer || '').trim();
-    var normAns = normalizeText(raw);
-    var kws = Array.isArray(question && question.keywords) ? question.keywords : [];
-    if (!normAns) {
+    var q = question || {};
+    var keywords = Array.isArray(q.keywords) ? q.keywords.filter(Boolean) : [];
+    var modelText = q.modelAnswer || q.expectedAnswer || q.answer || '';
+
+    var normAnswer = normalizeTr(userAnswer);
+    var answerPlain = normAnswer.replace(/[/+\-]/g, ' ').replace(/\s+/g, ' ').trim();
+    var answerTokens = tokenizeGentle(normAnswer);
+
+    if (!normAnswer || normAnswer.length < 3 || answerTokens.length === 0) {
       return {
-        score: 0, keywordScore: 0, modelOverlapScore: 0, depthScore: 0,
-        matchedKeywords: [], missingKeywords: kws.slice(),
-        feedback: 'Henüz bir cevap alınmadı. Mikrofona basıp kısa bir açıklama söyleyebilirsin.'
+        score: 0,
+        keywordScore: 0,
+        modelOverlapScore: 0,
+        depthScore: 0,
+        matchedKeywords: [],
+        missingKeywords: keywords.slice(),
+        feedback: 'Henüz bir yanıt algılanmadı. Teknik terimleri hatırlamasan bile kendi cümlelerinle mantığını anlatmayı deneyebilirsin.'
       };
     }
 
-    var ansRoots = tokenizeRoots(raw);
-    var matched = [], missing = [];
-    for (var i = 0; i < kws.length; i++) {
-      if (keywordMatches(normAns, ansRoots, kws[i])) matched.push(kws[i]);
-      else missing.push(kws[i]);
+    var matchedKeywords = [];
+    var missingKeywords = [];
+    var directTermHits = 0;
+
+    for (var i = 0; i < keywords.length; i++) {
+      var kw = keywords[i];
+      var normKw = normalizeTr(kw);
+      if (matchesPhrase(normAnswer, answerPlain, answerTokens, normKw)) {
+        matchedKeywords.push(kw);
+        directTermHits += 1;
+        continue;
+      }
+      var synonyms = getSynonymsForKeyword(normKw);
+      var isSynonymHit = synonyms.some(function (syn) {
+        return matchesPhrase(normAnswer, answerPlain, answerTokens, syn);
+      });
+      if (isSynonymHit) matchedKeywords.push(kw);
+      else missingKeywords.push(kw);
     }
 
-    // 1) Kritik teknik kavram skoru (%55 ağırlık)
-    var kwTarget = Math.min(kws.length || 1, 4);
-    var keywordScore = kws.length ? Math.min(100, Math.round((matched.length / kwTarget) * 100)) : 50;
+    var totalKw = keywords.length;
+    var matchedCount = matchedKeywords.length;
+    var kwRatio = totalKw > 0 ? matchedCount / totalKw : 0;
 
-    // 2) Ana cevap (modelAnswer) anlamsal kelime örtüşmesi (%30 ağırlık)
-    var modelRoots = tokenizeRoots(question && question.modelAnswer ? question.modelAnswer : '');
-    var uniqueModel = [], seenM = {};
-    for (var m = 0; m < modelRoots.length; m++) {
-      if (!seenM[modelRoots[m]]) { seenM[modelRoots[m]] = true; uniqueModel.push(modelRoots[m]); }
+    var normModel = normalizeTr(modelText);
+    var modelTokens = Array.from(new Set(tokenizeGentle(normModel)));
+    var modelOverlapScore = 0;
+
+    if (modelTokens.length > 0) {
+      var overlapHits = 0;
+      var answerStems = new Set(answerTokens.map(getStem));
+      for (var m = 0; m < modelTokens.length; m++) {
+        var mt = modelTokens[m];
+        var mStem = getStem(mt);
+        if (answerStems.has(mStem)) {
+          overlapHits += 1;
+          continue;
+        }
+        var syns = getSynonymsForKeyword(mt);
+        if (syns.some(function (syn) { return matchesPhrase(normAnswer, answerPlain, answerTokens, syn); })) {
+          overlapHits += 0.85;
+        }
+      }
+      var rawOverlap = overlapHits / Math.min(modelTokens.length, 14);
+      modelOverlapScore = Math.min(100, Math.round(rawOverlap * 100));
+    } else {
+      modelOverlapScore = Math.round(kwRatio * 100);
     }
-    var overlap = 0;
-    for (var u = 0; u < uniqueModel.length; u++) {
-      if (ansRoots.indexOf(uniqueModel[u]) !== -1 || normAns.indexOf(uniqueModel[u]) !== -1) overlap++;
+
+    var isIrrelevant =
+      (totalKw > 0 && matchedCount === 0 && modelOverlapScore < 18) ||
+      (totalKw === 0 && modelOverlapScore < 18);
+
+    if (isIrrelevant) {
+      var lowScore = Math.min(18, Math.round(modelOverlapScore * 0.7));
+      return {
+        score: lowScore,
+        keywordScore: 0,
+        modelOverlapScore: modelOverlapScore,
+        depthScore: 0,
+        matchedKeywords: [],
+        missingKeywords: keywords.slice(),
+        feedback: 'Cevabın sorunun temel odağından biraz uzak kalmış. Önce devrede veya sistemde fiziksel olarak ne olduğunu adım adım düşünerek tekrar deneyebilirsin.'
+      };
     }
-    var modelOverlapScore = uniqueModel.length
-      ? Math.min(100, Math.round((overlap / Math.max(4, Math.min(uniqueModel.length, 10))) * 100))
-      : keywordScore;
 
-    // 3) Mühendislik açıklama derinliği / neden-sonuç bağı (%15 ağırlık)
-    var wordCount = normAns.split(' ').filter(Boolean).length;
-    var hasReason = /(cunku|nedeni|sebep|dolayi|artar|azalir|duser|yuksel|onler|korur|saglar|bozul|yanar|keser|sarj|bosal|doyum)/.test(normAns);
-    var depthScore = Math.min(100, (wordCount >= 8 ? 60 : wordCount * 7) + (hasReason ? 40 : 0));
+    var causalHits = CAUSAL_MARKERS.filter(function (cm) { return answerPlain.indexOf(cm) !== -1; }).length;
+    var wordCount = answerPlain.split(/\s+/).filter(Boolean).length;
+    var lengthPoints = wordCount >= 22 ? 40 : wordCount >= 12 ? 30 : wordCount >= 6 ? 18 : 8;
+    var causalPoints = Math.min(45, causalHits * 15);
+    var termPoints = Math.min(15, directTermHits * 7);
+    var depthScore = Math.min(100, lengthPoints + causalPoints + termPoints);
 
-    var score = Math.min(100, Math.round(keywordScore * 0.55 + modelOverlapScore * 0.30 + depthScore * 0.15));
-    var feedback = score >= 80
-      ? 'Çok güçlü cevap! Ana mühendislik mantığını ve kritik kavramları net biçimde yakaladın.'
-      : score >= 55
-        ? 'Doğru yaklaşımdasın (%' + score + ' yakınlık). Şu kavramları da vurgularsan tam puan olur: ' + missing.slice(0, 3).join(', ') + '.'
-        : 'Ana cevaba yakınlık düşük (%' + score + '). Özellikle şu noktalara odaklan: ' + missing.slice(0, 3).join(', ') + '.';
+    var keywordScore = 0;
+    if (totalKw > 0) {
+      if (matchedCount === 0) {
+        keywordScore = Math.min(35, Math.round(modelOverlapScore * 0.5));
+      } else if (matchedCount === 1 && totalKw > 1) {
+        keywordScore = Math.min(60, 48 + (directTermHits > 0 ? 6 : 0) + Math.round(kwRatio * 12));
+      } else {
+        keywordScore = Math.min(100, Math.round(52 + kwRatio * 48));
+      }
+    } else {
+      keywordScore = modelOverlapScore;
+    }
+
+    var score = Math.round(keywordScore * 0.58 + modelOverlapScore * 0.22 + depthScore * 0.20);
+
+    if (totalKw > 1 && matchedCount === 1) {
+      var target = 46 + Math.round(modelOverlapScore * 0.06 + depthScore * 0.06);
+      score = Math.max(45, Math.min(58, target));
+    } else if (matchedCount >= 2) {
+      var hasStrongTechAndCausal =
+        directTermHits >= 1 &&
+        causalHits >= 1 &&
+        (kwRatio >= 0.65 || matchedCount >= 3);
+      if (hasStrongTechAndCausal) {
+        var bonus = Math.min(15, directTermHits * 4 + causalHits * 3 + Math.round(kwRatio * 6));
+        score = Math.max(85, Math.min(100, Math.max(score, 82 + bonus)));
+      } else {
+        var colloquialBase =
+          65 +
+          Math.min(12, (matchedCount - 1) * 5) +
+          Math.round(depthScore * 0.06) +
+          Math.round(modelOverlapScore * 0.04);
+        score = Math.max(65, Math.min(85, Math.max(score, colloquialBase)));
+      }
+    } else if (totalKw === 1 && matchedCount === 1) {
+      score = directTermHits >= 1 && causalHits >= 1
+        ? Math.max(86, Math.min(100, score + 10))
+        : Math.max(70, Math.min(85, score + 8));
+    }
+
+    score = Math.max(0, Math.min(100, score));
+
+    var missingPreview = missingKeywords.slice(0, 2).join(', ');
+    var feedback = '';
+    if (score >= 85) {
+      feedback = missingKeywords.length === 0
+        ? 'Harika bir cevap! Hem fiziksel mantığı neden-sonuç ilişkisiyle net kurmuşsun hem de teknik terminolojiyi yerli yerinde kullanmışsın.'
+        : 'Çok güçlü bir anlatım, temel mantığı ve teknik dili iyi yakalamışsın. Cevabını kusursuzlaştırmak için "' + missingPreview + '" noktasına da kısaca değinebilirsin.';
+    } else if (score >= 65) {
+      feedback = missingKeywords.length > 0
+        ? 'Mantığı gayet doğru kurmuşsun, günlük dille olayı net anlatabilmen çok değerli. Mülakatta bir adım öne çıkmak için "' + missingPreview + '" kavramlarını da ekleyip neden-sonuç bağını güçlendirebilirsin.'
+        : 'Temel mantığı doğru ve anlaşılır şekilde açıklamışsın. Anlatımına birkaç teknik terim ve neden-sonuç bağlantısı eklersen çok daha etkileyici olur.';
+    } else if (score >= 45) {
+      feedback = missingKeywords.length > 0
+        ? 'Güzel bir başlangıç, işin önemli bir parçasını doğru yakalamışsın. Cevabını zenginleştirmek için "' + missingPreview + '" konularının sistemi nasıl etkilediğini de ekleyebilirsin.'
+        : 'Doğru yoldasın, temel fikre temas etmişsin. Olayın neden gerçekleştiğini ve sonucunu biraz daha açarak cevabını güçlendirebilirsin.';
+    } else {
+      feedback = missingKeywords.length > 0
+        ? 'Fena değil ama biraz daha detay gerekiyor. "' + missingPreview + '" kavramlarının devredeki etkisini kendi cümlelerinle anlatmayı dene.'
+        : 'Konuya ucundan değinmişsin ama temel mekanizma tam oturmamış. Adım adım "ne olursa ne değişir" diye düşünerek tekrar anlatabilirsin.';
+    }
 
     return {
       score: score,
       keywordScore: keywordScore,
       modelOverlapScore: modelOverlapScore,
       depthScore: depthScore,
-      matchedKeywords: matched,
-      missingKeywords: missing,
+      matchedKeywords: matchedKeywords,
+      missingKeywords: missingKeywords,
       feedback: feedback
     };
   }
 
   return {
     SKILL_CATALOG: SKILL_CATALOG,
+    TR_SYNONYMS: TR_SYNONYMS,
     extractTextFromBuffer: extractTextFromBuffer,
     analyzeCV: analyzeCV,
     buildCVQuestions: buildCVQuestions,

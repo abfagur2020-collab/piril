@@ -370,7 +370,7 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .kind{font:13px var(--mono);color:var(--soft)}
 .q{font-family:var(--body);font-size:20px;font-weight:600;line-height:1.35}
 .opts{display:grid;gap:10px}
-.opt{position:relative;width:100%;min-height:54px;padding:10px 14px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:10px;display:flex;gap:12px;align-items:center;font-size:17px;transition:transform .12s ease-out,box-shadow .08s ease-out,border-color .15s,background-color .15s;box-shadow:0 3px 0 var(--line)}
+.opt{position:relative;width:100%;min-height:54px;padding:10px 14px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:10px;display:flex;gap:12px;align-items:center;font-size:17px;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;transition:transform .09s ease-out,box-shadow .06s ease-out,border-color .12s,background-color .12s;box-shadow:0 3px 0 var(--line)}
 .opt:active:not([disabled]){transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .opt[aria-pressed=true]{border-color:var(--copper);background:var(--sel);transform:scale(1.015)}
 .opt.good{border-color:var(--good);background:var(--goodbg)}
@@ -1099,7 +1099,7 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 .ak-btn:not(:disabled):active,.ak-btn:not(:disabled).is-pressed{
   transform:scale(1.10);
   filter:brightness(1.18);
-  transition:transform 140ms ease-out,filter 140ms ease-out;
+  transition:transform 100ms ease-out,filter 100ms ease-out;
 }
 .ak-btn:disabled{opacity:.48;cursor:not-allowed;transform:scale(1);filter:none}
 
@@ -1255,11 +1255,11 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 }
 .ak-btn--card:not(:disabled):active,.ak-btn--card:not(:disabled).is-pressed{
   transform:scale(1.06)!important;filter:brightness(1.14)!important;
-  transition:transform 140ms ease-out,filter 140ms ease-out!important;
+  transition:transform 100ms ease-out,filter 100ms ease-out!important;
 }
 .btn:not(.ak-btn--card):not(:disabled):active,.btn:not(.ak-btn--card):not(:disabled).is-pressed,.x:not(:disabled):active,.x:not(:disabled).is-pressed{
   transform:scale(1.10)!important;filter:brightness(1.18)!important;
-  transition:transform 140ms ease-out,filter 140ms ease-out!important;
+  transition:transform 100ms ease-out,filter 100ms ease-out!important;
 }
 
 /* 2. Çift açılır butonları teke indir (eski select ve eski .gsel gizli) */
@@ -1286,7 +1286,7 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 .ak-swipe-track{display:flex;width:400%;height:100%;transition:transform 320ms cubic-bezier(0.32,0.72,0,1);will-change:transform}
 .ak-swipe-track.is-dragging{transition:none}
 .ak-swipe-pane{width:25%;height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
-.ak-swipe-pane>.scr{max-width:520px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
+.ak-swipe-pane>.scr{max-width:520px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}
 #ak-fixed-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;pointer-events:none}
 #ak-fixed-nav>nav{pointer-events:auto}
 
@@ -3335,7 +3335,7 @@ function renderVideoCallRoom(isIntro = false) {
 
   if (vc.feedback && vc.feedbackSpokenIdx !== vc.idx) {
     vc.feedbackSpokenIdx = vc.idx;
-    const fbKey = fbScore >= 75 ? 'fb_good' : (fbScore >= 50 ? 'fb_mid' : 'fb_low');
+    const fbKey = fbScore >= 70 ? 'fb_good' : (fbScore >= 45 ? 'fb_mid' : 'fb_low');
     PirilVideoInterview.speakQuestion(q.modelAnswer || '', fbKey, speakCbs);
   }
   if (!vc.feedback && !vc.recording && vc.spokenIdx !== vc.idx) {
@@ -3357,7 +3357,7 @@ function renderVideoCallRoom(isIntro = false) {
   }
 
   $('#vcendtop').onclick = () => { stopVideoCallMedia(); renderVideoCallReport(); };
-  $('#vcrepeat').onclick = () => PirilVideoInterview.speakQuestion(vc.feedback ? (q.modelAnswer || '') : q.q, vc.feedback ? (fbScore >= 75 ? 'fb_good' : fbScore >= 50 ? 'fb_mid' : 'fb_low') : q.audioKey, speakCbs);
+  $('#vcrepeat').onclick = () => PirilVideoInterview.speakQuestion(vc.feedback ? (q.modelAnswer || '') : q.q, vc.feedback ? (fbScore >= 70 ? 'fb_good' : fbScore >= 45 ? 'fb_mid' : 'fb_low') : q.audioKey, speakCbs);
   $('#vccc').onclick = () => {
     vc.ccOn = vc.ccOn === false ? true : false;
     $('#duosub')?.classList.toggle('hidden', !vc.ccOn);
@@ -3380,13 +3380,13 @@ function renderVideoCallRoom(isIntro = false) {
     const ev = typeof PirilCVInterview !== 'undefined'
       ? PirilCVInterview.evaluateTextAnswer(q, clean)
       : { score: 50, keywordScore: 50, modelOverlapScore: 50, depthScore: 50, matchedKeywords: [], missingKeywords: [], feedback: '' };
-    vc.answers.push({ q, transcript: clean, score: ev.score, ok: ev.score >= 60 });
+    vc.answers.push({ q, transcript: clean, score: ev.score, ok: ev.score >= 55 });
     vc.feedback = ev;
     vc.recording = false;
     vc.submitting = false;
     vc.draftText = '';
-    buzz(ev.score >= 60 ? 12 : 20);
-    snd(ev.score >= 60 ? 'dogru' : 'yanlis');
+    buzz(ev.score >= 55 ? 12 : 20);
+    snd(ev.score >= 55 ? 'dogru' : 'yanlis');
     renderVideoCallRoom(false);
   };
 
@@ -3594,7 +3594,7 @@ function mountSwipeTabsV241(activeKey) {
     if (!swOn) return;
     const dx = e.clientX - sx, dy = e.clientY - sy;
     if (!swLocked) {
-      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.45) {
         swLocked = true;
         track.classList.add('is-dragging');
       } else if (Math.abs(dy) > 12) {
