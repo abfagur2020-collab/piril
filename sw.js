@@ -1,5 +1,5 @@
 // Sayfa ağdan önce denenir (3 sn), olmazsa önbellekten açılır; internet varken her açılış en yeni sürümdür.
-const CACHE = 'piril-v9-call';
+const CACHE = 'piril-v10-3d';
 const FILES = [
   './',
   './manifest.webmanifest',
@@ -30,7 +30,9 @@ const FILES = [
   './audio/tr/piril_intro.mp3',
   './audio/tr/piril_guc_1.mp3',
   './audio/tr/piril_motor_1.mp3',
-  './audio/tr/piril_outro.mp3'
+  './audio/tr/piril_outro.mp3',
+  './img/piril-3d-idle.jpg',
+  './img/piril-3d-talk.jpg'
 ];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE)

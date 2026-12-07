@@ -981,6 +981,24 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 .vc-score-bar i{display:block;height:100%;background:var(--good);border-radius:999px}
 .cv-tag.miss{background:var(--badbg);color:var(--bad);border-color:var(--bad)}
 
+
+/* v10 Gerçek 3D Uçan Ateş Böceği Pırıl + Sadece Konuşurken Ağız Hareketi + Bug'sız Mikrofon */
+.vc-hero{min-height:430px;padding:0;background:#061b17;justify-content:space-between}
+.vc-3d-stage{position:absolute;inset:0;overflow:hidden;border-radius:26px;background:#061b17}
+.vc-3d-frame{position:relative;width:100%;height:100%;animation:vcHover3d 3.8s infinite ease-in-out;transform-origin:50% 50%}
+.vc-3d-frame.vc-flyin{animation:vcFlyIn .95s cubic-bezier(.22,1,.36,1) both,vcHover3d 3.8s .95s infinite ease-in-out}
+@keyframes vcFlyIn{0%{opacity:0;transform:translate3d(42%,-28%,0) scale(.55) rotate(-12deg)}65%{opacity:1;transform:translate3d(-3%,3%,0) scale(1.03) rotate(2deg)}100%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0deg)}}
+@keyframes vcHover3d{0%,100%{transform:translate3d(0,0,0) scale(1.02) rotate(0deg)}50%{transform:translate3d(0,-7px,0) scale(1.045) rotate(1.1deg)}}
+.vc-3d-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;user-select:none;pointer-events:none}
+.vc-3d-talk{opacity:0;transition:opacity 70ms linear}
+.vc-3d-frame.mouth-open .vc-3d-talk{opacity:1}
+.vc-hero-ui-top{position:relative;z-index:3;width:100%;padding:12px 14px;background:linear-gradient(180deg,rgba(4,18,15,.82),transparent);display:flex;justify-content:space-between;align-items:center;font:700 12px/1 var(--mono)}
+.vc-hero-ui-bot{position:relative;z-index:3;width:100%;padding:10px 12px 12px;background:linear-gradient(0deg,rgba(4,18,15,.92) 60%,transparent)}
+.vc-ring-avatar{width:170px;height:170px;border-radius:50%;overflow:hidden;border:3px solid rgba(111,215,154,.65);box-shadow:0 0 36px rgba(255,201,63,.35)}
+.vc-ring-avatar .vc-3d-frame{animation:vcHover3d 2.4s infinite ease-in-out}
+.vc-ptt-row{display:flex;gap:8px;align-items:center}
+.vc-cancel-rec{min-height:58px;padding:0 16px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px/1 var(--body)}
+
 </style>
 
 </head><body>
@@ -2838,7 +2856,28 @@ function renderPlacementReport() {
 }
 
 let activeVideoCall = null;
+let vcLipTimer = null;
+function stopLipSync() {
+  if (vcLipTimer) { clearInterval(vcLipTimer); vcLipTimer = null; }
+  const fr = $('#vc3dframe');
+  if (fr) fr.classList.remove('mouth-open');
+}
+function startLipSync() {
+  stopLipSync();
+  const fr = $('#vc3dframe');
+  if (!fr) return;
+  let open = true;
+  fr.classList.add('mouth-open');
+  vcLipTimer = setInterval(() => {
+    const f = $('#vc3dframe');
+    if (!f) { stopLipSync(); return; }
+    open = !open;
+    f.classList.toggle('mouth-open', open);
+  }, 175);
+}
+
 function stopVideoCallMedia() {
+  stopLipSync();
   if (typeof PirilVideoInterview !== 'undefined') PirilVideoInterview.stopSpeaking();
   if (activeVideoCall && activeVideoCall.stopRing) { try { activeVideoCall.stopRing(); } catch (_) {} activeVideoCall.stopRing = null; }
   if (activeVideoCall && activeVideoCall.ringTimer) { clearTimeout(activeVideoCall.ringTimer); activeVideoCall.ringTimer = null; }
@@ -2903,12 +2942,15 @@ function openInterviewSimView(selectedTrack = 'guc', selectedLang = 'tr') {
       lang: selectedLang,
       qs,
       idx: 0,
+      spokenIdx: -1,
+      introPlayed: false,
       answers: [],
       startedAt: Date.now(),
       camOn: false,
       stream: null,
       rec: null,
       recording: false,
+      submitting: false,
       draftText: '',
       timer: null,
       ringTimer: null,
@@ -2926,7 +2968,7 @@ function renderVideoCallRinging() {
   const trackObj = PirilVideoInterview.TRACKS.find(t => t.id === vc.track) || { title: 'Teknik Mülakat' };
   app.innerHTML = `<main class="scr"><section class="vc-ring-screen">
     <div><p style="font-size:13px;opacity:.8;letter-spacing:.6px">GÖRÜNTÜLÜ MÜLAKAT</p><h1 style="margin-top:6px">Pırıl</h1><p style="opacity:.85;margin-top:4px">${esc(trackObj.title)} · Çalıyor…</p></div>
-    <div class="vc-ring-pulse"><div style="width:150px">${PirilVideoInterview.renderPiril3DSVG()}</div></div>
+    <div class="vc-ring-pulse"><div class="vc-ring-avatar">${PirilVideoInterview.renderPiril3DSVG(false)}</div></div>
     <div class="bts" style="width:100%"><button type="button" class="btn" id="vcanswernow">Hemen Bağlan</button><button type="button" class="btn alt" id="vccancelring">İptal</button></div>
   </section></main>`;
   buzz([30, 120, 30]);
@@ -2946,25 +2988,28 @@ function renderVideoCallRinging() {
 function renderVideoCallRoom(isIntro = false) {
   const vc = activeVideoCall;
   if (!vc || vc.idx >= vc.qs.length) return renderVideoCallReport();
+  stopLipSync();
   const q = vc.qs[vc.idx];
   const elapsed = Math.floor((Date.now() - vc.startedAt) / 1000);
   const tStr = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
 
   app.innerHTML = `<main class="scr vc-full">
   <section class="vc-hero" id="vchero">
-    <div class="vc-top">
+    <div class="vc-3d-stage">${PirilVideoInterview.renderPiril3DSVG(isIntro && vc.idx === 0)}</div>
+    <div class="vc-hero-ui-top">
       <span class="vc-live"><i></i>CANLI · <span id="vctime">${tStr}</span></span>
       <span>Soru ${vc.idx + 1}/${vc.qs.length}</span>
       <button type="button" id="vcendtop" style="color:#ffd4cc;font-weight:700;padding:4px 8px">Bitir ✕</button>
     </div>
-    <div class="vc-3d-wrap">${PirilVideoInterview.renderPiril3DSVG()}</div>
-    <div class="vc-pip" id="vcpip">${vc.camOn ? '<video id="vcvid" autoplay playsinline muted></video>' : '<span>Kamera<br>Kapalı</span>'}</div>
-    <div class="vc-subbox">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;opacity:.85">
-        <span id="vcstatus">Pırıl konuşuyor…</span>
-        <span><button type="button" id="vcrepeat" style="color:#6fd79a;font-weight:700;margin-right:10px">↻ Tekrarla</button><button type="button" id="vccam" style="color:#eaf5ee;font-weight:700">${vc.camOn ? 'Kamera Kapat' : 'Kamera Aç'}</button></span>
+    <div class="vc-pip" id="vcpip" style="z-index:4;bottom:136px">${vc.camOn ? '<video id="vcvid" autoplay playsinline muted></video>' : '<span>Kamera<br>Kapalı</span>'}</div>
+    <div class="vc-hero-ui-bot">
+      <div class="vc-subbox">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;opacity:.88">
+          <span id="vcstatus">${vc.feedback ? 'Değerlendirme hazır' : 'Pırıl dinliyor'}</span>
+          <span><button type="button" id="vcrepeat" style="color:#6fd79a;font-weight:700;margin-right:10px">↻ Tekrarla</button><button type="button" id="vccam" style="color:#eaf5ee;font-weight:700">${vc.camOn ? 'Kamera Kapat' : 'Kamera Aç'}</button></span>
+        </div>
+        <p><b>Pırıl:</b> ${tx(q.q)}</p>
       </div>
-      <p><b>Pırıl:</b> ${tx(q.q)}</p>
     </div>
   </section>
 
@@ -2975,16 +3020,19 @@ function renderVideoCallRoom(isIntro = false) {
         <div class="vc-score-bar"><i style="width:${vc.feedback.score}%"></i></div>
         <p class="note">Kavram: %${vc.feedback.keywordScore} · Ana Cevap Örtüşmesi: %${vc.feedback.modelOverlapScore} · Derinlik: %${vc.feedback.depthScore}</p>
         <p>${esc(vc.feedback.feedback)}</p>
-        ${vc.feedback.matchedKeywords.length ? `<div class="cv-tags">${vc.feedback.matchedKeywords.map(k => `<span class="cv-tag">✓ ${esc(k)}</span>`).join('')}${vc.feedback.missingKeywords.slice(0, 3).map(k => `<span class="cv-tag miss">Eksik: ${esc(k)}</span>`).join('')}</div>` : ''}
+        ${vc.feedback.matchedKeywords.length || vc.feedback.missingKeywords.length ? `<div class="cv-tags">${vc.feedback.matchedKeywords.map(k => `<span class="cv-tag">✓ ${esc(k)}</span>`).join('')}${vc.feedback.missingKeywords.slice(0, 3).map(k => `<span class="cv-tag miss">Eksik: ${esc(k)}</span>`).join('')}</div>` : ''}
         <p class="note"><b>Mülakatta neden sorulur?</b> ${esc(q.whyAsked || '')}</p>
         <p class="note"><b>Örnek ana cevap:</b> ${esc(q.modelAnswer || '')}</p>
         <button type="button" class="btn" id="vcnext">${vc.idx < vc.qs.length - 1 ? 'Sıradaki Soru →' : 'Mülakat Karnesini Gör'}</button>
       </div>
     ` : `
-      <div class="vc-transcript${vc.recording ? ' live' : ''}" id="vctrans">${vc.draftText ? esc(vc.draftText) : (vc.recording ? 'Seni dinliyorum… Konuşman bittiğinde aşağıdaki kırmızı düğmeye basıp gönder.' : 'Cevaplamak için aşağıdaki düğmeye basıp konuşmaya başla.')}</div>
-      <button type="button" class="vc-ptt${vc.recording ? ' recording' : ''}" id="vcptt">${vc.recording ? 'Cevabı göndermek için bas' : 'Konuşmak için bas'}</button>
+      <div class="vc-transcript" id="vctrans">Cevaplamak için aşağıdaki düğmeye basıp konuşmaya başla.</div>
+      <div class="vc-ptt-row">
+        <button type="button" class="vc-ptt" id="vcptt">Konuşmak için bas</button>
+        <button type="button" class="vc-cancel-rec" id="vccancelmic" hidden>İptal</button>
+      </div>
       <div style="display:flex;gap:8px;align-items:center">
-        <input class="pt-input" id="vctxt" type="text" placeholder="İstersen cevabını buradan yazıp da gönderebilirsin…" value="${escA(vc.draftText)}">
+        <input class="pt-input" id="vctxt" type="text" placeholder="Veya cevabını buraya yazıp gönder…" value="${escA(vc.draftText)}">
         <button type="button" class="btn alt" id="vcsendtxt">Gönder</button>
       </div>
     `}
@@ -3004,33 +3052,64 @@ function renderVideoCallRoom(isIntro = false) {
     }, 1000);
   }
 
-  const hero = $('#vchero'), st = $('#vcstatus');
+  const st = $('#vcstatus');
   const speakCbs = {
-    onStart: m => { if (hero) hero.classList.add('speaking'); if (st) st.textContent = m === 'studio' ? 'Pırıl konuşuyor (Stüdyo Türkçe)…' : 'Pırıl konuşuyor…'; },
-    onEnd: () => { if (hero) hero.classList.remove('speaking'); if (st) st.textContent = 'Sıra sende — konuşmak için bas'; }
+    onStart: m => {
+      startLipSync();
+      if (st) st.textContent = m === 'studio' ? 'Pırıl konuşuyor (Stüdyo Türkçe)…' : 'Pırıl konuşuyor…';
+    },
+    onEnd: () => {
+      stopLipSync();
+      if (st) st.textContent = 'Sıra sende — konuşmak için bas';
+    }
   };
 
-  if (!vc.feedback && !vc.recording) {
+  // Sadece yeni soruda 1 kez konuş (vc.spokenIdx !== vc.idx; 0 falsy hatası giderildi)
+  if (!vc.feedback && !vc.recording && vc.spokenIdx !== vc.idx) {
+    vc.spokenIdx = vc.idx;
     if (isIntro && vc.idx === 0 && !vc.introPlayed) {
       vc.introPlayed = true;
       PirilVideoInterview.speakQuestion('Merhaba, ben Pırıl! Görüntülü teknik mülakat odasına hoş geldin.', 'intro', {
         onStart: speakCbs.onStart,
-        onEnd: () => { if (activeVideoCall === vc && !vc.feedback && !vc.recording) PirilVideoInterview.speakQuestion(q.q, q.audioKey, speakCbs); }
+        onEnd: () => {
+          stopLipSync();
+          if (activeVideoCall === vc && !vc.feedback && !vc.recording) {
+            PirilVideoInterview.speakQuestion(q.q, q.audioKey, speakCbs);
+          }
+        }
       });
-    } else if (!vc.spokenIdx || vc.spokenIdx !== vc.idx) {
-      vc.spokenIdx = vc.idx;
+    } else {
       PirilVideoInterview.speakQuestion(q.q, q.audioKey, speakCbs);
     }
   }
 
+  // DOM'u yeniden çizmeden (SpeechRecognition'ı kırmadan) mikrofon butonunu anlık güncelle
+  const setMicUI = (isRec, msg) => {
+    const ptt = $('#vcptt'), tr = $('#vctrans'), can = $('#vccancelmic');
+    if (ptt) {
+      ptt.classList.toggle('recording', isRec);
+      ptt.textContent = isRec ? 'Cevabı göndermek için bas' : 'Konuşmak için bas';
+      ptt.disabled = false;
+    }
+    if (can) can.hidden = !isRec;
+    if (tr) {
+      tr.classList.toggle('live', isRec);
+      if (msg) tr.textContent = msg;
+    }
+  };
+
   const submitAnswer = text => {
+    if (vc.submitting) return;
     const clean = String(text || '').trim();
     if (!clean) {
-      if (st) st.textContent = 'Ses yakalanamadı; tekrar konuşabilir veya aşağıya yazabilirsin.';
       vc.recording = false;
-      renderVideoCallRoom(false);
+      setMicUI(false, 'Ses metne çevrilemedi — tekrar konuşmak için bas veya aşağıdaki kutuya yazıp Gönder de.');
+      if (st) st.textContent = 'Ses yakalanamadı; tekrar dene veya yaz.';
+      $('#vctxt')?.focus();
       return;
     }
+    vc.submitting = true;
+    stopLipSync();
     PirilVideoInterview.stopSpeaking();
     const ev = typeof PirilCVInterview !== 'undefined'
       ? PirilCVInterview.evaluateTextAnswer(q, clean)
@@ -3038,6 +3117,7 @@ function renderVideoCallRoom(isIntro = false) {
     vc.answers.push({ q, transcript: clean, score: ev.score, ok: ev.score >= 60 });
     vc.feedback = ev;
     vc.recording = false;
+    vc.submitting = false;
     vc.draftText = '';
     buzz(ev.score >= 60 ? 12 : 20);
     snd(ev.score >= 60 ? 'dogru' : 'yanlis');
@@ -3051,58 +3131,93 @@ function renderVideoCallRoom(isIntro = false) {
     if (vc.camOn) {
       if (vc.stream) { vc.stream.getTracks().forEach(t => t.stop()); vc.stream = null; }
       vc.camOn = false;
-      renderVideoCallRoom(false);
+      const pip = $('#vcpip'); if (pip) pip.innerHTML = '<span>Kamera<br>Kapalı</span>';
+      $('#vccam').textContent = 'Kamera Aç';
     } else if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       try {
         vc.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
         vc.camOn = true;
-        renderVideoCallRoom(false);
+        const pip = $('#vcpip'); if (pip) pip.innerHTML = '<video id="vcvid" autoplay playsinline muted></video>';
+        const vid = $('#vcvid'); if (vid) vid.srcObject = vc.stream;
+        $('#vccam').textContent = 'Kamera Kapat';
       } catch (_) {
         if (st) st.textContent = 'Kamera izni verilmedi (avatar modunda devam).';
       }
     }
   };
 
-  const ptt = $('#vcptt');
+  const ptt = $('#vcptt'), canBtn = $('#vccancelmic');
+  if (canBtn) canBtn.onclick = () => {
+    if (vc.rec && vc.rec.stop) { try { vc.rec.stop(); } catch (_) {} }
+    vc.rec = null;
+    vc.recording = false;
+    vc.draftText = '';
+    if ($('#vctxt')) $('#vctxt').value = '';
+    setMicUI(false, 'Kayıt iptal edildi. Hazır olduğunda tekrar "Konuşmak için bas".');
+  };
+
   if (ptt) ptt.onclick = () => {
     if (!vc.recording) {
-      // Aşama 1 -> 2: Kullanıcı konuşmayı başlatır
+      // Aşama 1: Mikrofonu başlat (DOM'u yeniden çizmeden!)
+      stopLipSync();
       PirilVideoInterview.stopSpeaking();
-      if (hero) hero.classList.remove('speaking');
       vc.draftText = '';
+      if ($('#vctxt')) $('#vctxt').value = '';
       vc.recording = true;
+      setMicUI(true, 'Seni dinliyorum… Konuşman bitince kırmızı "Cevabı göndermek için bas" düğmesine bas.');
+      if (st) st.textContent = 'Mikrofon açık — seni dinliyor…';
+      buzz(10);
+
       vc.rec = PirilVideoInterview.startContinuousListening(
         combined => {
           vc.draftText = combined;
           const tr = $('#vctrans'), txIn = $('#vctxt');
-          if (tr) tr.textContent = combined || 'Dinleniyor…';
+          if (tr) tr.textContent = combined || 'Seni dinliyorum…';
           if (txIn) txIn.value = combined;
         },
-        err => { if (st) st.textContent = 'Mikrofon hatası (' + err + '); aşağıdan yazarak gönderebilirsin.'; },
-        () => {}
+        err => {
+          if (err === 'not-allowed' || err === 'service-not-allowed') {
+            vc.recording = false;
+            setMicUI(false, 'Mikrofon izni reddedildi. Tarayıcı ayarından izin verebilir veya aşağıya yazıp gönderebilirsin.');
+          } else if (st) {
+            st.textContent = 'Ses dinleme uyarısı (' + err + ') — konuşman bittiyse kırmızı düğmeye basabilirsin.';
+          }
+        },
+        finalCombined => {
+          if (finalCombined && finalCombined.trim()) {
+            vc.draftText = finalCombined.trim();
+            if ($('#vctrans')) $('#vctrans').textContent = vc.draftText;
+            if ($('#vctxt')) $('#vctxt').value = vc.draftText;
+          }
+        }
       );
+
       if (!vc.rec.supported) {
         vc.recording = false;
-        if (st) st.textContent = 'Bu tarayıcı Türkçe ses tanımayı desteklemiyor; aşağıya yazıp gönder.';
+        setMicUI(false, 'Bu tarayıcı sesli yazmayı desteklemiyor; cevabını aşağıdaki kutuya yazıp Gönder de.');
         $('#vctxt')?.focus();
-        return;
       }
-      buzz(10);
-      renderVideoCallRoom(false);
     } else {
-      // Aşama 2 -> 3: Kullanıcı konuşmayı bitirip gönderir
-      const spoken = (vc.rec && vc.rec.getText ? vc.rec.getText() : '') || vc.draftText || ($('#vctxt')?.value || '');
-      if (vc.rec && vc.rec.stop) vc.rec.stop();
+      // Aşama 2: Kaydı durdur, son kelimelerin düşmesi için 220 ms bekle ve kesin gönder
+      ptt.disabled = true;
+      ptt.textContent = 'Değerlendiriliyor…';
+      const recRef = vc.rec;
       vc.rec = null;
       vc.recording = false;
-      submitAnswer(spoken);
+      if (recRef && recRef.stop) { try { recRef.stop(); } catch (_) {} }
+      setTimeout(() => {
+        const fromRec = recRef && recRef.getText ? recRef.getText() : '';
+        const fromInput = $('#vctxt') ? $('#vctxt').value : '';
+        const bestText = (fromRec.length >= vc.draftText.length ? fromRec : vc.draftText) || fromInput;
+        submitAnswer(bestText);
+      }, 220);
     }
   };
 
   const txtIn = $('#vctxt');
   if (txtIn) txtIn.oninput = () => { vc.draftText = txtIn.value; };
   if ($('#vcsendtxt')) $('#vcsendtxt').onclick = () => {
-    if (vc.rec && vc.rec.stop) { vc.rec.stop(); vc.rec = null; }
+    if (vc.rec && vc.rec.stop) { try { vc.rec.stop(); } catch (_) {} vc.rec = null; }
     vc.recording = false;
     submitAnswer($('#vctxt')?.value || vc.draftText);
   };
@@ -3112,6 +3227,7 @@ function renderVideoCallRoom(isIntro = false) {
     vc.feedback = null;
     vc.draftText = '';
     vc.recording = false;
+    vc.submitting = false;
     renderVideoCallRoom(false);
   };
   return focusTop();

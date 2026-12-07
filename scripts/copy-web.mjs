@@ -32,4 +32,11 @@ if (fs.existsSync(audioSrc)) {
     if (f.endsWith('.mp3')) fs.copyFileSync(path.join(audioSrc, f), path.join(out, 'audio', 'tr', f));
   }
 }
+const imgSrc = path.join(root, 'img');
+if (fs.existsSync(imgSrc)) {
+  fs.mkdirSync(path.join(out, 'img'), { recursive: true });
+  for (const f of fs.readdirSync(imgSrc)) {
+    if (/\.(jpg|jpeg|png|webp)$/i.test(f)) fs.copyFileSync(path.join(imgSrc, f), path.join(out, 'img', f));
+  }
+}
 console.log(`sync:web -> ${out} (${files.length} kök dosya + js/*.js)`);
