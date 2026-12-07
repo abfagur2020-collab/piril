@@ -1,0 +1,810 @@
+/**
+ * Akımlı v2.4.0 — Evrensel UI Kit (js/ui-kit.js)
+ * Saf Vanilla JS IIFE (window.AkUI + global openSubPage, closeSubPage, updateScrollLock, APP_VERSION, CHANGELOG)
+ * Bağımlılık yok, build gerektirmez, Node --check uyumlu.
+ */
+(function (root, factory) {
+  'use strict';
+  var api = factory(typeof globalThis !== 'undefined' ? globalThis : root);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.AkUI = api;
+  root.openSubPage = api.openSubPage;
+  root.closeSubPage = api.closeSubPage;
+  root.updateScrollLock = api.updateScrollLock;
+  root.APP_VERSION = api.APP_VERSION;
+  root.CHANGELOG = api.CHANGELOG;
+}(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function (root) {
+  'use strict';
+
+  var THEME_KEY = 'akimli-theme';
+  var BADGE_TIME_KEY = 'akimli-badge-earned-at';
+
+  var CHANGELOG = [
+    {
+      version: '2.4.0',
+      items: [
+        'Tüm butonlar saydam cam tasarımına ve akıcı dokunma animasyonlarına kavuştu.',
+        'Ayarlar sekmesine Açık, Koyu ve Sistem Varsayılanı tema seçenekleri eklendi.',
+        'Günlük hedef ve hatırlatıcı seçimleri için açılır cam menüler ile yenilenmiş anahtarlar eklendi.',
+        'Çıkış yapma, hesap silme ve hedef bırakma işlemleri için aşağı çekilebilir onay penceresi eklendi.',
+        'Profil sayfasına özet rozet görünümü, detaylı Rozetler ekranı ve animasyonlu sayaçlar eklendi.',
+        'Sözlük ve diğer alt sayfalar için yatay geçişli yeni sayfa yapısı ile Sürüm Notları ekranı oluşturuldu.'
+      ]
+    },
+    {
+      version: '2.3.0',
+      items: [
+        'Sesli ve görüntülü mülakat yapabileceğin 3D Pırıl asistanı eklendi.',
+        'Osiloskop, devre analizi ve mühendislik hesaplama araçları geliştirildi.',
+        'Yeni ders üniteleri, seviye tespit testi ve zayıf konu tekrar sistemi eklendi.',
+        'Dokunsal titreşim desteği, çevrimdışı eşitleme ve günlük hatırlatıcılar eklendi.'
+      ]
+    },
+    {
+      version: '2.2.0',
+      items: [
+        'Alt navigasyon barının cam kırılma ve ışık yansıması görünümü iyileştirildi.',
+        'Ayarlar anahtarlarına dokunma ve sürükleme efektleri eklendi.',
+        'Sayfa kaydırma geçişleri daha akıcı hale getirildi.'
+      ]
+    },
+    {
+      version: '2.1.0',
+      items: [
+        'Kart tasarımları modern yuvarlatılmış köşelerle yenilendi.',
+        'Ayarlar menüleri ve sayfa kaydırma deneyimi iyileştirildi.'
+      ]
+    },
+    {
+      version: '2.0.0',
+      items: [
+        'Uygulama arayüzü baştan sona modern iOS tasarım diliyle yenilendi.',
+        'Yüzen alt navigasyon barı ve koyu tema desteği eklendi.'
+      ]
+    }
+  ];
+
+  var APP_VERSION = CHANGELOG[0].version;
+
+  var doc = typeof document !== 'undefined' ? document : null;
+  var win = typeof window !== 'undefined' ? window : null;
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function compareSemverDesc(a, b) {
+    var pa = String(a || '0.0.0').split('.').map(Number);
+    var pb = String(b || '0.0.0').split('.').map(Number);
+    for (var i = 0; i < 3; i++) {
+      var diff = (pb[i] || 0) - (pa[i] || 0);
+      if (diff !== 0) return diff;
+    }
+    return 0;
+  }
+
+  /* =========================================================================
+   * ÖZELLİK 1 — .ak-btn DOKUNMA FİZİĞİ (OLAY DELEGASYONU)
+   * ========================================================================= */
+  var btnPhysicsReady = false;
+  function initButtonPhysics() {
+    if (!doc || btnPhysicsReady) return;
+    btnPhysicsReady = true;
+    var pressed = null;
+    function release() {
+      if (pressed) { pressed.classList.remove('is-pressed'); pressed = null; }
+    }
+    doc.addEventListener('pointerdown', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.ak-btn') : null;
+      if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
+      release();
+      pressed = b;
+      b.classList.add('is-pressed');
+    }, { passive: true });
+    doc.addEventListener('pointerup', release, { passive: true });
+    doc.addEventListener('pointercancel', release, { passive: true });
+    doc.addEventListener('pointerleave', release, { passive: true });
+    if (win) win.addEventListener('blur', release);
+  }
+
+  /* =========================================================================
+   * ÖZELLİK 4B — MERKEZİ SCROLL LOCK (updateScrollLock)
+   * ========================================================================= */
+  var scrollLocked = false;
+  var savedScrollY = 0;
+
+  function countOpenOverlays() {
+    if (!doc) return 0;
+    return doc.querySelectorAll('.ak-subpage.is-open, .ak-sheet-wrap.is-open, .ak-morph-wrap.is-open').length;
+  }
+
+  function updateScrollLock() {
+    if (!doc || !win) return false;
+    var openCount = countOpenOverlays();
+    if (openCount > 0 && !scrollLocked) {
+      savedScrollY = win.scrollY || doc.documentElement.scrollTop || 0;
+      scrollLocked = true;
+      doc.body.style.position = 'fixed';
+      doc.body.style.top = (-savedScrollY) + 'px';
+      doc.body.style.width = '100%';
+      doc.body.style.overflow = 'hidden';
+    } else if (openCount === 0 && scrollLocked) {
+      scrollLocked = false;
+      doc.body.style.position = '';
+      doc.body.style.top = '';
+      doc.body.style.width = '';
+      doc.body.style.overflow = '';
+      win.scrollTo(0, savedScrollY);
+    }
+    return scrollLocked;
+  }
+
+  /* =========================================================================
+   * ÖZELLİK 2 — AŞAĞI ÇEKİLEBİLİR ONAY ÇEKMECESİ (.ak-sheet)
+   * ========================================================================= */
+  var activeSheetClose = null;
+
+  function openSheet(opts) {
+    if (!doc) return Promise.resolve(false);
+    var o = opts || {};
+    if (activeSheetClose) activeSheetClose(false);
+
+    return new Promise(function (resolve) {
+      var wrap = doc.createElement('div');
+      wrap.className = 'ak-sheet-wrap';
+      wrap.innerHTML = [
+        '<div class="ak-sheet-backdrop" data-ak-sheet-cancel></div>',
+        '<div class="ak-sheet" role="dialog" aria-modal="true" aria-labelledby="ak-sh-t">',
+        '  <div class="ak-sheet-drag-zone">',
+        '    <div class="ak-sheet-grabber" aria-hidden="true"><span></span></div>',
+        '    <h2 class="ak-sheet-title" id="ak-sh-t">' + esc(o.title || 'Onay') + '</h2>',
+        '  </div>',
+        o.message ? '  <p class="ak-sheet-msg">' + esc(o.message) + '</p>' : '',
+        '  <div class="ak-sheet-grid">',
+        '    <button type="button" class="ak-btn ak-btn--md ak-btn--block ' + esc(o.confirmClass || 'ak-btn--danger') + '" id="ak-sh-ok">' + esc(o.confirmLabel || 'Onayla') + '</button>',
+        '    <button type="button" class="ak-btn ak-btn--md ak-btn--block" id="ak-sh-no">' + esc(o.cancelLabel || 'Vazgeç') + '</button>',
+        '  </div>',
+        '</div>'
+      ].join('');
+
+      doc.body.appendChild(wrap);
+      var sheet = wrap.querySelector('.ak-sheet');
+      var dragZone = wrap.querySelector('.ak-sheet-drag-zone');
+      var settled = false;
+
+      function finish(result) {
+        if (settled) return;
+        settled = true;
+        activeSheetClose = null;
+        if (doc) doc.removeEventListener('keydown', onKey);
+        wrap.classList.remove('is-open');
+        sheet.style.transform = '';
+        updateScrollLock();
+        setTimeout(function () {
+          if (wrap.parentNode) wrap.remove();
+          updateScrollLock();
+        }, 320);
+        resolve(Boolean(result));
+      }
+
+      activeSheetClose = finish;
+
+      function onKey(e) {
+        if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+      }
+      doc.addEventListener('keydown', onKey);
+
+      wrap.querySelector('[data-ak-sheet-cancel]').onclick = function () { finish(false); };
+      wrap.querySelector('#ak-sh-no').onclick = function () { finish(false); };
+      wrap.querySelector('#ak-sh-ok').onclick = function () { finish(true); };
+
+      // Sürükleme yalnızca grabber/başlık alanından başlar (buton tıklamalarını bozmaz)
+      var dragging = false, startY = 0, dy = 0;
+      dragZone.addEventListener('pointerdown', function (e) {
+        dragging = true; startY = e.clientY; dy = 0;
+        sheet.style.transition = 'none';
+        if (dragZone.setPointerCapture) { try { dragZone.setPointerCapture(e.pointerId); } catch (_) {} }
+      });
+      dragZone.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        dy = Math.max(0, e.clientY - startY);
+        sheet.style.transform = 'translateY(' + dy + 'px)';
+      });
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        sheet.style.transition = '';
+        var h = sheet.offsetHeight || 200;
+        if (dy > h * 0.30) finish(false);
+        else sheet.style.transform = '';
+      }
+      dragZone.addEventListener('pointerup', endDrag);
+      dragZone.addEventListener('pointercancel', endDrag);
+
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          wrap.classList.add('is-open');
+          updateScrollLock();
+        });
+      });
+    });
+  }
+
+  /* =========================================================================
+   * ÖZELLİK 3 — BUTONDAN GENİŞLEYEN CAM MENÜ (GÜNLÜK HEDEF, HATIRLATICI)
+   * ========================================================================= */
+  var activeMorphClose = null;
+
+  function openGlassMenu(triggerEl, selectEl) {
+    if (!doc || !triggerEl || !selectEl) return null;
+    if (activeMorphClose) activeMorphClose();
+
+    var rect = triggerEl.getBoundingClientRect();
+    var vw = win ? win.innerWidth : 390;
+    var vh = win ? win.innerHeight : 844;
+    var opts = Array.prototype.slice.call(selectEl.options || []);
+    var menuW = Math.min(280, vw - 32);
+    var estH = Math.min(300, opts.length * 46 + 16);
+
+    var left = Math.max(16, Math.min(vw - menuW - 16, rect.right - menuW));
+    var spaceBelow = vh - rect.bottom - 16;
+    var top = spaceBelow >= estH ? rect.top : Math.max(16, rect.bottom - estH);
+
+    var originX = Math.max(12, Math.min(menuW - 12, (rect.left + rect.width / 2) - left));
+    var originY = Math.max(12, Math.min(estH - 12, (rect.top + rect.height / 2) - top));
+
+    var wrap = doc.createElement('div');
+    wrap.className = 'ak-morph-wrap';
+    wrap.innerHTML = [
+      '<div class="ak-morph-bg" data-morph-close></div>',
+      '<div class="ak-morph-menu" role="listbox" tabindex="-1" style="width:' + menuW + 'px;left:' + Math.round(left) + 'px;top:' + Math.round(top) + 'px;transform-origin:' + Math.round(originX) + 'px ' + Math.round(originY) + 'px">',
+      opts.map(function (op) {
+        var sel = String(op.value) === String(selectEl.value);
+        return '<button type="button" class="ak-morph-opt' + (sel ? ' is-selected' : '') + '" role="option" aria-selected="' + sel + '" data-val="' + esc(op.value) + '"><span class="ak-morph-ck" aria-hidden="true">' + (sel ? '✓' : '') + '</span><span>' + esc(op.textContent) + '</span></button>';
+      }).join(''),
+      '</div>'
+    ].join('');
+
+    doc.body.appendChild(wrap);
+    var closed = false;
+
+    function close() {
+      if (closed) return;
+      closed = true;
+      activeMorphClose = null;
+      doc.removeEventListener('keydown', onKey);
+      wrap.classList.remove('is-open');
+      updateScrollLock();
+      setTimeout(function () { if (wrap.parentNode) wrap.remove(); updateScrollLock(); }, 310);
+    }
+
+    activeMorphClose = close;
+    function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); close(); } }
+    doc.addEventListener('keydown', onKey);
+
+    wrap.querySelector('[data-morph-close]').onclick = close;
+    var btns = wrap.querySelectorAll('.ak-morph-opt');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].onclick = function () {
+        var nextVal = this.getAttribute('data-val');
+        close();
+        if (String(selectEl.value) !== String(nextVal)) {
+          selectEl.value = nextVal;
+          selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        if (typeof triggerEl._syncLabel === 'function') triggerEl._syncLabel();
+      };
+    }
+
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        wrap.classList.add('is-open');
+        updateScrollLock();
+      });
+    });
+    return close;
+  }
+
+  function enhanceSelect(selectEl) {
+    if (!doc || !selectEl || selectEl.dataset.akEnhanced) return null;
+    selectEl.dataset.akEnhanced = '1';
+    selectEl.classList.add('ak-visually-hidden');
+
+    var btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ak-btn ak-btn--md ak-select-trigger';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+
+    var chevron = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    btn._syncLabel = function () {
+      var selOpt = selectEl.options[selectEl.selectedIndex];
+      var txt = selOpt ? selOpt.textContent : '';
+      btn.innerHTML = '<span>' + esc(txt) + '</span>' + chevron;
+    };
+    btn._syncLabel();
+
+    selectEl.addEventListener('change', btn._syncLabel);
+    btn.onclick = function (e) {
+      e.preventDefault();
+      openGlassMenu(btn, selectEl);
+    };
+    selectEl.parentNode.insertBefore(btn, selectEl.nextSibling);
+    return btn;
+  }
+
+  /* =========================================================================
+   * ÖZELLİK 4A — EVRENSEL ALT SAYFA (.ak-subpage) YÖNETİCİSİ
+   * ========================================================================= */
+  var subPageStack = [];
+  var backBtnBound = false;
+
+  function ensureBackListeners() {
+    if (!doc || backBtnBound) return;
+    backBtnBound = true;
+    doc.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && subPageStack.length && !activeSheetClose && !activeMorphClose) {
+        e.preventDefault();
+        closeSubPage(subPageStack[subPageStack.length - 1]);
+      }
+    });
+    if (win && win.Capacitor && win.Capacitor.Plugins && win.Capacitor.Plugins.App && typeof win.Capacitor.Plugins.App.addListener === 'function') {
+      try {
+        win.Capacitor.Plugins.App.addListener('backButton', function () {
+          if (subPageStack.length) closeSubPage(subPageStack[subPageStack.length - 1]);
+        });
+      } catch (_) {}
+    }
+  }
+
+  function openSubPage(id, opts) {
+    if (!doc) return null;
+    ensureBackListeners();
+    var o = opts || {};
+    var el = doc.getElementById(id);
+    if (!el) {
+      el = doc.createElement('section');
+      el.className = 'ak-subpage';
+      el.id = id;
+      el.setAttribute('data-title', o.title || '');
+      el.setAttribute('aria-hidden', 'true');
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-modal', 'true');
+      doc.body.appendChild(el);
+    } else if (o.title) {
+      el.setAttribute('data-title', o.title);
+    }
+
+    var title = el.getAttribute('data-title') || o.title || '';
+    var backSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+    var bodyHTML = o.html !== undefined ? o.html : (el.dataset.staticBody || el.innerHTML);
+
+    el.innerHTML = [
+      '<div class="ak-sub-inner">',
+      '  <header class="ak-sub-bar">',
+      '    <button type="button" class="ak-btn ak-btn--sm ak-sub-back" aria-label="Geri">' + backSvg + '<span>Geri</span></button>',
+      '    <h1 class="ak-sub-title" tabindex="-1">' + esc(title) + '</h1>',
+      '    <span class="ak-sub-spacer" aria-hidden="true"></span>',
+      '  </header>',
+      '  <div class="ak-sub-body">' + bodyHTML + '</div>',
+      '</div>'
+    ].join('');
+
+    el.querySelector('.ak-sub-back').onclick = function () { closeSubPage(id); };
+    el.hidden = false;
+    el.setAttribute('aria-hidden', 'false');
+
+    var idx = subPageStack.indexOf(id);
+    if (idx !== -1) subPageStack.splice(idx, 1);
+    subPageStack.push(id);
+
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        el.classList.add('is-open');
+        updateScrollLock();
+        observeProgressBars(el);
+        if (typeof o.onMount === 'function') o.onMount(el);
+      });
+    });
+    return el;
+  }
+
+  function closeSubPage(id) {
+    if (!doc) return;
+    var targetId = id || subPageStack[subPageStack.length - 1];
+    if (!targetId) return;
+    var el = doc.getElementById(targetId);
+    var idx = subPageStack.indexOf(targetId);
+    if (idx !== -1) subPageStack.splice(idx, 1);
+    if (!el) { updateScrollLock(); return; }
+
+    var done = false;
+    function cleanup() {
+      if (done) return;
+      done = true;
+      el.removeEventListener('transitionend', onEnd);
+      if (!el.classList.contains('is-open')) {
+        el.setAttribute('aria-hidden', 'true');
+        el.hidden = true;
+      }
+      updateScrollLock();
+    }
+    function onEnd(e) { if (e.target === el) cleanup(); }
+    el.addEventListener('transitionend', onEnd);
+    setTimeout(cleanup, 400);
+
+    el.classList.remove('is-open');
+    updateScrollLock();
+  }
+
+  /* =========================================================================
+   * ÖZELLİK 5A — TEMA SİSTEMİ (akimli-theme: light | dark | system)
+   * ========================================================================= */
+  var mqObj = null;
+  var mqHandler = null;
+
+  function getTheme() {
+    try {
+      var v = root.localStorage && root.localStorage.getItem(THEME_KEY);
+      return (v === 'light' || v === 'dark' || v === 'system') ? v : 'system';
+    } catch (_) {
+      return 'system';
+    }
+  }
+
+  function syncThemeColorMeta() {
+    if (!doc || !win || !win.getComputedStyle) return;
+    var bg = win.getComputedStyle(doc.documentElement).getPropertyValue('--bg').trim()
+      || win.getComputedStyle(doc.body).backgroundColor
+      || '#0b1c1a';
+    var metas = doc.querySelectorAll('meta[name="theme-color"]');
+    if (metas.length) {
+      for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', bg);
+    } else {
+      var m = doc.createElement('meta');
+      m.name = 'theme-color';
+      m.content = bg;
+      doc.head.appendChild(m);
+    }
+  }
+
+  function applyTheme(pref) {
+    var mode = (pref === 'light' || pref === 'dark' || pref === 'system') ? pref : 'system';
+    try { if (root.localStorage) root.localStorage.setItem(THEME_KEY, mode); } catch (_) {}
+
+    if (mqObj && mqHandler) {
+      if (mqObj.removeEventListener) mqObj.removeEventListener('change', mqHandler);
+      else if (mqObj.removeListener) mqObj.removeListener(mqHandler);
+      mqHandler = null;
+    }
+
+    var resolved = mode;
+    if (mode === 'system' && win && win.matchMedia) {
+      mqObj = win.matchMedia('(prefers-color-scheme: dark)');
+      resolved = mqObj.matches ? 'dark' : 'light';
+      mqHandler = function (ev) {
+        if (doc && doc.documentElement) {
+          doc.documentElement.dataset.theme = ev.matches ? 'dark' : 'light';
+          syncThemeColorMeta();
+        }
+      };
+      if (mqObj.addEventListener) mqObj.addEventListener('change', mqHandler);
+      else if (mqObj.addListener) mqObj.addListener(mqHandler);
+    } else if (mode === 'system') {
+      resolved = 'light';
+    }
+
+    if (doc && doc.documentElement) {
+      doc.documentElement.dataset.theme = resolved;
+      syncThemeColorMeta();
+    }
+    return { mode: mode, resolved: resolved };
+  }
+
+  function renderThemeCardHTML() {
+    var cur = getTheme();
+    var opts = [
+      { id: 'light', label: 'Açık' },
+      { id: 'dark', label: 'Koyu' },
+      { id: 'system', label: 'Sistem Varsayılanı' }
+    ];
+    var idx = cur === 'dark' ? 1 : (cur === 'system' ? 2 : 0);
+    return [
+      '<section class="sec" aria-labelledby="h-tm">',
+      '  <h2 id="h-tm">Tema</h2>',
+      '  <div class="ak-seg" data-ak-theme-seg style="--seg-i:' + idx + '" role="radiogroup" aria-label="Tema seçimi">',
+      '    <span class="ak-seg-indicator" aria-hidden="true"></span>',
+      opts.map(function (o, i) {
+        return '<button type="button" class="ak-seg-opt' + (o.id === cur ? ' is-active' : '') + '" role="radio" aria-checked="' + (o.id === cur) + '" data-tmode="' + o.id + '" data-tidx="' + i + '">' + o.label + '</button>';
+      }).join(''),
+      '  </div>',
+      '</section>'
+    ].join('');
+  }
+
+  function bindThemeCard(container) {
+    if (!container) return;
+    var seg = container.querySelector('[data-ak-theme-seg]');
+    if (!seg) return;
+    var btns = seg.querySelectorAll('[data-tmode]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].onclick = function () {
+        var m = this.getAttribute('data-tmode');
+        var idx = this.getAttribute('data-tidx');
+        seg.style.setProperty('--seg-i', idx);
+        for (var j = 0; j < btns.length; j++) {
+          var on = btns[j] === this;
+          btns[j].classList.toggle('is-active', on);
+          btns[j].setAttribute('aria-checked', String(on));
+        }
+        applyTheme(m);
+      };
+    }
+  }
+
+  /* =========================================================================
+   * ÖZELLİK 5B — iOS HAP TOGGLE (54x31, TOPUZ 32x25, 0..16px, CAM DAMLASI)
+   * ========================================================================= */
+  function enhanceToggle(inputEl) {
+    if (!doc || !inputEl || inputEl.dataset.akToggle) return null;
+    inputEl.dataset.akToggle = '1';
+    inputEl.classList.add('ak-visually-hidden');
+
+    var wrap = doc.createElement('span');
+    wrap.className = 'ak-toggle' + (inputEl.checked ? ' is-on' : '') + (inputEl.disabled ? ' is-disabled' : '');
+    wrap.setAttribute('role', 'switch');
+    wrap.setAttribute('tabindex', inputEl.disabled ? '-1' : '0');
+    wrap.setAttribute('aria-checked', String(Boolean(inputEl.checked)));
+    if (inputEl.disabled) wrap.setAttribute('aria-disabled', 'true');
+    wrap.innerHTML = '<span class="ak-toggle-thumb"></span>';
+
+    var thumb = wrap.querySelector('.ak-toggle-thumb');
+    inputEl.parentNode.insertBefore(wrap, inputEl.nextSibling);
+
+    function syncVisual() {
+      var on = Boolean(inputEl.checked);
+      wrap.classList.toggle('is-on', on);
+      wrap.classList.toggle('is-disabled', Boolean(inputEl.disabled));
+      wrap.setAttribute('aria-checked', String(on));
+      thumb.style.transform = '';
+    }
+    inputEl.addEventListener('change', syncVisual);
+
+    function setChecked(nextVal) {
+      if (inputEl.disabled || Boolean(inputEl.checked) === Boolean(nextVal)) return;
+      inputEl.checked = Boolean(nextVal);
+      syncVisual();
+      inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    var dragging = false, startX = 0, basePos = 0, curPos = 0, moved = false, suppressClick = false;
+
+    wrap.addEventListener('pointerdown', function (e) {
+      if (inputEl.disabled || e.button) return;
+      e.preventDefault();
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      basePos = inputEl.checked ? 16 : 0;
+      curPos = basePos;
+      wrap.classList.add('is-held');
+      thumb.style.transform = 'translateX(' + curPos + 'px) scale(1.14,1.08)';
+      if (wrap.setPointerCapture) { try { wrap.setPointerCapture(e.pointerId); } catch (_) {} }
+    });
+
+    wrap.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - startX;
+      if (Math.abs(dx) >= 4) moved = true;
+      curPos = Math.max(0, Math.min(16, basePos + dx));
+      thumb.style.transform = 'translateX(' + curPos + 'px) scale(1.14,1.08)';
+    });
+
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      wrap.classList.remove('is-held');
+      thumb.style.transform = '';
+      if (e && e.type === 'pointerup') {
+        suppressClick = true;
+        setTimeout(function () { suppressClick = false; }, 80);
+        if (moved) setChecked(curPos > 8);
+        else setChecked(!inputEl.checked);
+      } else {
+        syncVisual();
+      }
+    }
+    wrap.addEventListener('pointerup', endDrag);
+    wrap.addEventListener('pointercancel', endDrag);
+
+    // Label click çift tetikleme koruması
+    var parentLabel = inputEl.closest ? inputEl.closest('label') : null;
+    if (parentLabel) {
+      parentLabel.addEventListener('click', function (e) {
+        if (suppressClick) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
+    }
+
+    wrap.addEventListener('keydown', function (e) {
+      if (inputEl.disabled) return;
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        setChecked(!inputEl.checked);
+      }
+    });
+
+    return wrap;
+  }
+
+  /* =========================================================================
+   * ÖZELLİK 6 — ROZETLER ALT SAYFASI, ROLLING COUNTER & İLERLEME PARILTISI
+   * ========================================================================= */
+  function loadBadgeTimes() {
+    try {
+      var raw = root.localStorage && root.localStorage.getItem(BADGE_TIME_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (_) { return {}; }
+  }
+
+  function saveBadgeTimes(map) {
+    try { if (root.localStorage) root.localStorage.setItem(BADGE_TIME_KEY, JSON.stringify(map)); } catch (_) {}
+  }
+
+  function computeBadgeProgress(name, isEarned, state) {
+    if (isEarned) return 100;
+    var s = state || {};
+    var doneCount = s.done ? Object.keys(s.done).length : 0;
+    var ok = s.ok || {};
+    var ratio = null;
+    if (name === 'İlk ışık') ratio = doneCount / 1;
+    else if (name === 'Hatasız') ratio = (s.perfect || 0) / 1;
+    else if (name === 'Günün akımı') ratio = (s.goalDays || 0) / 3;
+    else if (name === 'Üç gün') ratio = (s.bestStreak || 0) / 3;
+    else if (name === 'Tam hafta') ratio = (s.bestStreak || 0) / 7;
+    else if (name === 'Renk ustası') ratio = ((ok.oku || 0) + (ok.kur || 0)) / 8;
+    else if (name === 'Arıza avcısı') ratio = (ok.ariza || 0) / 7;
+    else if (name === 'Tamirci') ratio = (s.fixed || 0) / 10;
+    else if (name === 'Beş yüz') ratio = (s.xp || 0) / 500;
+    else if (name === 'Zor iş') ratio = (ok.z3 || 0) / 20;
+    else if (name === 'Tam devre') ratio = doneCount / 38;
+    if (ratio === null || !isFinite(ratio)) return 0;
+    return Math.max(0, Math.min(100, Math.round(ratio * 100)));
+  }
+
+  function renderBadgesPageHTML(badges, state, badgeSvgFn) {
+    var times = loadBadgeTimes();
+    var changed = false;
+    var now = Date.now();
+    var earned = [], locked = [];
+
+    for (var i = 0; i < badges.length; i++) {
+      var b = badges[i];
+      var isEarned = Boolean(b[2](state));
+      var pct = computeBadgeProgress(b[0], isEarned, state);
+      if (isEarned && !times[b[0]]) {
+        times[b[0]] = now + i;
+        changed = true;
+      }
+      var item = { name: b[0], desc: b[1], earned: isEarned, pct: pct, earnedAt: times[b[0]] || 0, idx: i };
+      if (isEarned) earned.push(item);
+      else locked.push(item);
+    }
+    if (changed) saveBadgeTimes(times);
+
+    // Kazanılanlar en son kazanılan en başta (earnedAt azalan), kazanılmayanlar mevcut sırada
+    earned.sort(function (a, b) { return (b.earnedAt - a.earnedAt) || (b.idx - a.idx); });
+    var all = earned.concat(locked);
+
+    return [
+      '<p class="note" style="margin-bottom:14px"><b>' + earned.length + ' / ' + badges.length + ' Rozet Kazanıldı</b></p>',
+      '<div class="ak-bdg-grid">',
+      all.map(function (it) {
+        return [
+          '<article class="ak-bdg-card' + (it.earned ? ' is-earned' : '') + '">',
+          '  <div class="ak-bdg-ic">' + (typeof badgeSvgFn === 'function' ? badgeSvgFn(it.earned) : '') + '</div>',
+          '  <h3>' + esc(it.name) + '</h3>',
+          '  <p>' + esc(it.desc) + '</p>',
+          '  <div class="bar ak-shimmer-bar" role="progressbar" aria-label="' + esc(it.name) + '" aria-valuenow="' + it.pct + '" aria-valuemin="0" aria-valuemax="100"><i data-ak-target="' + it.pct + '"></i></div>',
+          '  <small>' + (it.earned ? 'Kazanıldı · %100' : '%' + it.pct) + '</small>',
+          '</article>'
+        ].join('');
+      }).join(''),
+      '</div>'
+    ].join('');
+  }
+
+  function rollNumber(el, from, to, suffix) {
+    if (!el) return;
+    var f = Number(from) || 0, t = Number(to) || 0, sfx = suffix || '';
+    el.setAttribute('aria-label', t + sfx);
+    el.classList.add('ak-tabular');
+    var reduce = win && win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || f === t) { el.textContent = t + sfx; return; }
+    var start = Date.now(), dur = 420;
+    function tick() {
+      var p = Math.min(1, (Date.now() - start) / dur);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(f + (t - f) * eased) + sfx;
+      if (p < 1) requestAnimationFrame(tick);
+      else el.textContent = t + sfx;
+    }
+    el.classList.add('ak-rolling');
+    requestAnimationFrame(tick);
+    setTimeout(function () { el.classList.remove('ak-rolling'); }, dur + 30);
+  }
+
+  function observeProgressBars(rootEl) {
+    if (!rootEl || !doc) return;
+    var bars = rootEl.querySelectorAll('.bar > i[data-ak-target], .goal .bar > i');
+    function fillBar(el) {
+      if (el.dataset.akFilled) return;
+      el.dataset.akFilled = '1';
+      var raw = el.getAttribute('data-ak-target');
+      var target = raw !== null ? Number(raw) : parseFloat(el.style.width || '0');
+      target = Math.max(0, Math.min(100, isFinite(target) ? target : 0));
+      el.classList.add('ak-bar-fill');
+      el.style.width = '0%';
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { el.style.width = target + '%'; });
+      });
+    }
+    if (typeof IntersectionObserver !== 'undefined') {
+      var io = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) {
+            fillBar(entries[i].target);
+            io.unobserve(entries[i].target);
+          }
+        }
+      }, { threshold: 0.1 });
+      for (var j = 0; j < bars.length; j++) io.observe(bars[j]);
+    } else {
+      for (var k = 0; k < bars.length; k++) fillBar(bars[k]);
+    }
+  }
+
+  /* =========================================================================
+   * ÖZELLİK 7 — SÜRÜM NOTLARI ALT SAYFASI (SEMVER AZALAN SIRALI)
+   * ========================================================================= */
+  function renderReleaseNotesHTML() {
+    var sorted = CHANGELOG.slice().sort(function (a, b) { return compareSemverDesc(a.version, b.version); });
+    return sorted.map(function (rel) {
+      var isCur = rel.version === APP_VERSION;
+      return [
+        '<section class="sec ak-rel-card">',
+        '  <h2>Sürüm ' + esc(rel.version) + (isCur ? ' (Güncel)' : '') + '</h2>',
+        '  <ul class="ak-rel-list">',
+        rel.items.map(function (it) { return '<li>' + esc(it) + '</li>'; }).join(''),
+        '  </ul>',
+        '</section>'
+      ].join('');
+    }).join('');
+  }
+
+  if (doc) {
+    initButtonPhysics();
+    applyTheme(getTheme());
+  }
+
+  return {
+    APP_VERSION: APP_VERSION,
+    CHANGELOG: CHANGELOG,
+    initButtonPhysics: initButtonPhysics,
+    openSheet: openSheet,
+    openGlassMenu: openGlassMenu,
+    enhanceSelect: enhanceSelect,
+    openSubPage: openSubPage,
+    closeSubPage: closeSubPage,
+    updateScrollLock: updateScrollLock,
+    getTheme: getTheme,
+    applyTheme: applyTheme,
+    renderThemeCardHTML: renderThemeCardHTML,
+    bindThemeCard: bindThemeCard,
+    enhanceToggle: enhanceToggle,
+    renderBadgesPageHTML: renderBadgesPageHTML,
+    rollNumber: rollNumber,
+    observeProgressBars: observeProgressBars,
+    renderReleaseNotesHTML: renderReleaseNotesHTML
+  };
+}));
