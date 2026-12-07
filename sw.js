@@ -1,6 +1,19 @@
 // Sayfa ağdan önce denenir (3 sn), olmazsa önbellekten açılır; internet varken her açılış en yeni sürümdür.
-const CACHE = 'piril-51f5c25b89';
-const FILES = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
+const CACHE = 'piril-w2w3-v1';
+const FILES = [
+  './',
+  './manifest.webmanifest',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './apple-touch-icon.png',
+  './js/offline-sync.js',
+  './js/haptics.js',
+  './js/spaced-rep.js',
+  './js/streak.js',
+  './js/reminders.js',
+  './js/telemetry.js'
+];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('piril-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
@@ -13,16 +26,22 @@ self.addEventListener('fetch', e => {
       return r;
     });
     const late = new Promise((_, no) => setTimeout(no, 3000));
-    e.respondWith(Promise.race([net, late]).catch(() => caches.match('./').then(r => r || net)));
+    e.respondWith(Promise.race([net, late]).catch(() => caches.match('./', { cacheName: CACHE }).then(r => r || net)));
     return;
   }
-  // İkon ve manifest önbellekten gelir, arkadan yenilenir; eski kopya bir sonraki açılışta düzelir.
+  // Modüller, ikonlar ve manifest önbellekten gelir, arkadan yenilenir; eski kopya bir sonraki açılışta düzelir.
   const net = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return r; });
   e.waitUntil(net.catch(() => {}));
-  e.respondWith(caches.match(e.request, { cacheName: CACHE }).then(r => r || net));
+  e.respondWith(caches.match(e.request, { cacheName: CACHE, ignoreSearch: true }).then(r => r || net));
 });
 
 /* ---------- Hatırlatıcı: tarayıcı arka planda çağırır (Android, kurulu uygulama) ---------- */
+function isBeforeReminderTime(remTime, hour, minute) {
+  if (typeof remTime !== 'string') return false;
+  const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(remTime.trim());
+  if (!m) return false;
+  return hour * 60 + minute < +m[1] * 60 + +m[2];
+}
 // d: sayfanın yazdığı özet, sent: son bildirimin günü. Gönderilmeyecekse null döner.
 function reminderText(d, today, hour, sent, rnd) {
   if (!d || !d.rem || hour < 9 || hour >= 22) return null;
@@ -38,13 +57,22 @@ function reminderText(d, today, hour, sent, rnd) {
 }
 async function remind() {
   const c = await caches.open('akimli-durum'), r = await c.match('durum'), s = await c.match('gonderildi');
+  const d = r && await r.json();
   const now = new Date(), today = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
-  const body = reminderText(r && await r.json(), today, now.getHours(), s ? +(await s.text()) : null, Math.random());
+  if (d?.remTime && isBeforeReminderTime(d.remTime, now.getHours(), now.getMinutes())) return;
+  const body = reminderText(d, today, now.getHours(), s ? +(await s.text()) : null, Math.random());
   if (!body) return;
   await self.registration.showNotification('Akımlı', { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'hatirlat' });
   await c.put('gonderildi', new Response(String(today)));
 }
 self.addEventListener('periodicsync', e => { if (e.tag === 'hatirlat') e.waitUntil(remind()); });
+// Arka plan senkronizasyonu: bağlantı dönünce açık sayfalara kuyruğu boşaltma mesajı iletir.
+self.addEventListener('sync', e => {
+  if (e.tag !== 'akimli-sync') return;
+  e.waitUntil(clients.matchAll({ type: 'window' }).then(ws => {
+    for (const w of ws) w.postMessage({ type: 'AKIMLI_SYNC_REQUEST' });
+  }));
+});
 // Sunucudan gelen hatırlatma (iPhone ve bilgisayar): her push bir bildirim göstermek zorunda (userVisibleOnly).
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data.json(); } catch {}

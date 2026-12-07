@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const { chromium } = createRequire(import.meta.url)('playwright');
 // file:// adresinde localStorage yeniden yüklemede güvenilir kalmıyor; küçük bir sunucu açılır.
-const srv = createServer(async (req, res) => { if (new URL(req.url, 'http://x').pathname !== '/') { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(await readFile(new URL('../index.html', import.meta.url))); }).listen(0);
+const srv = createServer(async (req, res) => { const p = new URL(req.url, 'http://x').pathname; if (p === '/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end(await readFile(new URL('../index.html', import.meta.url))); } if (p.startsWith('/js/') && !p.includes('..')) { try { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' }); return res.end(await readFile(new URL('..' + p, import.meta.url))); } catch {} } res.writeHead(404); res.end(); }).listen(0);
 const url = `http://localhost:${srv.address().port}/`, shots = process.argv[2];
 const browser = await chromium.launch(), errors = [];
 const answer = (page, right) => page.evaluate(right => { const q = C.q;

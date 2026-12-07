@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 
 const root = new URL('../../', import.meta.url);
-const sw = fs.readFileSync(new URL('sw.js', root), 'utf8'), html = fs.readFileSync(new URL('index.html', root), 'utf8');
+const sw = fs.readFileSync(new URL('sw.js', root), 'utf8').replace(/\r\n/g, '\n'), html = fs.readFileSync(new URL('index.html', root), 'utf8').replace(/\r\n/g, '\n');
 const src = /function reminderText[\s\S]*?\n}\n/.exec(sw)[0];
 export const reminderText = new Function(src + 'return reminderText;')();
 export const GOAL = +/GOAL = (\d+)/.exec(html)[1];

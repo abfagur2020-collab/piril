@@ -15,7 +15,7 @@ const srv = http.createServer((q, r) => { const p = new URL(q.url, 'http://x').p
   fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
 await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const url = `http://127.0.0.1:${srv.address().port}/`;
-const swSrc = /function reminderText[\s\S]*?\n}\n/.exec(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'))[0];
+const swSrc = /function reminderText[\s\S]*?\n}\n/.exec(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n'))[0];
 const reminderText = new Function(swSrc + 'return reminderText;')();
 const browser = await chromium.launch(), errors = [];
 const DAY = 864e5, base = new Date(2026, 10, 2, 12).getTime(); // yerel öğlen: gün sınırına uzak

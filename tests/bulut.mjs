@@ -8,7 +8,8 @@ const src = fileURLToPath(new URL('../index.html', import.meta.url)), html = fs.
 let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'HATA ') + m); if (!c) fail++; };
 const FBLINE = /const FB = (null|\{[^\n]*\});/;
 ok(FBLINE.test(html), 'FB satırı var');
-const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'akimli-')), 'index.html');
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'akimli-')), tmp = path.join(tmpDir, 'index.html');
+fs.cpSync(fileURLToPath(new URL('../js', import.meta.url)), path.join(tmpDir, 'js'), { recursive: true });
 fs.writeFileSync(tmp, html.replace(FBLINE, "const FB = { apiKey: 'x', authDomain: 'x', projectId: 'x', appId: 'x' };"));
 const MOCK = {
   app: `export const initializeApp = c => ({ c });`,
