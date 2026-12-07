@@ -22,7 +22,7 @@ const VideoInt = require('../js/interview-video.js');
 // 2. sw.js v10, spokenIdx=-1 düzeltmesi, in-place mikrofon UI ve sözdizimi
 {
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.ok(sw.includes("const CACHE = 'piril-v10-3d'"), 'sw.js v10 olmalı');
+  assert.ok(sw.includes("const CACHE = 'piril-v11-cute'"), 'sw.js v10 olmalı');
   assert.ok(sw.includes('./img/piril-3d-idle.jpg') && sw.includes('./img/piril-3d-talk.jpg'));
 
   const html = fs.readFileSync('index.html', 'utf8');

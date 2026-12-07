@@ -27,8 +27,27 @@
   var AUDIO_MAP = {
     intro: 'audio/tr/piril_intro.mp3',
     outro: 'audio/tr/piril_outro.mp3',
+    fb_good: 'audio/tr/fb_good.mp3',
+    fb_mid: 'audio/tr/fb_mid.mp3',
+    fb_low: 'audio/tr/fb_low.mp3',
+    guc_01: 'audio/tr/guc_01.mp3',
+    guc_02: 'audio/tr/guc_02.mp3',
     guc_03: 'audio/tr/piril_guc_1.mp3',
-    motor_01: 'audio/tr/piril_motor_1.mp3'
+    guc_04: 'audio/tr/guc_04.mp3',
+    guc_05: 'audio/tr/guc_05.mp3',
+    guc_06: 'audio/tr/guc_06.mp3',
+    motor_01: 'audio/tr/piril_motor_1.mp3',
+    motor_02: 'audio/tr/motor_02.mp3',
+    motor_03: 'audio/tr/motor_03.mp3',
+    motor_04: 'audio/tr/motor_04.mp3',
+    motor_05: 'audio/tr/motor_05.mp3',
+    motor_06: 'audio/tr/motor_06.mp3',
+    savunma_01: 'audio/tr/savunma_01.mp3',
+    savunma_02: 'audio/tr/savunma_02.mp3',
+    savunma_03: 'audio/tr/savunma_03.mp3',
+    savunma_04: 'audio/tr/savunma_04.mp3',
+    savunma_05: 'audio/tr/savunma_05.mp3',
+    savunma_06: 'audio/tr/savunma_06.mp3'
   };
 
   var QUESTIONS = {
@@ -351,7 +370,8 @@
       try {
         var a = new Audio(url);
         currentAudio = a;
-        a.onplay = function () { if (cb.onStart) cb.onStart('studio'); };
+        a.onplaying = function () { if (cb.onStart) cb.onStart('studio'); };
+        a.onpause = function () { if (cb.onEnd) cb.onEnd('pause'); };
         a.onended = function () { currentAudio = null; if (cb.onEnd) cb.onEnd('studio'); };
         a.onerror = function () { currentAudio = null; speakWithTTS(text, cb); };
         var p = a.play();

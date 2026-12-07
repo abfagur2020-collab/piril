@@ -11,3 +11,5 @@ android/captures/
 android/.idea/
 android/*.iml
 android/app/src/main/assets/public/
+
+backups/
