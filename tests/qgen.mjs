@@ -186,6 +186,20 @@ try {
   assert.notEqual(mcVis[1].pos, mcVis[2].pos, '3. girişte de aynı konuma düşmez');
   assert.notEqual(mcVis[0].aText, mcVis[1].aText, 'mc sayısal cevabı da güncellenir');
 
+  // Ünite 1–11 adım adım çözümler (.sol ol li) dinamik değerlerle uyumlu render edilir
+  for (const sid of ['3-3-5', '4-4-2', '5-4-3', '6-3-1', '9-3-1']) {
+    await page.evaluate(id => start([id], null, true), sid);
+    await page.waitForSelector('#n');
+    await page.fill('#n', '9999');
+    await page.click('#ok');
+    const sol = await page.evaluate(() => ({
+      steps: [...document.querySelectorAll('.sol ol li')].map(li => li.textContent.trim()),
+      over: document.documentElement.scrollWidth - innerWidth
+    }));
+    assert.ok(sol.steps.length >= 4, `${sid}: en az 4 adımlı çözüm kartı görünür`);
+    assert.ok(sol.over <= 0, `${sid}: çözüm kartında yatay taşma yok`);
+  }
+
   assert.deepEqual(errors, [], 'konsol ve sayfa hatası yok');
   console.log('qgen: hepsi geçti');
 } finally {
