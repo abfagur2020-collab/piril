@@ -1,5 +1,5 @@
 // Sayfa ağdan önce denenir (3 sn), olmazsa önbellekten açılır; internet varken her açılış en yeni sürümdür.
-const CACHE = 'piril-v2.4.0';
+const CACHE = 'piril-v11-clean';
 const FILES = [
   './',
   './manifest.webmanifest',
@@ -27,7 +27,6 @@ const FILES = [
   './js/scope-sim.js',
   './js/cv-interview.js',
   './js/interview-video.js',
-  './js/ui-v24.js',
   './audio/tr/piril_intro.mp3',
   './audio/tr/piril_guc_1.mp3',
   './audio/tr/piril_motor_1.mp3',
@@ -38,7 +37,7 @@ const FILES = [
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE)
     .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))
-    .then(() => { return self.skipWaiting(); })
+    .then(() => { if (!self.registration.active) return self.skipWaiting(); })
 ));
 self.addEventListener('message', e => {
   if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
