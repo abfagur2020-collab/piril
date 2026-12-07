@@ -926,6 +926,30 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 .mini-q-opts button.ok{background:var(--goodbg);border-color:var(--good);color:var(--good)}
 .mini-q-opts button.no{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
 
+
+/* v8 Görüntülü Mülakat Odası, CV Analizi ve Detaylı Seviye Tespit */
+.vc-stage{position:relative;background:radial-gradient(circle at 50% 35%,#1a5a4f,#081d1a 75%);border:1px solid var(--line);border-radius:24px;padding:18px 14px 14px;color:#eaf5ee;display:flex;flex-direction:column;align-items:center;gap:10px;overflow:hidden}
+.vc-top{width:100%;display:flex;justify-content:space-between;align-items:center;font:700 12px/1 var(--mono)}
+.vc-live{display:inline-flex;align-items:center;gap:6px;background:rgba(214,58,34,.25);border:1px solid #ff7657;color:#ffd4cc;padding:4px 10px;border-radius:999px}
+.vc-live i{width:8px;height:8px;border-radius:50%;background:#ff5a3c;display:inline-block}
+.vc-avatar{position:relative;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;border:2px solid rgba(111,215,154,.45)}
+.vc-avatar.speaking{box-shadow:0 0 0 8px rgba(111,215,154,.22),0 0 0 18px rgba(111,215,154,.08);animation:vcpulse 1.1s infinite ease-in-out}
+@keyframes vcpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.vc-wave{display:flex;gap:4px;height:18px;align-items:center}
+.vc-wave span{width:4px;height:6px;border-radius:4px;background:#6fd79a;transition:height .15s}
+.vc-avatar.speaking+.vc-wave span{animation:vcbar .65s infinite alternate ease-in-out}
+.vc-wave span:nth-child(2){animation-delay:.12s}.vc-wave span:nth-child(3){animation-delay:.24s}.vc-wave span:nth-child(4){animation-delay:.36s}.vc-wave span:nth-child(5){animation-delay:.48s}
+@keyframes vcbar{from{height:4px}to{height:18px}}
+.vc-pip{position:absolute;right:10px;bottom:10px;width:78px;height:102px;border-radius:14px;background:#0d2521;border:2px solid rgba(255,255,255,.28);overflow:hidden;display:grid;place-items:center;font-size:11px;color:#9bb8b0}
+.vc-pip video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.vc-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
+.vc-bar button{min-height:40px;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#eaf5ee;font:700 13px/1 var(--body)}
+.vc-bar button.rec{background:#d63a22;border-color:#ff9c8b}
+.cv-area{width:100%;min-height:110px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:14px/1.45 var(--body);resize:vertical}
+.cv-tags{display:flex;flex-wrap:wrap;gap:6px}
+.cv-tag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--goodbg);color:var(--good);border:1px solid var(--good)}
+.vc-fb{background:var(--bg);border-left:4px solid var(--mask);border-radius:10px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+
 </style>
 
 </head><body>
@@ -947,6 +971,8 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 <script src="js/weakness.js"></script>
 <script src="js/interview-sim.js"></script>
 <script src="js/scope-sim.js"></script>
+<script src="js/cv-interview.js"></script>
+<script src="js/interview-video.js"></script>
 <script>
 // Soru kimliği konumdan gelir (ünite-ders-soru). Yeni soruyu dersin sonuna ekle, yoksa kayıtlı tekrarlar kayar.
 
@@ -2720,104 +2746,286 @@ function openToolsView() {
   return focusTop();
 }
 
+let activePlacementState = null;
 function openPlacementView() {
+  activePlacementState = null;
+  const goals = typeof PirilPlacement !== 'undefined' && PirilPlacement.GOALS ? PirilPlacement.GOALS : [];
   const lvls = typeof PirilPlacement !== 'undefined' ? Object.values(PirilPlacement.LEVELS) : [];
-  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Geri">${ICON.x}</button><p class="kind">Seviye Tespit & Ünite Atlama</p></div>
-  <section class="sec"><h2>Başlangıç Seviyeni Seç</h2><p class="note">Temel konuları zaten biliyorsan istediğin ünitenin kilidini hemen açabilir veya 6 soruluk hızlı seviye testini çözebilirsin.</p>
+  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Geri">${ICON.x}</button><p class="kind">Detaylı Seviye Tespit</p></div>
+  <section class="sec"><h2>1. Hedef Alanını Seç & Testi Başlat</h2><p class="note">4 temel mühendislik alanından (Temel, Analog, Güç Elektroniği, Motor & BMS) 8 dengeli soruyla tam seviye raporunu çıkaralım.</p>
+  <div class="acts">${goals.map(g => `<button type="button" class="btn alt gopt" data-pgoal="${g.id}"><b>${esc(g.name)}</b><small>${esc(g.desc)}</small></button>`).join('')}</div></section>
+  <section class="sec"><h2>Veya Doğrudan Seviye Seç</h2><p class="note">Seviyeni zaten biliyorsan tek dokunuşla ilgili ünitenin kilidini açabilirsin.</p>
   <div class="acts">${lvls.map(lv => `<button type="button" class="btn alt gopt" data-plvl="${lv.unlockUpToUnit}"><b>${esc(lv.name)}</b><small>${esc(lv.desc)}</small></button>`).join('')}</div>
-  <button type="button" class="btn" id="plquiz">6 Soruluk Seviye Testine Başla</button>
   <p class="note" id="plmsg" aria-live="polite"></p></section></main>`;
+  $$('[data-pgoal]').forEach(b => b.onclick = () => {
+    const qs = PirilPlacement.buildDetailedQuiz(UNITS, LESSONS, b.dataset.pgoal);
+    activePlacementState = { qs, idx: 0, answers: [] };
+    renderPlacementStep();
+  });
   $$('[data-plvl]').forEach(b => b.onclick = () => {
     const u = +b.dataset.plvl;
     const added = PirilPlacement.applyUnitUnlock(S, LESSONS, u);
     save(); buzz(12); snd('dogru');
-    $('#plmsg').textContent = u === 0 ? 'Temel seviyeden başlıyorsun.' : `${added} ders tamamlandı işaretlendi, Ünite ${u + 1} açıldı!`;
+    $('#plmsg').textContent = u === 0 ? 'Temel seviyeden başlıyorsun.' : `${added} ders açıldı, Ünite ${u + 1} hazır!`;
     setTimeout(() => go('ana'), 700);
   });
-  const pq = $('#plquiz');
-  if (pq && typeof PirilPlacement !== 'undefined') pq.onclick = () => {
-    const qs = PirilPlacement.buildPlacementQuiz(UNITS, LESSONS);
-    if (qs.length) start(qs.map(x => x.id), null, true, 'ana');
-  };
   return focusTop();
 }
 
-let activeInterviewSession = null;
-function openInterviewSimView(topic = 'tumu') {
-  if (activeInterviewSession) { activeInterviewSession.stopTimer(); activeInterviewSession = null; }
-  const topics = typeof PirilInterview !== 'undefined' ? PirilInterview.TOPICS : ['tumu'];
-  const labels = typeof PirilInterview !== 'undefined' ? PirilInterview.TOPIC_LABELS : { tumu: 'Tümü' };
-  const pool = typeof PirilInterview !== 'undefined' ? PirilInterview.getInterviewQuestions(UNITS, LESSONS, topic, 20) : [];
-  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Geri">${ICON.x}</button><p class="kind">Savunma Sanayi Mülakat Simülasyonu</p></div>
-  <section class="sec"><h2>Gerçekçi Süreli Sınav</h2><p class="note">İpucu kapalı, süre sayaçlı mülakat simülasyonu. Sınav sonunda konu kırılımlı <b>Mülakat Karnesi</b> alırsın.</p>
-  <div class="pt-tabs">${topics.map(tk => `<button type="button" class="pt-tab${tk === topic ? ' is-active' : ''}" data-istopic="${tk}">${esc(labels[tk] || tk)}</button>`).join('')}</div>
-  <p class="note">Seçili konuda <b>${pool.length}</b> mülakat sorusu hazır.</p>
-  <div class="bts"><button type="button" class="btn" id="isstart5" ${pool.length ? '' : 'disabled'}>5 Soru · 5 Dk</button><button type="button" class="btn alt" id="isstart10" ${pool.length ? '' : 'disabled'}>10 Soru · 10 Dk</button></div></section></main>`;
-  $$('[data-istopic]').forEach(b => b.onclick = () => openInterviewSimView(b.dataset.istopic));
-  const launch = (n, dur) => {
-    const qs = PirilInterview.getInterviewQuestions(UNITS, LESSONS, topic, Math.min(n, pool.length));
-    if (!qs.length) return;
-    activeInterviewSession = PirilInterview.createSession(qs, dur);
-    renderInterviewStep();
-    activeInterviewSession.startTimer(
-      rem => { const el = $('#istimer'); if (el) el.textContent = `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`; },
-      () => renderInterviewReport()
-    );
-  };
-  if ($('#isstart5')) $('#isstart5').onclick = () => launch(5, 300);
-  if ($('#isstart10')) $('#isstart10').onclick = () => launch(10, 600);
-  return focusTop();
-}
-
-function renderInterviewStep() {
-  const ses = activeInterviewSession;
-  if (!ses || ses.finished) return renderInterviewReport();
-  const q = ses.questions[ses.currentIndex];
-  const rem = ses.getRemainingSec();
-  const timeStr = `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
-  const ans = ses.answers[q.id];
-  app.innerHTML = `<main class="scr"><div class="top"><button class="x" id="isquit" aria-label="Bitir">${ICON.x}</button><p class="kind">Soru ${ses.currentIndex + 1} / ${ses.questions.length} · ${esc(PirilInterview.TOPIC_LABELS[q.topic] || q.topic)}</p><span class="is-timer" id="istimer">${timeStr}</span></div>
+function renderPlacementStep() {
+  const st = activePlacementState;
+  if (!st || st.idx >= st.qs.length) return renderPlacementReport();
+  const q = st.qs[st.idx];
+  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Çık">${ICON.x}</button><p class="kind">Seviye Testi · ${st.idx + 1}/${st.qs.length} (${esc(q.domain)})</p></div>
   <section class="sec"><p>${tx(q.q)}</p>
-  ${q.o ? `<div>${q.o.map((opt, idx) => `<button type="button" class="is-opt${ans && ans.selected === idx ? ' sel' : ''}" data-isopt="${idx}">${tx(opt)}</button>`).join('')}</div>`
-    : `<input class="pt-input" id="isnum" type="text" placeholder="Sayısal cevabını yaz (${escA(q.u || '')})" value="${ans ? escA(ans.selected) : ''}">`}
-  <div class="bts">
-    ${ses.currentIndex > 0 ? '<button type="button" class="btn alt" id="isprev">Önceki</button>' : ''}
-    ${ses.currentIndex < ses.questions.length - 1 ? '<button type="button" class="btn" id="isnext">Sonraki</button>' : '<button type="button" class="btn" id="isfinish">Sınavı Bitir</button>'}
-  </div></section></main>`;
-  $('#isquit').onclick = () => { ses.finish(Date.now(), true); renderInterviewReport(); };
-  $$('[data-isopt]').forEach(b => b.onclick = () => {
-    const idx = +b.dataset.isopt;
-    ses.recordAnswer(ses.currentIndex, idx, Date.now(), idx === q.a);
-    renderInterviewStep();
+  <div>${q.o.map((opt, idx) => `<button type="button" class="is-opt" data-popt="${idx}">${tx(opt)}</button>`).join('')}</div></section></main>`;
+  $$('[data-popt]').forEach(b => b.onclick = () => {
+    buzz(8);
+    st.answers[st.idx] = +b.dataset.popt;
+    st.idx++;
+    renderPlacementStep();
   });
-  const numIn = $('#isnum');
-  if (numIn) numIn.oninput = () => {
-    const v = parseNum(numIn.value);
-    const ok = Number.isFinite(v) && Math.abs(v - q.a) <= Math.max(0.02 * Math.abs(q.a), 0.05);
-    ses.recordAnswer(ses.currentIndex, numIn.value, Date.now(), ok);
-  };
-  if ($('#isprev')) $('#isprev').onclick = () => { ses.currentIndex--; renderInterviewStep(); };
-  if ($('#isnext')) $('#isnext').onclick = () => { ses.currentIndex++; renderInterviewStep(); };
-  if ($('#isfinish')) $('#isfinish').onclick = () => { ses.finish(Date.now(), true); renderInterviewReport(); };
+  return focusTop();
 }
 
-function renderInterviewReport() {
-  const ses = activeInterviewSession;
-  if (!ses) return go('ana');
-  ses.finish(Date.now(), ses.endedEarly);
-  const rep = PirilInterview.gradeSession(ses);
-  const mins = Math.floor(rep.elapsedSec / 60), secs = rep.elapsedSec % 60;
-  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Kapat">${ICON.x}</button><p class="kind">Mülakat Karnesi</p></div>
-  <section class="sec"><h2>${esc(rep.verdict)} · %${rep.scorePct}</h2>
-  <dl class="tbl"><dt>Doğru / Toplam</dt><dd>${rep.correct} / ${rep.total}</dd><dt>Kullanılan Süre</dt><dd>${mins} dk ${secs} sn</dd></dl>
-  <div class="wh-grid">${Object.values(rep.topicBreakdown).map(tb => `<div class="wh-cell ${tb.pct >= 75 ? 'guclu' : tb.pct >= 50 ? 'orta' : 'zayif'}"><strong>${esc(tb.label)}</strong><small>${tb.correct}/${tb.total} doğru (%${tb.pct})</small></div>`).join('')}</div>
-  <div class="bts"><button type="button" class="btn" id="isagain">Yeni Mülakat</button><button type="button" class="btn alt" data-go="ana">Derslere Dön</button></div></section></main>`;
-  if ($('#isagain')) $('#isagain').onclick = () => openInterviewSimView('tumu');
-  activeInterviewSession = null;
+function renderPlacementReport() {
+  const st = activePlacementState;
+  if (!st) return go('ana');
+  const rep = PirilPlacement.evaluateDetailed(st.qs, st.answers, UNITS);
+  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Kapat">${ICON.x}</button><p class="kind">Seviye Tespit Raporu</p></div>
+  <section class="sec"><h2>Önerilen Seviye: ${esc(rep.level.name)} (%${rep.scorePct})</h2>
+  <p class="note">${esc(rep.summary)}</p>
+  <div class="wh-grid">${rep.domains.map(d => `<div class="wh-cell ${d.pct >= 75 ? 'guclu' : d.pct >= 50 ? 'orta' : 'zayif'}"><strong>${esc(d.domain)}</strong><small>${d.correct}/${d.total} doğru (%${d.pct})</small></div>`).join('')}</div>
+  <div class="bts"><button type="button" class="btn" id="plapply">Ünite ${rep.targetUnit + 1}'den Başla</button><button type="button" class="btn alt" data-go="ana">Derslere Dön</button></div></section></main>`;
+  $('#plapply').onclick = () => {
+    PirilPlacement.applyUnitUnlock(S, LESSONS, rep.targetUnit);
+    save(); buzz(12); snd('dogru');
+    go('ana');
+  };
+  activePlacementState = null;
+  return focusTop();
+}
+
+let activeVideoCall = null;
+function stopVideoCallMedia() {
+  if (typeof PirilVideoInterview !== 'undefined') PirilVideoInterview.stopSpeaking();
+  if (activeVideoCall && activeVideoCall.stream) {
+    try { activeVideoCall.stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+    activeVideoCall.stream = null;
+  }
+  if (activeVideoCall && activeVideoCall.timer) { clearInterval(activeVideoCall.timer); activeVideoCall.timer = null; }
+  if (activeVideoCall && activeVideoCall.rec && activeVideoCall.rec.stop) { try { activeVideoCall.rec.stop(); } catch (_) {} }
+}
+
+function openInterviewSimView(selectedTrack = 'guc', selectedLang = 'tr') {
+  stopVideoCallMedia();
+  activeVideoCall = null;
+  const langs = typeof PirilVideoInterview !== 'undefined' ? PirilVideoInterview.LANGUAGES : [{ id: 'tr', label: 'Türkçe', active: true }];
+  const tracks = typeof PirilVideoInterview !== 'undefined' ? PirilVideoInterview.TRACKS : [];
+  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Geri">${ICON.x}</button><p class="kind">Pırıl Görüntülü Mülakat Odası</p></div>
+  <section class="sec"><h2>Mülakat Dili</h2>
+  <div class="pt-tabs">${langs.map(l => `<button type="button" class="pt-tab${l.id === selectedLang ? ' is-active' : ''}" data-vlang="${l.id}" ${l.active ? '' : 'disabled'}>${esc(l.label)}</button>`).join('')}</div>
+  <h2>Mülakat Alanı Seç (Ücretsiz)</h2>
+  <div class="acts">${tracks.map(t => `<button type="button" class="btn ${t.id === selectedTrack ? '' : 'alt'} gopt" data-vtrack="${t.id}"><b>${esc(t.title)}</b><small>${esc(t.desc)}</small></button>`).join('')}</div>
+  ${selectedTrack === 'cv' ? `<div id="cvbox" style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
+    <p class="note"><b>CV'ni Yükle (.pdf, .txt, .md) veya Yapıştır:</b> CV'n cihazından dışarı gönderilmez; tamamen tarayıcında analiz edilip projelerine özel sorular üretilir.</p>
+    <input type="file" id="cvfile" accept=".pdf,.txt,.md,text/plain,application/pdf">
+    <textarea id="cvtext" class="cv-area" placeholder="Örn: STM32F4 ile 48V BLDC FOC motor sürücü, KiCad 4 katmanlı Buck dönüştürücü, CAN Bus, BMS tasarımı..."></textarea>
+    <div id="cvres"></div>
+  </div>` : ''}
+  <button type="button" class="btn" id="vcstart">Pırıl ile Görüntülü Mülakatı Başlat</button></section></main>`;
+
+  $$('[data-vtrack]').forEach(b => b.onclick = () => openInterviewSimView(b.dataset.vtrack, selectedLang));
+
+  let cvParsedText = '';
+  const updateCvPreview = txt => {
+    cvParsedText = txt || '';
+    const box = $('#cvres');
+    if (!box || typeof PirilCVInterview === 'undefined') return;
+    if (!cvParsedText.trim()) { box.innerHTML = ''; return; }
+    const an = PirilCVInterview.analyzeCV(cvParsedText);
+    box.innerHTML = `<p class="note">${esc(an.summaryText)}</p><div class="cv-tags">${an.skills.slice(0, 12).map(s => `<span class="cv-tag">${esc(s)}</span>`).join('')}</div>`;
+  };
+  const cf = $('#cvfile'), ct = $('#cvtext');
+  if (cf) cf.onchange = async () => {
+    const f = cf.files && cf.files[0];
+    if (!f || typeof PirilCVInterview === 'undefined') return;
+    const buf = await f.arrayBuffer();
+    const res = PirilCVInterview.extractTextFromBuffer(buf, f.name);
+    if (res.ok) { if (ct) ct.value = res.text; updateCvPreview(res.text); }
+    else { $('#cvres').innerHTML = `<p class="note err">${esc(res.reason || 'CV okunamadı, metni yapıştırabilirsin.')}</p>`; }
+  };
+  if (ct) ct.oninput = () => updateCvPreview(ct.value);
+
+  $('#vcstart').onclick = () => {
+    let qs = [];
+    if (selectedTrack === 'cv' && typeof PirilCVInterview !== 'undefined') {
+      const built = PirilCVInterview.buildCVQuestions(cvParsedText || (ct ? ct.value : ''), 6);
+      qs = built.questions;
+    } else if (typeof PirilVideoInterview !== 'undefined') {
+      qs = PirilVideoInterview.getTrackQuestions(selectedTrack, 6, selectedLang);
+    }
+    if (!qs.length) return;
+    activeVideoCall = {
+      track: selectedTrack,
+      lang: selectedLang,
+      qs,
+      idx: 0,
+      answers: [],
+      startedAt: Date.now(),
+      camOn: false,
+      stream: null,
+      rec: null,
+      timer: null,
+      feedback: null
+    };
+    renderVideoCallRoom(true);
+  };
+  return focusTop();
+}
+
+function renderVideoCallRoom(isIntro = false) {
+  const vc = activeVideoCall;
+  if (!vc || vc.idx >= vc.qs.length) return renderVideoCallReport();
+  const q = vc.qs[vc.idx];
+  const elapsed = Math.floor((Date.now() - vc.startedAt) / 1000);
+  const tStr = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
+
+  app.innerHTML = `<main class="scr"><div class="top"><button class="x" id="vcendtop" aria-label="Görüşmeyi Bitir">${ICON.x}</button><p class="kind">Soru ${vc.idx + 1} / ${vc.qs.length}${q.skill ? ' · ' + esc(q.skill) : ''}</p></div>
+  <section class="vc-stage">
+    <div class="vc-top"><span class="vc-live"><i></i>CANLI MÜLAKAT</span><span id="vctime">${tStr}</span></div>
+    <div class="vc-avatar" id="vcav">${mascot('iyi', 'dark')}</div>
+    <div class="vc-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <p id="vcstatus" style="font-size:12px;opacity:.85">Pırıl soruyu okuyor…</p>
+    <div class="vc-pip" id="vcpip">${vc.camOn ? '<video id="vcvid" autoplay playsinline muted></video>' : '<span>Kamera<br>Kapalı</span>'}</div>
+    <div class="vc-bar">
+      <button type="button" id="vcrepeat">Soruyu Tekrarla</button>
+      <button type="button" id="vccam">${vc.camOn ? 'Kamerayı Kapat' : 'Kamerayı Aç'}</button>
+      <button type="button" id="vcmic">Mikrofonla Cevapla</button>
+    </div>
+  </section>
+  <section class="sec">
+    <p><b>Pırıl:</b> ${tx(q.q)}</p>
+    ${vc.feedback ? `<div class="vc-fb"><b>${esc(vc.feedback.title)}</b><p>${esc(vc.feedback.text)}</p><p class="note"><b>Mülakatta neden sorulur?</b> ${esc(q.whyAsked || '')}</p><p class="note"><b>Örnek cevap:</b> ${esc(q.modelAnswer || '')}</p><button type="button" class="btn" id="vcnext">${vc.idx < vc.qs.length - 1 ? 'Sıradaki Soru →' : 'Mülakat Karnesini Gör'}</button></div>`
+      : `<div>${(q.options || []).map((opt, i) => `<button type="button" class="is-opt" data-vcopt="${i}">${tx(opt)}</button>`).join('')}</div>
+      <div style="display:flex;gap:8px;margin-top:4px"><input class="pt-input" id="vctxt" type="text" placeholder="Veya cevabını yaz / mikrofonla söyle…"><button type="button" class="btn alt" id="vcsend">Gönder</button></div>`}
+  </section></main>`;
+
+  if (vc.camOn && vc.stream) {
+    const vid = $('#vcvid');
+    if (vid) vid.srcObject = vc.stream;
+  }
+
+  if (!vc.timer) {
+    vc.timer = setInterval(() => {
+      const el = $('#vctime');
+      if (!el || !activeVideoCall) return;
+      const e = Math.floor((Date.now() - activeVideoCall.startedAt) / 1000);
+      el.textContent = `${String(Math.floor(e / 60)).padStart(2, '0')}:${String(e % 60).padStart(2, '0')}`;
+    }, 1000);
+  }
+
+  const speakNow = () => {
+    const av = $('#vcav'), st = $('#vcstatus');
+    const cbs = {
+      onStart: m => { if (av) av.classList.add('speaking'); if (st) st.textContent = m === 'studio' ? 'Pırıl konuşuyor (Stüdyo Türkçe)…' : 'Pırıl konuşuyor…'; },
+      onEnd: () => { if (av) av.classList.remove('speaking'); if (st) st.textContent = 'Seni dinliyor — cevabını seç veya söyle'; }
+    };
+    if (isIntro && vc.idx === 0 && !vc.introPlayed) {
+      vc.introPlayed = true;
+      PirilVideoInterview.speakQuestion('Merhaba, ben Pırıl! Görüntülü teknik mülakat odasına hoş geldin.', 'intro', {
+        onStart: cbs.onStart,
+        onEnd: () => { if (activeVideoCall === vc && !vc.feedback) PirilVideoInterview.speakQuestion(q.q, q.audioKey, cbs); }
+      });
+    } else if (!vc.feedback) {
+      PirilVideoInterview.speakQuestion(q.q, q.audioKey, cbs);
+    }
+  };
+  if (!vc.feedback) speakNow();
+
+  $('#vcendtop').onclick = () => { stopVideoCallMedia(); renderVideoCallReport(); };
+  $('#vcrepeat').onclick = () => { isIntro = false; PirilVideoInterview.speakQuestion(q.q, q.audioKey, { onStart: () => $('#vcav')?.classList.add('speaking'), onEnd: () => $('#vcav')?.classList.remove('speaking') }); };
+
+  $('#vccam').onclick = async () => {
+    if (vc.camOn) {
+      if (vc.stream) { vc.stream.getTracks().forEach(t => t.stop()); vc.stream = null; }
+      vc.camOn = false;
+      renderVideoCallRoom(false);
+    } else if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        vc.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        vc.camOn = true;
+        renderVideoCallRoom(false);
+      } catch (_) {
+        const st = $('#vcstatus'); if (st) st.textContent = 'Kamera izni verilmedi (avatar modunda devam).';
+      }
+    }
+  };
+
+  $('#vcmic').onclick = () => {
+    const btn = $('#vcmic'), st = $('#vcstatus'), txt = $('#vctxt');
+    PirilVideoInterview.stopSpeaking();
+    btn.classList.add('rec'); btn.textContent = 'Dinleniyor…';
+    vc.rec = PirilVideoInterview.startListening(
+      tr => { if (txt) txt.value = tr; if (st) st.textContent = 'Sesli cevap alındı, gönderebilirsin.'; },
+      () => { if (st) st.textContent = 'Mikrofon algılanamadı; yazarak veya şık seçerek cevaplayabilirsin.'; },
+      () => { btn.classList.remove('rec'); btn.textContent = 'Mikrofonla Cevapla'; }
+    );
+    if (!vc.rec.supported) {
+      btn.classList.remove('rec'); btn.textContent = 'Mikrofonla Cevapla';
+      if (st) st.textContent = 'Bu tarayıcı Türkçe ses tanımayı desteklemiyor; şıkkı seç veya yaz.';
+    }
+  };
+
+  $$('[data-vcopt]').forEach(b => b.onclick = () => {
+    PirilVideoInterview.stopSpeaking();
+    const sel = +b.dataset.vcopt, ok = sel === q.a;
+    vc.answers.push({ q, score: ok ? 100 : 0, ok });
+    vc.feedback = { title: ok ? 'Doğru mühendislik kararı!' : 'Eksik / hatalı yaklaşım', text: ok ? 'Kritik noktayı doğru yakaladın.' : `Doğru seçenek: ${q.options[q.a]}` };
+    buzz(ok ? 10 : 20); snd(ok ? 'dogru' : 'yanlis');
+    renderVideoCallRoom(false);
+  });
+
+  if ($('#vcsend')) $('#vcsend').onclick = () => {
+    const val = ($('#vctxt')?.value || '').trim();
+    if (!val) return;
+    PirilVideoInterview.stopSpeaking();
+    const ev = typeof PirilCVInterview !== 'undefined' ? PirilCVInterview.evaluateTextAnswer(q, val) : { score: 50, feedback: 'Cevabın kaydedildi.' };
+    vc.answers.push({ q, score: ev.score, ok: ev.score >= 60 });
+    vc.feedback = { title: `Sesli / Yazılı Cevap Puanı: %${ev.score}`, text: ev.feedback };
+    renderVideoCallRoom(false);
+  };
+
+  if ($('#vcnext')) $('#vcnext').onclick = () => {
+    vc.idx++;
+    vc.feedback = null;
+    renderVideoCallRoom(false);
+  };
+  return focusTop();
+}
+
+function renderVideoCallReport() {
+  const vc = activeVideoCall;
+  stopVideoCallMedia();
+  if (!vc) return go('ana');
+  const total = vc.qs.length, answered = vc.answers.length;
+  const avg = answered ? Math.round(vc.answers.reduce((a, x) => a + x.score, 0) / total) : 0;
+  const verdict = avg >= 80 ? 'Mülakata Hazır' : avg >= 55 ? 'Geliştirilmeli' : 'Tekrar Gerekli';
+  if (typeof PirilVideoInterview !== 'undefined' && answered > 0) {
+    PirilVideoInterview.speakQuestion('Harika bir mülakattı, eline sağlık! Şimdi mülakat karneni inceleyelim.', 'outro');
+  }
+  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Kapat">${ICON.x}</button><p class="kind">Görüntülü Mülakat Karnesi</p></div>
+  <section class="sec"><h2>${verdict} · %${avg}</h2>
+  <p class="note">Tamamlanan soru: ${answered} / ${total}</p>
+  <ul class="list">${vc.answers.map(x => `<li><b>${x.ok ? '✓' : '✗'} %${x.score}</b> · ${esc(x.q.skill || x.q.track || '')}<small>${tx(x.q.q)}</small></li>`).join('')}</ul>
+  <div class="bts"><button type="button" class="btn" id="vcagain">Yeni Mülakat</button><button type="button" class="btn alt" data-go="ana">Derslere Dön</button></div></section></main>`;
+  $('#vcagain').onclick = () => openInterviewSimView(vc.track, vc.lang);
+  activeVideoCall = null;
   return focusTop();
 }
 
 function route() {
+  stopVideoCallMedia();
   const h = location.hash.slice(1), d = /^(ders|konu)-(.+)$/.exec(h), l = d && LESSONS.find(x => x.id === d[2]);
   if (shown) scrollMem[shown] = scrollY;
   chestLeft();

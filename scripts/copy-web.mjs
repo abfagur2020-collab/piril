@@ -25,4 +25,11 @@ for (const f of files) {
 for (const f of fs.readdirSync(path.join(root, 'js'))) {
   if (f.endsWith('.js')) fs.copyFileSync(path.join(root, 'js', f), path.join(out, 'js', f));
 }
+const audioSrc = path.join(root, 'audio', 'tr');
+if (fs.existsSync(audioSrc)) {
+  fs.mkdirSync(path.join(out, 'audio', 'tr'), { recursive: true });
+  for (const f of fs.readdirSync(audioSrc)) {
+    if (f.endsWith('.mp3')) fs.copyFileSync(path.join(audioSrc, f), path.join(out, 'audio', 'tr', f));
+  }
+}
 console.log(`sync:web -> ${out} (${files.length} kök dosya + js/*.js)`);

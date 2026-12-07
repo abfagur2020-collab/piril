@@ -1,5 +1,5 @@
 // Sayfa ağdan önce denenir (3 sn), olmazsa önbellekten açılır; internet varken her açılış en yeni sürümdür.
-const CACHE = 'piril-v7-all';
+const CACHE = 'piril-v8-video';
 const FILES = [
   './',
   './manifest.webmanifest',
@@ -24,7 +24,13 @@ const FILES = [
   './js/placement.js',
   './js/weakness.js',
   './js/interview-sim.js',
-  './js/scope-sim.js'
+  './js/scope-sim.js',
+  './js/cv-interview.js',
+  './js/interview-video.js',
+  './audio/tr/piril_intro.mp3',
+  './audio/tr/piril_guc_1.mp3',
+  './audio/tr/piril_motor_1.mp3',
+  './audio/tr/piril_outro.mp3'
 ];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE)
