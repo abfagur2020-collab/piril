@@ -118,18 +118,21 @@ try {
     await page.setViewportSize({ width: w, height: 844 });
     const barCheck = await page.evaluate(() => {
       const b = document.getElementById('upbar');
+      const br = b.getBoundingClientRect();
       const btn = document.getElementById('upbtn').getBoundingClientRect();
       return {
         text: b.textContent,
         over: document.documentElement.scrollWidth - innerWidth,
         bw: btn.width,
-        bh: btn.height
+        bh: btn.height,
+        inside: btn.right <= br.right + 1 && btn.left >= br.left - 1
       };
     });
     assert.match(barCheck.text, /Yeni sürüm geldi/);
     assert.match(barCheck.text, /Yenile/);
     assert.ok(barCheck.over <= 0, `${w}px güncelleme çubuğu taşmıyor`);
     assert.ok(barCheck.bw >= 43.5 && barCheck.bh >= 43.5, `${w}px Yenile butonu >=44px`);
+    assert.equal(barCheck.inside, true, `${w}px Yenile butonu çubuğun içinde kalır`);
   }
 
   // Yenile'ye tıkla -> SKIP_WAITING gönderilir ve sayfa temiz yenilenir

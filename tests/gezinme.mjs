@@ -37,7 +37,7 @@ try {
   await page.waitForFunction(() => location.hash === '#profil' && document.querySelector('nav [aria-current]')?.textContent === 'Profil');
   assert.equal(await page.evaluate(() => document.querySelector('nav').classList.contains('drag')), false);
   assert.equal(await page.textContent('nav [aria-current]'), 'Profil');
-  assert.deepEqual(await page.$$eval('main .sec h2', h => h.map(x => x.textContent.replace(/ \(.*/, ''))), ['Test', 'İstatistikler', 'Seri hedefi', 'Rozetler', 'Sözlük']);
+  assert.deepEqual(await page.$$eval('main .sec h2', h => h.map(x => x.textContent.replace(/ \(.*/, ''))), ['Test', 'İstatistikler', 'En çok takıldığın 3 konu', 'Seri hedefi', 'Rozetler', 'Sözlük']);
 
   // Klavye
   await page.focus('nav button[data-go="tekrar"]'); await page.keyboard.press('Enter');
