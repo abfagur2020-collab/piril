@@ -130,6 +130,72 @@
     return { badge, detail, overdue, lapses };
   }
 
+  function weakTopics(opts = {}) {
+    const { sr = {}, box = {}, lessons = [], units = [], today = 0, limit = 3, maxPractice = 5 } = opts;
+    if (!Array.isArray(lessons) || !lessons.length) return [];
+    const qScore = qid => {
+      const s = sr?.[qid];
+      const b = Array.isArray(box?.[qid]) ? box[qid] : null;
+      const lapses = s?.lapses || 0;
+      const ef = typeof s?.ef === 'number' && Number.isFinite(s.ef) ? clamp(MIN_EF, MAX_EF, s.ef) : DEFAULT_EF;
+      if (!s && !b) return 0;
+      if (s && lapses === 0 && ef >= DEFAULT_EF && !b) return 0;
+      const level = b ? b[0] : 0;
+      const overdue = b ? Math.max(0, today - b[1]) : 0;
+      return (lapses || 1) * 35 + Math.round((MAX_EF - ef) * 45) + (overdue > 0 ? 12 : 0) + (3 - Math.min(3, level)) * 6;
+    };
+    const items = [];
+    for (const l of lessons) {
+      const qs = Array.isArray(l.qs) ? l.qs : [];
+      let totalLapses = 0, totalScore = 0, trackedCount = 0, minEf = DEFAULT_EF, hasSr = false;
+      for (let i = 0; i < qs.length; i++) {
+        const qid = `${l.id}-${i + 1}`;
+        const sc = qScore(qid);
+        if (!sc) continue;
+        trackedCount++;
+        totalScore += sc;
+        const s = sr?.[qid];
+        if (s) {
+          hasSr = true;
+          totalLapses += s.lapses || 0;
+          if (typeof s.ef === 'number' && Number.isFinite(s.ef)) minEf = Math.min(minEf, clamp(MIN_EF, MAX_EF, s.ef));
+        } else {
+          totalLapses += 1;
+        }
+      }
+      if (!trackedCount) continue;
+      const unitLessons = lessons.filter(x => x.unit === l.unit);
+      const unitQids = unitLessons.flatMap(x => (x.qs || []).map((_, idx) => `${x.id}-${idx + 1}`));
+      unitQids.sort((a, b) => {
+        const aFocus = a.startsWith(l.id + '-') ? 1 : 0;
+        const bFocus = b.startsWith(l.id + '-') ? 1 : 0;
+        const sa = qScore(a) + aFocus * 1000;
+        const sb = qScore(b) + bFocus * 1000;
+        if (sb !== sa) return sb - sa;
+        return a.localeCompare(b);
+      });
+      items.push({
+        lid: l.id,
+        unit: l.unit,
+        unitName: units[l.unit]?.name || '',
+        lessonName: l.name,
+        totalLapses,
+        hasSr,
+        minEf: round2(minEf),
+        trackedCount,
+        score: totalScore,
+        practiceIds: unitQids.slice(0, maxPractice)
+      });
+    }
+    items.sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      if (b.totalLapses !== a.totalLapses) return b.totalLapses - a.totalLapses;
+      if (a.minEf !== b.minEf) return a.minEf - b.minEf;
+      return a.lid.localeCompare(b.lid);
+    });
+    return items.slice(0, limit);
+  }
+
   return {
     GAPS,
     MIN_EF,
@@ -142,6 +208,7 @@
     priorityScore,
     prioritizeDue,
     mergeSR,
-    describeItem
+    describeItem,
+    weakTopics
   };
 });

@@ -172,6 +172,36 @@ const Telemetry = require('../js/telemetry.js');
     { '1-1-2': [0, 102] }
   );
   assert.deepEqual(merged['1-1-2'], { ef: 1.8, rep: 0, ivl: 0, lapses: 3, last: 102, q: 1 });
+
+  // weakTopics: S.sr (lapses & ef) verisinden en çok takılınan 3 konuyu ve ünite pratiği ID'lerini çıkarır
+  const sampleUnits = [{ name: 'Temel' }, { name: 'Devreler' }, { name: 'BJT' }, { name: 'Op-amp' }];
+  const sampleLessons = [
+    { id: '1-1', unit: 0, name: 'Yük', qs: [{}, {}, {}] },
+    { id: '2-1', unit: 1, name: 'Thévenin', qs: [{}, {}, {}, {}] },
+    { id: '2-2', unit: 1, name: 'Süperpozisyon', qs: [{}, {}, {}] },
+    { id: '3-1', unit: 2, name: 'Kutuplama', qs: [{}, {}, {}, {}] },
+    { id: '4-1', unit: 3, name: 'Eviren', qs: [{}, {}, {}] }
+  ];
+  const weak = SR.weakTopics({
+    sr: {
+      '1-1-1': { ef: 2.3, lapses: 1, rep: 0, ivl: 0, last: 100, q: 1 },
+      '2-1-2': { ef: 1.4, lapses: 5, rep: 0, ivl: 0, last: 100, q: 1 },
+      '3-1-1': { ef: 1.7, lapses: 3, rep: 0, ivl: 0, last: 100, q: 1 },
+      '4-1-1': { ef: 2.1, lapses: 2, rep: 0, ivl: 0, last: 100, q: 1 }
+    },
+    box: { '2-1-2': [0, 98], '3-1-1': [0, 99] },
+    lessons: sampleLessons,
+    units: sampleUnits,
+    today: 105,
+    limit: 3,
+    maxPractice: 5
+  });
+  assert.deepEqual(weak.map(x => x.lid), ['2-1', '3-1', '4-1']);
+  assert.equal(weak[0].totalLapses, 5);
+  assert.equal(weak[0].minEf, 1.4);
+  assert.equal(weak[0].practiceIds.length, 5);
+  assert.equal(weak[0].practiceIds[0], '2-1-2');
+  assert.ok(weak[0].practiceIds.every(id => id.startsWith('2-')));
   console.log('ok  spaced-rep (SM-2) birim testleri');
 }
 

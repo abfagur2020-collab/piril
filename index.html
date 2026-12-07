@@ -846,6 +846,14 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 .rvmeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
 .rvtag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font:700 12px/1.4 var(--disp);background:var(--hi1);color:var(--term);border:1px solid color-mix(in srgb,var(--copper) 45%,transparent)}
 .rvtag.due{background:var(--badbg);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.zkh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.zklist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.zkr{padding:12px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--bg) 55%,var(--card));display:grid;gap:8px}
+.zkrtop{display:grid;gap:2px}
+.zkrtop strong{font:700 15px/1.35 var(--disp);color:var(--ink)}
+.zkmeta{font-size:13px;color:var(--soft)}
+.zkrfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.zkgo{min-height:44px;min-width:44px;border-radius:999px;box-shadow:none;padding:8px 14px;font-size:14px;flex-shrink:0}
 </style>
 
 </head><body>
@@ -2045,6 +2053,14 @@ function profile() {
   <section class="sec" aria-labelledby="h-ist"><h2 id="h-ist">İstatistikler</h2><dl class="tbl"><dt>Toplam XP</dt><dd>${S.xp}</dd><dt>Bugün</dt><dd id="bugun">${todayXp(S, t)} / ${S.goal} XP</dd><dt>Seri</dt><dd>${liveStreak(S, t)} gün</dd><dt>En uzun seri</dt><dd>${S.bestStreak} gün</dd>
   <dt>Kaçırma hakkı</dt><dd id="fzdd">${fzTotal ? `Var (${fzTotal}/${PirilStreak.FREEZE_MAX_TOTAL})` : `${S.refill} gün sonra`}</dd><dt>Biten ders</dt><dd>${Object.keys(S.done).length} / ${LESSONS.length}</dd></dl>
   <div class="fzbox"><button class="btn alt" id="buyfreeze"${fzChk.ok ? '' : ' disabled'}>${COIN}${fzLabel}</button><p class="note" id="fzst" aria-live="polite">Bir gün kaçırırsan serin bozulmaz. Hakkın 7 günlük seriyle dolar ya da jetonla en çok ${PirilStreak.FREEZE_MAX_TOTAL} hak stoklayabilirsin.</p></div></section>
+  ${(() => {
+    const weak = PirilSR.weakTopics({ sr: S.sr, box: S.box, lessons: LESSONS, units: UNITS, today: t, limit: 3, maxPractice: 5 });
+    return `<section class="sec" aria-labelledby="h-zk"><div class="zkh"><h2 id="h-zk">En çok takıldığın 3 konu</h2><span class="rvtag">Zayıf Konu Radarı</span></div>${
+      weak.length
+        ? `<ul class="zklist">${weak.map(w => `<li class="zkr"><div class="zkrtop"><strong>${esc(w.lessonName)}</strong><span class="zkmeta">U${w.unit + 1} · ${esc(w.unitName)}</span></div><div class="zkrfoot"><div class="rvmeta">${w.hasSr ? `<span class="rvtag due">${w.totalLapses} hata</span><span class="rvtag">EF ${w.minEf.toFixed(1).replace('.', ',')}</span>` : `<span class="rvtag">${w.trackedCount} soru tekrarda</span>`}</div><button type="button" class="btn alt zkgo" data-weak-lid="${escA(w.lid)}" data-weak-unit="${w.unit}" aria-label="${escA(w.unitName)} ünitesinden ${w.practiceIds.length} soruluk mini pratik başlat">Mini pratik (${w.practiceIds.length} soru)</button></div></li>`).join('')}</ul>`
+        : '<p class="note">Henüz takıldığın konu yok. Yanlış yaptığın sorular ve zorlandığın üniteler burada sıralanır.</p>'
+    }</section>`;
+  })()}
   <section class="sec">${sozProfil()}</section>
   <section class="sec" aria-labelledby="h-rz"><h2 id="h-rz">Rozetler (${got}/${BADGES.length})</h2><ul class="bdg">${BADGES.map(([n, d, f]) => `<li>${badgeSvg(f(S))}<span><b>${n}</b>${d}${f(S) ? '. Kazanıldı' : ''}</span></li>`).join('')}</ul></section>
   <section class="sec" aria-labelledby="h-sz"><h2 id="h-sz">Sözlük</h2><p class="note">Derslerdeki terim ve simgelerin kısa açıklamaları. Ders metninde noktalı çizgiyle işaretli kelimeye dokunarak da açabilirsin.</p><button class="btn alt" data-go="sozluk">Sözlüğü aç</button></section>
@@ -2190,9 +2206,9 @@ function szClose() {
 /* ---------- Soru oturumu ---------- */
 let C = null; // etkin oturum; lid yoksa Tekrar
 const KIND = { mc: 'Çoktan seçmeli', num: 'Hesapla', oku: 'Renk kodu', kur: 'Renk kodu', ariza: 'Arızayı bul', sira: 'Sırala', sim: 'Simülasyon' };
-function start(ids, lid, practice) {
+function start(ids, lid, practice, back = '') {
   const t = dayNum();
-  C = { queue: [...ids], total: ids.length, n: 0, right: 0, lid, practice, first: !!lid && !(lid in S.done), replay: !!lid && lid in S.done, xp0: S.xp, had: BADGES.map(b => b[2](S)), t0: t, x0: todayXp(S, t), last0: S.last, rp0: S.rpLost };
+  C = { queue: [...ids], total: ids.length, n: 0, right: 0, lid, practice, back, first: !!lid && !(lid in S.done), replay: !!lid && lid in S.done, xp0: S.xp, had: BADGES.map(b => b[2](S)), t0: t, x0: todayXp(S, t), last0: S.last, rp0: S.rpLost };
   PirilTelemetry.track(lid ? 'lesson_start' : practice ? 'practice_start' : 'review_start', { lid: lid || '', total: ids.length }, S.tel);
   question();
 }
@@ -2360,7 +2376,7 @@ function easier(lid, z) {
 const QHELPERS = { loop, par, opInv, opNon, opDiff, bjtFixed, buck, COLORS };
 function question(go) {
   const qid = C.queue[0], q = C.q = PirilQGen.buildQuestion(qid, QUESTIONS[qid], QHELPERS), warm = qid === C.wq, help = C.nudge, nh = help && hints(q).length; C.ans = null; C.nudge = false; C.checked = false; C.hint = 0; C.fl = q.c ? 'fl' in q ? q.fl : q.t !== 'ariza' && flowOf(q.c) : null; if (!C.fl?.length) C.fl = null; // fl: null akışı kapatır
-  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="${C.lid ? 'ana' : 'tekrar'}" aria-label="Çık">${ICON.x}</button>${bar(C.n, C.total, 'İlerleme')}<output>${C.lid ? warm ? 'Isınma' : `${C.n + 1}/${C.total}` : `${C.queue.length} kaldı`}</output>${dxBadge()}</div>
+  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="${C.lid ? 'ana' : C.back || 'tekrar'}" aria-label="Çık">${ICON.x}</button>${bar(C.n, C.total, 'İlerleme')}<output>${C.lid ? warm ? 'Isınma' : `${C.n + 1}/${C.total}` : `${C.queue.length} kaldı`}</output>${dxBadge()}</div>
   ${help ? `<div class="nudge" role="status">${mascot('iyi')}<p>İki soru üst üste zorladı, olur böyle. ${warm ? 'Önce kısa bir ısınma sorusu çözelim; sayılmaz, XP’si yine gelir.' : 'Acele yok, adım adım gidelim.'}${nh ? ' Takılırsan ipucu alabilirsin.' : ''}</p>${nh ? `<button class="ipb" id="nhint">${BULB}<span>İpucu al <small>−${XP_HINT(q.z, 0) - XP_HINT(q.z, 1)} XP</small></span></button>` : ''}</div>` : ''}
   <div><p class="kind">${warm ? '<span class="isin">Isınma sorusu</span> · ' : ''}${zTag(q.z)} · ${KIND[q.t]}</p><h1 class="q" tabindex="-1">${tx(q.q)}</h1>${hintBox(q)}</div>${VIEW[q.t](q)}</main><div class="foot" aria-live="polite"><button class="btn" id="ok" disabled>Kontrol et</button></div>`;
   BIND[q.t](q);
@@ -2549,6 +2565,14 @@ function route() {
       route();
       setTimeout(() => { const st = $('#fzst'); if (st) st.textContent = `Seri dondurma hakkı alındı (${res.total}/${res.max}). Kalan: ${S.coins} jeton.`; }, 50);
     };
+    const weak = PirilSR.weakTopics({ sr: S.sr, box: S.box, lessons: LESSONS, units: UNITS, today: dayNum(), limit: 3, maxPractice: 5 });
+    $$('[data-weak-lid]').forEach(b => b.onclick = () => {
+      const item = weak.find(x => x.lid === b.dataset.weakLid);
+      if (!item || !item.practiceIds.length) return;
+      buzz(8);
+      PirilTelemetry.track('weak_topic_practice', { lid: item.lid, unit: item.unit, count: item.practiceIds.length }, S.tel);
+      start(item.practiceIds, null, true, 'profil');
+    });
   }
   if (shown === 'ana') { bindPledge(); const pt = $('#pt'); pt.onclick = () => ptTap(pt); }
   bindSoz();

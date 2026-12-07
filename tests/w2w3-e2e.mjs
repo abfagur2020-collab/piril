@@ -261,6 +261,51 @@ try {
     assert.ok(updatedSr.ef > 1.5);
     console.log('ok  SM-2 aralıklı tekrar önceliklendirmesi E2E');
 
+    // Zayıf Konu Radarı (Profil -> "En çok takıldığın 3 konu" + ünite mini pratiği)
+    await page.evaluate(() => {
+      const t = dayNum();
+      S.sr = {
+        '5-1-1': { ef: 1.4, rep: 0, ivl: 0, lapses: 5, last: t - 2, q: 1 },
+        '2-1-1': { ef: 1.8, rep: 0, ivl: 0, lapses: 3, last: t - 1, q: 1 },
+        '3-1-1': { ef: 2.0, rep: 0, ivl: 0, lapses: 2, last: t - 1, q: 1 },
+        '1-1-1': { ef: 2.3, rep: 1, ivl: 1, lapses: 1, last: t - 1, q: 4 }
+      };
+      S.box = { '5-1-1': [0, t - 2], '2-1-1': [0, t - 1], '3-1-1': [0, t - 1] };
+      save();
+      location.hash = 'profil';
+    });
+    await page.waitForSelector('#h-zk');
+    await page.setViewportSize({ width: 360, height: 844 });
+    const radar360 = await page.evaluate(() => ({
+      over: document.documentElement.scrollWidth - innerWidth,
+      smallBtns: [...document.querySelectorAll('[data-weak-lid]')].filter(b => {
+        const r = b.getBoundingClientRect();
+        return r.width < 43.5 || r.height < 43.5;
+      }).map(b => b.dataset.weakLid)
+    }));
+    assert.ok(radar360.over <= 0, 'zayıf konu radarı 360px taşmıyor');
+    assert.deepEqual(radar360.smallBtns, [], 'mini pratik butonları >=44px');
+    await page.setViewportSize({ width: 390, height: 844 });
+    const radar = await page.evaluate(() => ({
+      title: document.querySelector('#h-zk')?.textContent,
+      lids: [...document.querySelectorAll('[data-weak-lid]')].map(b => b.dataset.weakLid),
+      over: document.documentElement.scrollWidth - innerWidth
+    }));
+    assert.equal(radar.title, 'En çok takıldığın 3 konu');
+    assert.deepEqual(radar.lids, ['5-1', '2-1', '3-1']);
+    assert.ok(radar.over <= 0, 'zayıf konu radarı 390px taşmıyor');
+    await page.click('[data-weak-lid="5-1"]');
+    await page.waitForFunction(() => C && C.q && C.practice === true);
+    const prStart = await page.evaluate(() => ({ qid: C.queue[0], total: C.total, back: C.back }));
+    assert.equal(prStart.qid, '5-1-1');
+    assert.equal(prStart.total, 5);
+    assert.equal(prStart.back, 'profil');
+    await page.click('.top .x');
+    await page.waitForSelector('#h-zk');
+    await page.evaluate(() => { location.hash = 'ana'; });
+    await page.waitForFunction(() => !C);
+    console.log('ok  Zayıf Konu Radarı & tek dokunuş mini pratik E2E');
+
     // Seri Dondurma Satın Alma & Gün Geçişi E2E
     await page.evaluate(() => {
       const t = dayNum();
