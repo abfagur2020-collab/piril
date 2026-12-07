@@ -854,6 +854,24 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 .zkmeta{font-size:13px;color:var(--soft)}
 .zkrfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .zkgo{min-height:44px;min-width:44px;border-radius:999px;box-shadow:none;padding:8px 14px;font-size:14px;flex-shrink:0}
+/* Hızlı formül ve konu arama + SW güncelleme çubuğu */
+.fqbtn{width:100%;min-height:46px;padding:10px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--soft);display:flex;align-items:center;gap:10px;text-align:left;font:600 15px/1.3 var(--body);box-shadow:var(--khl)}
+.fqbtn svg{width:20px;height:20px;flex-shrink:0;color:var(--copper)}
+.fqbtn:hover{border-color:var(--copper);color:var(--ink)}
+.fqlist{display:grid;gap:8px}
+.fqitem{width:100%;min-height:48px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;gap:4px;color:var(--ink)}
+.fqitem:hover{border-color:var(--copper)}
+.fqitem b{font:700 15px/1.35 var(--disp)}
+.fqitem small{font-size:13px;color:var(--soft)}
+.fqitem code{display:inline-block;margin-top:2px;font:600 13px/1.35 var(--mono);color:var(--term);white-space:normal;word-break:break-word}
+.fqchips{display:flex;flex-wrap:wrap;gap:6px}
+.fqchip{min-height:44px;min-width:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px var(--disp)}
+.fqchip:hover{border-color:var(--copper)}
+.kart.on{border:2px solid var(--copper);box-shadow:0 0 0 3px color-mix(in srgb,var(--copper) 22%,transparent)}
+.upbar{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:24;width:min(488px,calc(100% - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;background:var(--card);border:2px solid var(--copper);border-radius:20px;box-shadow:0 10px 28px rgba(0,0,0,.24)}
+.upbar[hidden]{display:none}
+.upbar span{font:700 14px/1.3 var(--disp);color:var(--ink)}
+.upbar .upbtn{min-height:44px;min-width:84px;padding:8px 16px;border-radius:999px;font-size:14px;flex-shrink:0}
 </style>
 
 </head><body>
@@ -1986,6 +2004,7 @@ function home() {
   ${pledgeCard(t)}${dxBadge('home')}${S.rpLost && S.rpDay === t ? `<section class="rp" aria-labelledby="rph">${IGNITE}<div><h2 id="rph">Serin bozuldu (${S.rpLost} gün).</h2><p>Bugün ${RP_N} ders bitirirsen geri gelsin. Onarma bir kaçırma hakkı sayılır, hak 7 gün sonra dolar.</p>${bar(S.rpN, RP_N, 'Seri onarma')}<small>${S.rpN} / ${RP_N} ders</small></div></section>` : ''}
   ${questCard(t)}
   <div class="hello"><button class="pt" id="pt" type="button" aria-label="Pırıl'a dokun"><span class="ph"></span>${mascot(x >= G ? 'iyi' : 'normal', theme())}<span class="tfx" aria-hidden="true">${[...Array(8)].map((_, i) => `<i style="--a:${i * 45}deg"></i>`).join('')}</span><span class="tdz" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i></span></button><div><h1 tabindex="-1">${hi}</h1><p>${sub}</p></div><p class="pb" id="pb" aria-live="polite"></p></div>
+  <button type="button" class="fqbtn" id="fqbtn" aria-label="Konu ve formül ara">${line24('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')}<span>Konu ve formül ara (Buck, Zener, Faz payı…)</span></button>
   ${UNITS.map((u, i) => {
     const ls = LESSONS.filter(l => l.unit === i);
     const m = MASKS[i % MASKS.length];
@@ -2169,7 +2188,7 @@ document.addEventListener('click', e => {
   if (b) { e.stopPropagation(); e.preventDefault(); return b === termBtn ? termClose() : termOpen(b); }
   if (!e.target.closest?.('#tpop')) termClose(false);
 }, true);
-addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (document.getElementById('szo')) szClose(); else termClose(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (document.getElementById('fqo')) fqClose(); else if (document.getElementById('szo')) szClose(); else termClose(); });
 
 const szHay = i => TERMS[i].join(' ').toLocaleLowerCase('tr');
 function sozluk(over) {
@@ -2201,6 +2220,72 @@ function szOpen(t) {
 function szClose() {
   document.getElementById('szo')?.remove(); document.documentElement.classList.remove('szon');
   if (szBack?.isConnected) szBack.focus({ preventScroll: true }); szBack = null;
+}
+
+/* ---------- Hızlı formül & konu arama: tüm ünitelerin konu kartları ve formülleri arasında tek dokunuşla atlama ---------- */
+let fqCache = null, fqBack = null, fqFocus = null;
+const fqNorm = s => String(s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+function fqIndex() {
+  if (fqCache) return fqCache;
+  const out = [];
+  for (const l of LESSONS) {
+    const uName = UNITS[l.unit]?.name || '';
+    if (l.k && l.k.length) {
+      l.k.forEach((c, ci) => {
+        const fs = Array.isArray(c.f) ? c.f : [];
+        const hay = fqNorm([uName, l.name, c.h, c.p, fs.join(' '), c.r || ''].join(' '));
+        out.push({ lid: l.id, unit: l.unit, unitName: uName, lessonName: l.name, cardIdx: ci, title: c.h, formulas: fs, hay });
+      });
+    } else {
+      out.push({ lid: l.id, unit: l.unit, unitName: uName, lessonName: l.name, cardIdx: -1, title: l.name, formulas: [], hay: fqNorm(uName + ' ' + l.name) });
+    }
+  }
+  return (fqCache = out);
+}
+function fqJump(lid, cardIdx) {
+  const l = LESSONS.find(x => x.id === lid);
+  fqClose(false);
+  if (!l) return;
+  if (l.k && l.k.length) {
+    if (unlocked(l)) { fqFocus = { lid, cardIdx }; nav('konu-' + lid); }
+    else nav(`ref-${lid}-${Math.max(0, cardIdx)}`);
+  } else if (unlocked(l)) {
+    nav('ders-' + lid);
+  }
+}
+function fqOpen() {
+  fqClose(false);
+  fqBack = document.activeElement;
+  const items = fqIndex();
+  const o = document.createElement('div');
+  o.id = 'fqo'; o.className = 'szo'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Konu ve formül ara');
+  o.innerHTML = `<main class="scr"><div class="top"><button type="button" class="x" id="fqx" aria-label="Kapat">${ICON.x}</button><p class="kind">${items.length} konu ve formül</p></div><h1 tabindex="-1">Konu &amp; formül ara</h1>
+  <input type="search" class="szq" id="fqin" placeholder="Örn. Buck, Zener, Faz payı, Thévenin, RC" aria-label="Konu veya formül ara" autocomplete="off" enterkeyhint="search">
+  <div class="fqchips" role="group" aria-label="Hızlı öneriler">${['Buck', 'Zener', 'Faz payı', 'Thévenin', 'BJT', 'Op-amp'].map(w => `<button type="button" class="fqchip" data-fqs="${w}">${w}</button>`).join('')}</div>
+  <p class="note" id="fqn" aria-live="polite"></p><div class="fqlist" id="fqres"></div></main>`;
+  document.body.append(o); document.documentElement.classList.add('szon');
+  const inp = $('#fqin', o), res = $('#fqres', o), note = $('#fqn', o);
+  const draw = () => {
+    const raw = inp.value.trim(), q = fqNorm(raw);
+    const hits = q ? items.filter(it => it.hay.includes(q)) : items.slice(0, 12);
+    note.textContent = q ? (hits.length ? `${hits.length} sonuç bulundu.` : 'Eşleşen konu veya formül yok.') : 'Hızlı atlamak için bir kavram yaz ya da önerilerden seç.';
+    res.innerHTML = hits.slice(0, 24).map(it => `<button type="button" class="fqitem" data-fql="${escA(it.lid)}" data-fqc="${it.cardIdx}"><b>${tx(it.title)}</b><small>U${it.unit + 1} · ${esc(it.unitName)} · ${esc(it.lessonName)}</small>${it.formulas.length ? `<code>${tx(it.formulas[0])}</code>` : ''}</button>`).join('');
+  };
+  inp.oninput = draw;
+  $('#fqx', o).onclick = () => fqClose();
+  o.onclick = e => {
+    const ch = e.target.closest?.('[data-fqs]');
+    if (ch) { inp.value = ch.dataset.fqs; draw(); inp.focus(); return; }
+    const it = e.target.closest?.('[data-fql]');
+    if (it) { buzz(8); fqJump(it.dataset.fql, +it.dataset.fqc); }
+  };
+  draw();
+  inp.focus({ preventScroll: true });
+}
+function fqClose(back = true) {
+  document.getElementById('fqo')?.remove(); document.documentElement.classList.remove('szon');
+  if (back && fqBack?.isConnected) fqBack.focus({ preventScroll: true });
+  fqBack = null;
 }
 
 /* ---------- Soru oturumu ---------- */
@@ -2309,14 +2394,15 @@ const BIND = {
 VIEW.oku = VIEW.num; BIND.oku = BIND.num;
 
 // Konu anlatımı: sorulardan önce kısa kartlar. Alttaki düğme tek dokunuşla sorulara geçirir.
-function intro(l) {
+function intro(l, focusIdx = -1, refOnly = false) {
   C = null;
   const n = l.k.length, seen = new Set(), sim = (c, p) => `<div class="fig" id="${p}sv"></div><div class="read" id="${p}rd"></div><div>${simSliders(c.sim, p)}</div><p class="note" id="${p}warn" aria-live="polite"></p>`;
   app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Çık">${ICON.x}</button><p class="kind">Konu anlatımı · ${n} kart</p></div><h1 tabindex="-1">${tx(l.name)}</h1>
-  ${l.k.map((c, i) => `<section class="kart"><p class="kind">${i + 1}/${n}</p><h2>${tx(c.h)}</h2><p>${txg(c.p, seen)}</p>${c.f ? `<div class="frm">${c.f.map(x => `<code>${tx(x)}</code>`).join('')}</div>` : ''}${c.c ? `<div class="fig">${circuit(c.c, { flow: c.fl || true })}</div>` : ''}${c.sim ? sim(c, `k${i}-`) : ''}${c.r ? `<div class="real"><b>Gerçek hayatta</b><p>${tx(c.r.replace(/^Gerçek hayatta:?\s*/i, ''))}</p></div>` : ''}</section>`).join('')}</main>
-  <div class="foot"><button class="btn" data-go="ders-${l.id}">Sorulara başla</button></div>`;
+  ${l.k.map((c, i) => `<section class="kart${i === focusIdx ? ' on' : ''}" id="kart-${i}"><p class="kind">${i + 1}/${n}</p><h2>${tx(c.h)}</h2><p>${txg(c.p, seen)}</p>${c.f ? `<div class="frm">${c.f.map(x => `<code>${tx(x)}</code>`).join('')}</div>` : ''}${c.c ? `<div class="fig">${circuit(c.c, { flow: c.fl || true })}</div>` : ''}${c.sim ? sim(c, `k${i}-`) : ''}${c.r ? `<div class="real"><b>Gerçek hayatta</b><p>${tx(c.r.replace(/^Gerçek hayatta:?\s*/i, ''))}</p></div>` : ''}</section>`).join('')}</main>
+  <div class="foot">${refOnly ? '<button class="btn alt" data-go="ana">Derslere dön</button>' : `<button class="btn" data-go="ders-${l.id}">Sorulara başla</button>`}</div>`;
   l.k.forEach((c, i) => { if (!c.sim) return; const p = `k${i}-`, draw = () => simDraw(c.sim, p); SIMS[c.sim].s.forEach(s => $(`#${p}s-${s[0]}`).oninput = draw); draw(); });
   focusTop();
+  if (focusIdx >= 0) { const el = $(`#kart-${focusIdx}`); if (el) el.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' }); }
 }
 
 /* ---------- "Hazır mısın?": pedden başlayan derste ilk sorudan önce bir kez. Pırıl derinlikten uçup pede konar, ampulü yanar;
@@ -2533,7 +2619,7 @@ function route() {
   if (shown) scrollMem[shown] = scrollY;
   chestLeft();
   if (repairCheck(S, dayNum())) save();
-  shown = null; termClose(false); hsClose(false); gselClose(false); if (document.getElementById('szo')) szClose();
+  shown = null; termClose(false); hsClose(false); gselClose(false); if (document.getElementById('szo')) szClose(); if (document.getElementById('fqo')) fqClose(false);
   if (!h && needHos()) return welcome();
   if (needTanit() && h !== 'tanitim') return tanit(0, 'eski'); // daha önce kullananlara da bir kez: uygulama nedir, nasıl kullanılır
   if (h === 'tanitim') return tanit(0, 'tekrar');
@@ -2542,7 +2628,9 @@ function route() {
   // konu-: önce konu anlatımı; düğmesi ders-'e gider, geri tuşu anlatıma döner.
   // Pedden ya da "Sorulara başla"dan gelindiyse önce "Hazır mısın?" sahnesi; adresle açılış ve tekrar/antrenman doğrudan başlar.
   const r = rdy; rdy = null;
-  if (l && unlocked(l)) { if (d[1] === 'konu' && l.k) return intro(l); const ids = PirilQGen.shuffleLesson(l.qs.map((_, i) => `${l.id}-${i + 1}`), l.id); return r === l.id ? ready(l, ids) : start(ids, l.id); }
+  const rf = /^ref-(\d+-\d+)(?:-(\d+))?$/.exec(h);
+  if (rf) { const rl = LESSONS.find(x => x.id === rf[1]); if (rl && rl.k) return intro(rl, rf[2] ? +rf[2] : -1, !unlocked(rl)); }
+  if (l && unlocked(l)) { if (d[1] === 'konu' && l.k) { const fi = fqFocus && fqFocus.lid === l.id ? fqFocus.cardIdx : -1; fqFocus = null; return intro(l, fi, false); } const ids = PirilQGen.shuffleLesson(l.qs.map((_, i) => `${l.id}-${i + 1}`), l.id); return r === l.id ? ready(l, ids) : start(ids, l.id); }
   const due = dueIds(S, dayNum());
   if (h === 'tekrar-coz' && due.length) return start(due, null);
   const pz = /^pratik-([123])$/.exec(h);
@@ -2574,7 +2662,7 @@ function route() {
       start(item.practiceIds, null, true, 'profil');
     });
   }
-  if (shown === 'ana') { bindPledge(); const pt = $('#pt'); pt.onclick = () => ptTap(pt); }
+  if (shown === 'ana') { bindPledge(); const pt = $('#pt'); pt.onclick = () => ptTap(pt); const fq = $('#fqbtn'); if (fq) fq.onclick = () => { buzz(8); fqOpen(); }; }
   bindSoz();
   focusTop(scrollMem[shown] || 0);
   // Uygulama yeni açıldığında sıradaki ders ekranın ortasına gelir.
@@ -3080,7 +3168,58 @@ shareState();
 if (S.rem) armReminder(false); // kayıt silinmişse açılışta yeniden kurar
 </script>
 <script>
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-navigator.storage?.persist?.().catch(() => {}); // tarayıcıdan kaydı silmemesini ister
+(function () {
+  var waitingSw = null, userReload = false, reloaded = false;
+  function ensureBar() {
+    var b = document.getElementById('upbar');
+    if (b) return b;
+    b = document.createElement('aside');
+    b.id = 'upbar'; b.className = 'upbar'; b.hidden = true;
+    b.setAttribute('role', 'status'); b.setAttribute('aria-live', 'polite');
+    b.innerHTML = '<span>Yeni sürüm geldi</span><button type="button" class="btn upbtn" id="upbtn">Yenile</button>';
+    document.body.append(b);
+    b.querySelector('#upbtn').onclick = function () {
+      var btn = b.querySelector('#upbtn');
+      btn.disabled = true; btn.textContent = 'Yenileniyor…';
+      userReload = true;
+      if (waitingSw && typeof waitingSw.postMessage === 'function') {
+        try { waitingSw.postMessage({ type: 'SKIP_WAITING' }); } catch {}
+      } else {
+        location.reload();
+      }
+    };
+    return b;
+  }
+  function showUpdate(worker) {
+    waitingSw = worker || waitingSw;
+    var b = ensureBar();
+    var btn = b.querySelector('#upbtn');
+    if (btn) { btn.disabled = false; btn.textContent = 'Yenile'; }
+    b.hidden = false;
+  }
+  function hideUpdate() {
+    var b = document.getElementById('upbar');
+    if (b) b.hidden = true;
+  }
+  window.PirilSW = { showUpdate: showUpdate, hideUpdate: hideUpdate };
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!userReload || reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
+      reg.addEventListener('updatefound', function () {
+        var nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', function () {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdate(reg.waiting || nw);
+        });
+      });
+    }).catch(function () {});
+  }
+  navigator.storage?.persist?.().catch(() => {}); // tarayıcıdan kaydı silmemesini ister
+})();
 </script>
 </body></html>
