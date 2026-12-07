@@ -1,5 +1,5 @@
 // Sayfa ağdan önce denenir (3 sn), olmazsa önbellekten açılır; internet varken her açılış en yeni sürümdür.
-const CACHE = 'piril-w2w3-v6';
+const CACHE = 'piril-v7-all';
 const FILES = [
   './',
   './manifest.webmanifest',
@@ -16,7 +16,15 @@ const FILES = [
   './js/circuits.js',
   './js/units.js',
   './js/question-gen.js',
-  './js/calc.js'
+  './js/calc.js',
+  './privacy.html',
+  './js/native-auth.js',
+  './js/telemetry-bridge.js',
+  './js/tools.js',
+  './js/placement.js',
+  './js/weakness.js',
+  './js/interview-sim.js',
+  './js/scope-sim.js'
 ];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE)

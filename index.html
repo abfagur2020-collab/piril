@@ -873,6 +873,59 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 .upbar span{font:700 14px/1.3 var(--disp);color:var(--ink)}
 .upbar .upbtn{width:auto;min-height:44px;min-width:88px;padding:8px 18px;border-radius:999px;font-size:14px;flex-shrink:0}
 .pcblock{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.28);color:#fff;font-size:13px;line-height:1.45;font-weight:600}
+
+/* v7 Yeni Özellikler: Hızlı araç çubuğu, Cep Araçları, Canlı Osiloskop, Zayıflık Haritası, Mülakat Simülasyonu */
+.qbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qbar button{min-height:48px;padding:10px 8px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--khl);font:700 13px/1.2 var(--disp);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink)}
+.qbar button small{font:400 11px/1.1 var(--body);color:var(--soft)}
+.pt-root{display:flex;flex-direction:column;gap:12px}
+.pt-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.pt-tab{flex:0 0 auto;min-height:40px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--soft);font:700 13px/1 var(--body)}
+.pt-tab.is-active{background:var(--mask);color:var(--silk);border-color:var(--mask)}
+.pt-panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+.pt-panel.is-active{display:block}
+.pt-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px}
+.pt-field{display:flex;flex-direction:column;gap:4px}
+.pt-label{font-size:12px;color:var(--soft);font-weight:700}
+.pt-input,.pt-select{min-height:42px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;width:100%}
+.pt-seg{display:flex;gap:6px;margin-bottom:10px}
+.pt-seg-btn{flex:1;min-height:38px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--soft);font-size:13px;font-weight:700}
+.pt-seg-btn.is-active{border-color:var(--mask);background:var(--mask);color:var(--silk)}
+.pt-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pt-chip{min-height:34px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12px;font-weight:600}
+.pt-resistor-vis{display:flex;align-items:center;justify-content:center;margin:8px 0 12px}
+.pt-resistor-lead{height:4px;width:24px;background:var(--soft)}
+.pt-resistor-body{display:flex;align-items:center;justify-content:space-evenly;width:180px;height:40px;border-radius:10px;background:#d8b888;border:2px solid var(--line);padding:0 10px}
+.pt-band{width:11px;height:100%;border-radius:2px}
+.pt-out{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.pt-out-main{font:700 19px/1.2 var(--disp);color:var(--ink)}
+.pt-out-sub{font-size:13px;color:var(--soft)}
+.pt-err{color:var(--bad);font-size:13px;font-weight:700}
+.pt-hidden{display:none!important}
+.ps-root{display:flex;flex-direction:column;gap:10px}
+.ps-screen{background:var(--lcd);border:1px solid var(--line);border-radius:14px;padding:6px;overflow:hidden}
+.ps-svg{width:100%;height:180px;display:block}
+.ps-metrics{display:flex;flex-wrap:wrap;gap:8px;font:600 13px/1.2 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}
+.ps-metrics span{flex:1 1 90px}
+.ps-ctrls{display:flex;flex-direction:column;gap:8px}
+.ps-sl{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.ps-sl input[type="range"]{width:100%;accent-color:var(--mask)}
+.wh-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.wh-cell{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);display:flex;flex-direction:column;gap:4px}
+.wh-cell strong{font-size:13px;line-height:1.2}
+.wh-cell small{font-size:11px;color:var(--soft)}
+.wh-cell.guclu{border-color:var(--good);background:var(--goodbg)}
+.wh-cell.zayif{border-color:var(--bad);background:var(--badbg)}
+.wh-cell.orta{border-color:var(--led);background:var(--sel)}
+.is-timer{font:700 18px/1 var(--mono);color:var(--mask);background:var(--bg);padding:6px 12px;border-radius:10px;border:1px solid var(--line)}
+.is-opt{width:100%;text-align:left;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px;margin-bottom:8px}
+.is-opt.sel{border-color:var(--mask);background:var(--sel);font-weight:700}
+.mini-q{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;text-align:left}
+.mini-q-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mini-q-opts button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font:700 15px/1 var(--mono)}
+.mini-q-opts button.ok{background:var(--goodbg);border-color:var(--good);color:var(--good)}
+.mini-q-opts button.no{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+
 </style>
 
 </head><body>
@@ -887,6 +940,13 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 <script src="js/units.js"></script>
 <script src="js/question-gen.js"></script>
 <script src="js/calc.js"></script>
+<script src="js/native-auth.js"></script>
+<script src="js/telemetry-bridge.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/placement.js"></script>
+<script src="js/weakness.js"></script>
+<script src="js/interview-sim.js"></script>
+<script src="js/scope-sim.js"></script>
 <script>
 // Soru kimliği konumdan gelir (ünite-ders-soru). Yeni soruyu dersin sonuna ekle, yoksa kayıtlı tekrarlar kayar.
 
@@ -1697,6 +1757,20 @@ async function gisCred(r) {
 }
 // el içine Google'ın düğmesi çizilir; done(hata | null) giriş bitince çağrılır.
 function gisButton(el, text, done) {
+  if (typeof PirilNativeAuth !== 'undefined' && PirilNativeAuth.hasNativeGoogle()) {
+    el.innerHTML = '<button type="button" class="btn" id="natgbtn">Google ile devam et</button>';
+    const nb = el.querySelector('#natgbtn');
+    if (nb) nb.onclick = async () => {
+      nb.disabled = true;
+      try {
+        const res = await PirilNativeAuth.signInGoogle();
+        if (res && res.idToken) { await gisCred({ credential: res.idToken }); if (done) done(null); }
+        else if (res && res.cancelled) { nb.disabled = false; }
+        else { if (done) done(new Error('native_fallback')); }
+      } catch (err) { nb.disabled = false; if (done) done(err); }
+    };
+    return Promise.resolve();
+  }
   gisDone = done;
   return gisLoad().then(g => {
     el.textContent = '';
@@ -2012,6 +2086,11 @@ function home() {
   ${questCard(t)}
   <div class="hello"><button class="pt" id="pt" type="button" aria-label="Pırıl'a dokun"><span class="ph"></span>${mascot(x >= G ? 'iyi' : 'normal', theme())}<span class="tfx" aria-hidden="true">${[...Array(8)].map((_, i) => `<i style="--a:${i * 45}deg"></i>`).join('')}</span><span class="tdz" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i></span></button><div><h1 tabindex="-1">${hi}</h1><p>${sub}</p></div><p class="pb" id="pb" aria-live="polite"></p></div>
   <button type="button" class="fqbtn" id="fqbtn" aria-label="Konu ve formül ara">${line24('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')}<span>Konu ve formül ara (Buck, Zener, Faz payı…)</span></button>
+  <div class="qbar" role="navigation" aria-label="Hızlı araçlar">
+    <button type="button" data-go="araclar"><span>Cep Araçları</span><small>Renk, SMD, Lab</small></button>
+    <button type="button" data-go="seviye"><span>Seviye Tespit</span><small>Ünite atla</small></button>
+    <button type="button" data-go="mulakat-sim"><span>Mülakat</span><small>Süreli sınav</small></button>
+  </div>
   ${UNITS.map((u, i) => {
     const ls = LESSONS.filter(l => l.unit === i);
     const m = MASKS[i % MASKS.length];
@@ -2089,6 +2168,12 @@ function profile() {
     }</section>`;
   })()}
   <section class="sec">${sozProfil()}</section>
+  ${(() => {
+    if (typeof PirilWeakness === 'undefined') return '';
+    const map = PirilWeakness.analyzeUnits(UNITS, LESSONS, S, t);
+    const drill = PirilWeakness.pickWeakDrill(UNITS, LESSONS, S, 6, t);
+    return `<section class="sec" aria-labelledby="h-wh"><div class="zkh"><h2 id="h-wh">12 Ünite Yetkinlik Haritası</h2><span class="rvtag">SM-2 Analiz</span></div><div class="wh-grid">${map.map(u => `<div class="wh-cell ${u.status}"><strong>U${u.unitIndex + 1} · ${esc(u.name)}</strong><small>${u.doneLessons}/${u.totalLessons} ders · Skor ${u.score}/100${u.totalLapses ? ` · ${u.totalLapses} hata` : ''}</small></div>`).join('')}</div>${drill.length ? `<button type="button" class="btn alt" id="whdrill">Zayıf Nokta Antrenmanı (${drill.length} soru)</button>` : ''}</section>`;
+  })()}
   <section class="sec" aria-labelledby="h-rz"><h2 id="h-rz">Rozetler (${got}/${BADGES.length})</h2><ul class="bdg">${BADGES.map(([n, d, f]) => `<li>${badgeSvg(f(S))}<span><b>${n}</b>${d}${f(S) ? '. Kazanıldı' : ''}</span></li>`).join('')}</ul></section>
   <section class="sec" aria-labelledby="h-sz"><h2 id="h-sz">Sözlük</h2><p class="note">Derslerdeki terim ve simgelerin kısa açıklamaları. Ders metninde noktalı çizgiyle işaretli kelimeye dokunarak da açabilirsin.</p><button class="btn alt" data-go="sozluk">Sözlüğü aç</button></section>
   </main>${navBar('profil')}`;
@@ -2105,6 +2190,7 @@ function settings() {
   <p class="note" id="remst" aria-live="polite"></p><div class="bts"><button class="btn" id="remizin" hidden>Bildirimlere izin ver</button><button class="btn alt" id="remtest" hidden>Deneme bildirimi gönder</button></div></section>
   ${FB ? '<section class="sec" aria-labelledby="h-hs"><h2 id="h-hs">Hesap</h2><div id="hesap"></div></section>' : ''}
   <section class="sec" aria-labelledby="h-nk"><h2 id="h-nk">Uygulama nasıl kullanılır?</h2><p class="note">Akımlı’nın ne olduğunu ve nasıl çalıştığını anlatan kısa tanıtım.</p><button class="btn alt" data-go="tanitim">Tanıtımı yeniden izle</button></section>
+  <section class="sec" aria-labelledby="h-gz"><h2 id="h-gz">Gizlilik ve Tanılama</h2><p class="note">Veri işleme, hesap silme ve Google Play Veri Güvenliği özeti. Tanılama raporu kişisel bilgi (PII) içermez.</p><div class="bts"><a class="btn alt" href="privacy.html" target="_blank" rel="noopener">Gizlilik Politikası</a><button type="button" class="btn alt" id="diagdown">Tanılama Raporu</button></div><p class="note" id="diagst" aria-live="polite"></p></section>
   <section class="sec" aria-labelledby="h-yd"><h2 id="h-yd">Yedek</h2><p class="note">İlerlemen yalnızca bu tarayıcıda durur. Telefon değiştirmeden ya da site verisini silmeden önce yedeğini indir.</p>${saveOk ? '' : '<p class="note err">Bu tarayıcı kayda izin vermiyor. İlerlemen sayfa kapanınca silinir.</p>'}
   <div class="bts"><button class="btn alt" id="ydown">Yedeği indir</button><button class="btn alt" id="yup">Yedeği yükle</button></div><input type="file" id="yfile" accept=".json,application/json" hidden>
   <p class="note" id="yst" aria-live="polite"></p></section></main>${navBar('ayarlar')}`;
@@ -2622,6 +2708,115 @@ function finish() {
 }
 
 /* ---------- Yönlendirme: Android geri tuşu hash geçmişiyle çalışır ---------- */
+
+/* ---------- v7 Yeni Ekranlar: Cep Araçları + Osiloskop, Seviye Tespit, Mülakat Simülasyonu ---------- */
+function openToolsView() {
+  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Geri">${ICON.x}</button><p class="kind">Cep Araçları & Canlı Lab</p></div>
+  <section class="sec"><h2>Mühendis Cep Araçları</h2><p class="note">Tamamen çevrimdışı çalışan direnç, SMD, LED, gerilim bölücü ve RC hesaplayıcıları.</p><div id="tools-mount">${typeof PirilTools !== 'undefined' ? PirilTools.renderToolsHTML() : ''}</div></section>
+  <section class="sec"><h2>Canlı Mini Osiloskop</h2><p class="note">Buck dönüştürücü, RC basamak yanıtı ve Op-Amp kırpmayı parmağınla canlı incele.</p><div id="scope-mount">${typeof PirilScope !== 'undefined' ? PirilScope.renderScopeHTML('buck') : ''}</div></section>
+  </main>`;
+  if (typeof PirilTools !== 'undefined') PirilTools.bindTools($('#tools-mount'));
+  if (typeof PirilScope !== 'undefined') PirilScope.bindScope($('#scope-mount'));
+  return focusTop();
+}
+
+function openPlacementView() {
+  const lvls = typeof PirilPlacement !== 'undefined' ? Object.values(PirilPlacement.LEVELS) : [];
+  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Geri">${ICON.x}</button><p class="kind">Seviye Tespit & Ünite Atlama</p></div>
+  <section class="sec"><h2>Başlangıç Seviyeni Seç</h2><p class="note">Temel konuları zaten biliyorsan istediğin ünitenin kilidini hemen açabilir veya 6 soruluk hızlı seviye testini çözebilirsin.</p>
+  <div class="acts">${lvls.map(lv => `<button type="button" class="btn alt gopt" data-plvl="${lv.unlockUpToUnit}"><b>${esc(lv.name)}</b><small>${esc(lv.desc)}</small></button>`).join('')}</div>
+  <button type="button" class="btn" id="plquiz">6 Soruluk Seviye Testine Başla</button>
+  <p class="note" id="plmsg" aria-live="polite"></p></section></main>`;
+  $$('[data-plvl]').forEach(b => b.onclick = () => {
+    const u = +b.dataset.plvl;
+    const added = PirilPlacement.applyUnitUnlock(S, LESSONS, u);
+    save(); buzz(12); snd('dogru');
+    $('#plmsg').textContent = u === 0 ? 'Temel seviyeden başlıyorsun.' : `${added} ders tamamlandı işaretlendi, Ünite ${u + 1} açıldı!`;
+    setTimeout(() => go('ana'), 700);
+  });
+  const pq = $('#plquiz');
+  if (pq && typeof PirilPlacement !== 'undefined') pq.onclick = () => {
+    const qs = PirilPlacement.buildPlacementQuiz(UNITS, LESSONS);
+    if (qs.length) start(qs.map(x => x.id), null, true, 'ana');
+  };
+  return focusTop();
+}
+
+let activeInterviewSession = null;
+function openInterviewSimView(topic = 'tumu') {
+  if (activeInterviewSession) { activeInterviewSession.stopTimer(); activeInterviewSession = null; }
+  const topics = typeof PirilInterview !== 'undefined' ? PirilInterview.TOPICS : ['tumu'];
+  const labels = typeof PirilInterview !== 'undefined' ? PirilInterview.TOPIC_LABELS : { tumu: 'Tümü' };
+  const pool = typeof PirilInterview !== 'undefined' ? PirilInterview.getInterviewQuestions(UNITS, LESSONS, topic, 20) : [];
+  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Geri">${ICON.x}</button><p class="kind">Savunma Sanayi Mülakat Simülasyonu</p></div>
+  <section class="sec"><h2>Gerçekçi Süreli Sınav</h2><p class="note">İpucu kapalı, süre sayaçlı mülakat simülasyonu. Sınav sonunda konu kırılımlı <b>Mülakat Karnesi</b> alırsın.</p>
+  <div class="pt-tabs">${topics.map(tk => `<button type="button" class="pt-tab${tk === topic ? ' is-active' : ''}" data-istopic="${tk}">${esc(labels[tk] || tk)}</button>`).join('')}</div>
+  <p class="note">Seçili konuda <b>${pool.length}</b> mülakat sorusu hazır.</p>
+  <div class="bts"><button type="button" class="btn" id="isstart5" ${pool.length ? '' : 'disabled'}>5 Soru · 5 Dk</button><button type="button" class="btn alt" id="isstart10" ${pool.length ? '' : 'disabled'}>10 Soru · 10 Dk</button></div></section></main>`;
+  $$('[data-istopic]').forEach(b => b.onclick = () => openInterviewSimView(b.dataset.istopic));
+  const launch = (n, dur) => {
+    const qs = PirilInterview.getInterviewQuestions(UNITS, LESSONS, topic, Math.min(n, pool.length));
+    if (!qs.length) return;
+    activeInterviewSession = PirilInterview.createSession(qs, dur);
+    renderInterviewStep();
+    activeInterviewSession.startTimer(
+      rem => { const el = $('#istimer'); if (el) el.textContent = `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`; },
+      () => renderInterviewReport()
+    );
+  };
+  if ($('#isstart5')) $('#isstart5').onclick = () => launch(5, 300);
+  if ($('#isstart10')) $('#isstart10').onclick = () => launch(10, 600);
+  return focusTop();
+}
+
+function renderInterviewStep() {
+  const ses = activeInterviewSession;
+  if (!ses || ses.finished) return renderInterviewReport();
+  const q = ses.questions[ses.currentIndex];
+  const rem = ses.getRemainingSec();
+  const timeStr = `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
+  const ans = ses.answers[q.id];
+  app.innerHTML = `<main class="scr"><div class="top"><button class="x" id="isquit" aria-label="Bitir">${ICON.x}</button><p class="kind">Soru ${ses.currentIndex + 1} / ${ses.questions.length} · ${esc(PirilInterview.TOPIC_LABELS[q.topic] || q.topic)}</p><span class="is-timer" id="istimer">${timeStr}</span></div>
+  <section class="sec"><p>${tx(q.q)}</p>
+  ${q.o ? `<div>${q.o.map((opt, idx) => `<button type="button" class="is-opt${ans && ans.selected === idx ? ' sel' : ''}" data-isopt="${idx}">${tx(opt)}</button>`).join('')}</div>`
+    : `<input class="pt-input" id="isnum" type="text" placeholder="Sayısal cevabını yaz (${escA(q.u || '')})" value="${ans ? escA(ans.selected) : ''}">`}
+  <div class="bts">
+    ${ses.currentIndex > 0 ? '<button type="button" class="btn alt" id="isprev">Önceki</button>' : ''}
+    ${ses.currentIndex < ses.questions.length - 1 ? '<button type="button" class="btn" id="isnext">Sonraki</button>' : '<button type="button" class="btn" id="isfinish">Sınavı Bitir</button>'}
+  </div></section></main>`;
+  $('#isquit').onclick = () => { ses.finish(Date.now(), true); renderInterviewReport(); };
+  $$('[data-isopt]').forEach(b => b.onclick = () => {
+    const idx = +b.dataset.isopt;
+    ses.recordAnswer(ses.currentIndex, idx, Date.now(), idx === q.a);
+    renderInterviewStep();
+  });
+  const numIn = $('#isnum');
+  if (numIn) numIn.oninput = () => {
+    const v = parseNum(numIn.value);
+    const ok = Number.isFinite(v) && Math.abs(v - q.a) <= Math.max(0.02 * Math.abs(q.a), 0.05);
+    ses.recordAnswer(ses.currentIndex, numIn.value, Date.now(), ok);
+  };
+  if ($('#isprev')) $('#isprev').onclick = () => { ses.currentIndex--; renderInterviewStep(); };
+  if ($('#isnext')) $('#isnext').onclick = () => { ses.currentIndex++; renderInterviewStep(); };
+  if ($('#isfinish')) $('#isfinish').onclick = () => { ses.finish(Date.now(), true); renderInterviewReport(); };
+}
+
+function renderInterviewReport() {
+  const ses = activeInterviewSession;
+  if (!ses) return go('ana');
+  ses.finish(Date.now(), ses.endedEarly);
+  const rep = PirilInterview.gradeSession(ses);
+  const mins = Math.floor(rep.elapsedSec / 60), secs = rep.elapsedSec % 60;
+  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Kapat">${ICON.x}</button><p class="kind">Mülakat Karnesi</p></div>
+  <section class="sec"><h2>${esc(rep.verdict)} · %${rep.scorePct}</h2>
+  <dl class="tbl"><dt>Doğru / Toplam</dt><dd>${rep.correct} / ${rep.total}</dd><dt>Kullanılan Süre</dt><dd>${mins} dk ${secs} sn</dd></dl>
+  <div class="wh-grid">${Object.values(rep.topicBreakdown).map(tb => `<div class="wh-cell ${tb.pct >= 75 ? 'guclu' : tb.pct >= 50 ? 'orta' : 'zayif'}"><strong>${esc(tb.label)}</strong><small>${tb.correct}/${tb.total} doğru (%${tb.pct})</small></div>`).join('')}</div>
+  <div class="bts"><button type="button" class="btn" id="isagain">Yeni Mülakat</button><button type="button" class="btn alt" data-go="ana">Derslere Dön</button></div></section></main>`;
+  if ($('#isagain')) $('#isagain').onclick = () => openInterviewSimView('tumu');
+  activeInterviewSession = null;
+  return focusTop();
+}
+
 function route() {
   const h = location.hash.slice(1), d = /^(ders|konu)-(.+)$/.exec(h), l = d && LESSONS.find(x => x.id === d[2]);
   if (shown) scrollMem[shown] = scrollY;
@@ -2645,11 +2840,24 @@ function route() {
   if (pz) { const ids = byZ(+pz[1]), p = shuffle(ids.length).slice(0, 8); return start(p.map(i => ids[i]), null, true); }
   C = null;
   if (h === 'sozluk') { app.innerHTML = sozluk(); bindSozluk(app); return focusTop(); }
+  if (h === 'araclar') return openToolsView();
+  if (h === 'seviye') return openPlacementView();
+  if (h === 'mulakat-sim') return openInterviewSimView();
   shown = h === 'profil' || h === 'ayarlar' ? h : h.startsWith('tekrar') ? 'tekrar' : 'ana';
   if (shown === 'ana' && pledgeTick(S, dayNum())) save(); // seri koptuysa söz biter
   app.innerHTML = { profil: profile, ayarlar: settings, tekrar: review, ana: home }[shown]();
   navInit(); gselAll(app);
-  if (shown === 'ayarlar') { bindReminder(); bindBackup(); cloudUI(); $('#hedef').onchange = e => setGoal(+e.target.value); }
+  if (shown === 'ayarlar') {
+    bindReminder(); bindBackup(); cloudUI(); $('#hedef').onchange = e => setGoal(+e.target.value);
+    const dd = $('#diagdown');
+    if (dd && typeof PirilTelemetryBridge !== 'undefined') dd.onclick = () => {
+      const rep = PirilTelemetryBridge.buildDiagnosticReport(PirilTelemetry, S);
+      const blob = new Blob([JSON.stringify(rep, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'akimli-tanilama.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      const st = $('#diagst'); if (st) st.textContent = 'PII içermeyen tanılama raporu indirildi.';
+    };
+  }
   if (shown === 'profil') {
     const bf = $('#buyfreeze');
     if (bf) bf.onclick = () => {
@@ -2660,6 +2868,11 @@ function route() {
       save();
       route();
       setTimeout(() => { const st = $('#fzst'); if (st) st.textContent = `Seri dondurma hakkı alındı (${res.total}/${res.max}). Kalan: ${S.coins} jeton.`; }, 50);
+    };
+    const whd = $('#whdrill');
+    if (whd && typeof PirilWeakness !== 'undefined') whd.onclick = () => {
+      const ids = PirilWeakness.pickWeakDrill(UNITS, LESSONS, S, 6, dayNum());
+      if (ids.length) { buzz(8); start(ids, null, true, 'profil'); }
     };
     const weak = PirilSR.weakTopics({ sr: S.sr, box: S.box, lessons: LESSONS, units: UNITS, today: dayNum(), limit: 3, maxPractice: 5 });
     $$('[data-weak-lid]').forEach(b => b.onclick = () => {
@@ -2733,13 +2946,26 @@ function welcome(step = 't') {
     'Günde ne kadar zaman ayırmak istersin? Sonra Profil’den değiştirebilirsin.',
     'Kaç günlük seri hedefi koyalım? Her gün biraz çalış, sonunda jeton kazan.'
   ][step];
-  const acts = step === 0 ? `<button class="btn" data-h="k">Ben yeniyim</button><button class="btn alt" data-h="2">Hesabım var</button>`
+  const acts = step === 0 ? `<div class="mini-q"><p><b>Hızlı Isınma (+10 XP):</b> 9 V kaynak, 1 kΩ dirençten kaç mA akım geçirir?</p><div class="mini-q-opts"><button type="button" data-mq="3">3 mA</button><button type="button" data-mq="9">9 mA</button><button type="button" data-mq="18">18 mA</button></div><p class="note" id="mqmsg" aria-live="polite">Önce 1 soru çöz, sonra istersen profilini kur.</p></div><button class="btn" data-h="k">Ben yeniyim</button><button class="btn alt" data-h="2">Hesabım var</button>`
     : step === 3 ? GOALS.map(([m, x, n]) => `<button class="btn alt gopt" data-g="${x}"><b>${m} dk</b><small>${n} · günde ${x} XP</small></button>`).join('')
     : step === 4 ? SOZLAR.map(([d, c, n]) => `<button class="btn alt gopt" data-s="${d}"><b>${d} gün</b><small>${n} · +${c} jeton</small></button>`).join('') + '<button class="btn alt" id="hsozyok">Şimdilik değil</button>'
     : (FB ? `<div class="gbtn" id="gbtn"><p class="note">Google hazırlanıyor…</p></div>` : '') + `<button class="btn alt" id="hskip">${step === 1 ? 'Hesapsız başla' : 'Şimdilik geç'}</button>`;
   app.innerHTML = `<main class="scr hos"><div class="pr">${mascot('iyi').replace('<svg ', '<svg role="img" aria-label="Pırıl" ')}</div><h1 class="bubble" tabindex="-1">${say}</h1><div class="acts">${acts}</div><p class="note" id="hmsg" aria-live="polite"></p></main>`;
   $('h1').focus({ preventScroll: true });
   $$('[data-h]').forEach(b => b.onclick = () => { buzz(8); b.dataset.h === 'k' ? karakter('hos') : welcome(+b.dataset.h); });
+  $$('[data-mq]').forEach(b => b.onclick = () => {
+    const ok = b.dataset.mq === '9';
+    b.classList.add(ok ? 'ok' : 'no');
+    const msg = $('#mqmsg');
+    if (ok) {
+      buzz(12); snd('dogru');
+      if (!S.xp) { addXp(10); save(); }
+      if (msg) msg.textContent = 'Doğru! I = V / R = 9 V / 1 kΩ = 9 mA (+10 XP kazandın). Şimdi devam edebilirsin.';
+    } else {
+      buzz(20); snd('yanlis');
+      if (msg) msg.textContent = 'İpucu: V = I · R (9 V / 1 kΩ). Bir daha dene!';
+    }
+  });
   $$('[data-g]').forEach(b => b.onclick = () => { buzz(8); setGoal(+b.dataset.g); welcome(4); });
   $$('[data-s]').forEach(b => b.onclick = () => { buzz(8); pledgeNew(+b.dataset.s); welcome(1); });
   if (step === 4) $('#hsozyok').onclick = () => { buzz(8); S.pcta = false; save(); welcome(1); };

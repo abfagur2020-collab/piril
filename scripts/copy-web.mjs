@@ -6,6 +6,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const out = path.join(root, 'www');
 const files = [
   'index.html',
+  'privacy.html',
   'sw.js',
   'manifest.webmanifest',
   'icon-192.png',
