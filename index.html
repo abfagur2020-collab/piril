@@ -1229,6 +1229,67 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
   }
 }
 
+
+/* === v2.4.1 DÜZELTMELERİ (1: Evrensel .ak-btn, 2: Tek Select, 3: Kesin 54x31 Toggle, 4: Yatay 4 Sekme Rayı) === */
+/* 1. Tüm butonları (nav hariç) tek .ak-btn Liquid Glass kütüphanesine bağla */
+.btn:not(nav button),.x:not(nav button){
+  border-radius:9999px!important;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;
+  color:var(--glass-btn-ink)!important;
+  background:var(--btn-tint,var(--glass-btn-bg))!important;
+  backdrop-filter:blur(22px) saturate(200%);-webkit-backdrop-filter:blur(22px) saturate(200%);
+  border:1px solid var(--btn-border,var(--glass-btn-border))!important;
+  box-shadow:inset 0 1px 1px var(--glass-btn-highlight)!important;
+  transform:scale(1);
+  transition:transform 320ms cubic-bezier(0.34,1.56,0.64,1),filter 320ms ease-out;
+}
+.btn:not(.alt):not(.gopt):not(nav button){
+  background:var(--led)!important;color:var(--ledink)!important;
+  border:1px solid rgba(44,31,2,0.18)!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,0.6)!important;
+}
+.ak-btn--card,.sec .acts .gopt{
+  border-radius:20px!important;padding:10px 18px!important;min-height:unset!important;
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;
+}
+.ak-btn--card:not(:disabled):active,.ak-btn--card:not(:disabled).is-pressed{
+  transform:scale(1.06)!important;filter:brightness(1.14)!important;
+  transition:transform 140ms ease-out,filter 140ms ease-out!important;
+}
+.btn:not(.ak-btn--card):not(:disabled):active,.btn:not(.ak-btn--card):not(:disabled).is-pressed,.x:not(:disabled):active,.x:not(:disabled).is-pressed{
+  transform:scale(1.10)!important;filter:brightness(1.18)!important;
+  transition:transform 140ms ease-out,filter 140ms ease-out!important;
+}
+
+/* 2. Çift açılır butonları teke indir (eski select ve eski .gsel gizli) */
+.ak-select-hidden,#hedef,#rem,.sel .gsel{display:none!important}
+.ak-toggle-hidden{display:none!important}
+
+/* 3. Kesin 54x31 Toggle & 32x25 Topuz (taşma sıfır: 3 + 32 + 16 + 3 = 54px) */
+.ak-toggle{
+  box-sizing:border-box!important;width:54px!important;height:31px!important;
+  padding:3px!important;border-radius:9999px!important;position:relative!important;
+  display:inline-block!important;flex:none!important;
+}
+.ak-toggle-thumb{
+  position:absolute!important;width:32px!important;height:25px!important;
+  border-radius:9999px!important;left:3px!important;top:3px!important;margin:0!important;
+  transform:translateX(0)!important;
+}
+.ak-toggle.is-on .ak-toggle-thumb{transform:translateX(16px)!important}
+.ak-toggle.is-held .ak-toggle-thumb{transform:translateX(0) scale(1.14,1.08)!important}
+.ak-toggle.is-on.is-held .ak-toggle-thumb{transform:translateX(16px) scale(1.14,1.08)!important}
+
+/* 4. Ana 4 Sekme Yatay Kaydırma Rayı (Orijinal Alt Nav Bar Ray Dışında) */
+.ak-swipe-vp{position:fixed;inset:0;overflow:hidden;width:100%;height:100dvh;background:var(--bg)}
+.ak-swipe-track{display:flex;width:400%;height:100%;transition:transform 320ms cubic-bezier(0.32,0.72,0,1);will-change:transform}
+.ak-swipe-track.is-dragging{transition:none}
+.ak-swipe-pane{width:25%;height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+.ak-swipe-pane>.scr{max-width:520px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
+#ak-fixed-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;pointer-events:none}
+#ak-fixed-nav>nav{pointer-events:auto}
+
 </style>
 
 </head><body>
@@ -3047,9 +3108,9 @@ function openPlacementView() {
   const lvls = typeof PirilPlacement !== 'undefined' ? Object.values(PirilPlacement.LEVELS) : [];
   app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Geri">${ICON.x}</button><p class="kind">Detaylı Seviye Tespit</p></div>
   <section class="sec"><h2>1. Hedef Alanını Seç & Testi Başlat</h2><p class="note">4 temel mühendislik alanından (Temel, Analog, Güç Elektroniği, Motor & BMS) 8 dengeli soruyla tam seviye raporunu çıkaralım.</p>
-  <div class="acts">${goals.map(g => `<button type="button" class="btn alt gopt" data-pgoal="${g.id}"><b>${esc(g.name)}</b><small>${esc(g.desc)}</small></button>`).join('')}</div></section>
+  <div class="acts">${goals.map(g => `<button type="button" class="ak-btn ak-btn--card gopt" data-pgoal="${g.id}"><b>${esc(g.name)}</b><small>${esc(g.desc)}</small></button>`).join('')}</div></section>
   <section class="sec"><h2>Veya Doğrudan Seviye Seç</h2><p class="note">Seviyeni zaten biliyorsan tek dokunuşla ilgili ünitenin kilidini açabilirsin.</p>
-  <div class="acts">${lvls.map(lv => `<button type="button" class="btn alt gopt" data-plvl="${lv.unlockUpToUnit}"><b>${esc(lv.name)}</b><small>${esc(lv.desc)}</small></button>`).join('')}</div>
+  <div class="acts">${lvls.map(lv => `<button type="button" class="ak-btn ak-btn--card gopt" data-plvl="${lv.unlockUpToUnit}"><b>${esc(lv.name)}</b><small>${esc(lv.desc)}</small></button>`).join('')}</div>
   <p class="note" id="plmsg" aria-live="polite"></p></section></main>`;
   $$('[data-pgoal]').forEach(b => b.onclick = () => {
     const qs = PirilPlacement.buildDetailedQuiz(UNITS, LESSONS, b.dataset.pgoal);
@@ -3143,7 +3204,7 @@ function openInterviewSimView(selectedTrack = 'guc', selectedLang = 'tr') {
   <section class="sec"><h2>Mülakat Dili</h2>
   <div class="pt-tabs">${langs.map(l => `<button type="button" class="pt-tab${l.id === selectedLang ? ' is-active' : ''}" data-vlang="${l.id}" ${l.active ? '' : 'disabled'}>${esc(l.label)}</button>`).join('')}</div>
   <h2>Mülakat Alanı Seç (Ücretsiz)</h2>
-  <div class="acts">${tracks.map(t => `<button type="button" class="btn ${t.id === selectedTrack ? '' : 'alt'} gopt" data-vtrack="${t.id}"><b>${esc(t.title)}</b><small>${esc(t.desc)}</small></button>`).join('')}</div>
+  <div class="acts">${tracks.map(t => `<button type="button" class="ak-btn ak-btn--card ${t.id === selectedTrack ? 'ak-btn--emerald' : ''} gopt" data-vtrack="${t.id}"><b>${esc(t.title)}</b><small>${esc(t.desc)}</small></button>`).join('')}</div>
   ${selectedTrack === 'cv' ? `<div id="cvbox" style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
     <p class="note"><b>CV'ni Yükle (.pdf, .txt, .md) veya Yapıştır:</b> CV'n cihazından dışarı gönderilmez; tamamen tarayıcında analiz edilip projelerine özel sorular üretilir.</p>
     <input type="file" id="cvfile" accept=".pdf,.txt,.md,text/plain,application/pdf">
@@ -3452,7 +3513,156 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+
+function clearFixedNav() {
+  const fn = document.getElementById('ak-fixed-nav');
+  if (fn) fn.remove();
+}
+function mountSwipeTabsV241(activeKey) {
+  const keys = ['ana', 'tekrar', 'profil', 'ayarlar'];
+  const startIdx = Math.max(0, keys.indexOf(activeKey));
+  const stripNav = s => s.replace(/<div class="navsp"[\s\S]*?<\/nav>/g, '');
+
+  app.innerHTML = `<div class="ak-swipe-vp" id="ak-svp"><div class="ak-swipe-track" id="ak-strack" style="transform:translateX(${-startIdx * 25}%)">
+    <div class="ak-swipe-pane" data-spane="ana">${stripNav(home())}</div>
+    <div class="ak-swipe-pane" data-spane="tekrar">${stripNav(review())}</div>
+    <div class="ak-swipe-pane" data-spane="profil">${stripNav(profile())}</div>
+    <div class="ak-swipe-pane" data-spane="ayarlar">${stripNav(settings())}</div>
+  </div></div>`;
+
+  // Orijinal alt navigasyon barını yatay rayın DIŞINDA body altında konumlandır (position:fixed bozulmasın)
+  clearFixedNav();
+  const host = document.createElement('div');
+  host.id = 'ak-fixed-nav';
+  host.innerHTML = navBar(keys[startIdx]).replace('<div class="navsp" aria-hidden="true"></div>', '');
+  document.body.appendChild(host);
+  navInit();
+
+  const track = $('#ak-strack'), vp = $('#ak-svp'), nav = host.querySelector('nav');
+  let curIdx = startIdx;
+
+  function goIdx(idx) {
+    idx = Math.max(0, Math.min(3, idx));
+    curIdx = idx;
+    shown = keys[curIdx];
+    track.classList.remove('is-dragging');
+    track.style.transform = `translateX(${-curIdx * 25}%)`;
+    if (nav) {
+      nav.style.setProperty('--x', curIdx);
+      nav.querySelectorAll('button').forEach((b, i) => {
+        if (i === curIdx) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
+      });
+    }
+    const h = '#' + keys[curIdx];
+    if (location.hash !== h) history.replaceState(null, '', h);
+  }
+
+  // Alt bar tıklamalarını doğrudan rayla eşleştir
+  if (nav) {
+    nav.querySelectorAll('button').forEach((b, i) => {
+      b.onclick = e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (i === curIdx) {
+          const pane = track.children[curIdx];
+          if (pane) pane.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          goIdx(i);
+        }
+      };
+    });
+  }
+
+  // Baskın yatay kaydırma (|dx| > |dy| * 1.3) + çakışma koruması
+  let swOn = false, swLocked = false, sx = 0, sy = 0, lastDx = 0;
+  vp.addEventListener('pointerdown', e => {
+    if (document.querySelector('.ak-subpage.is-open,.ak-sheet-wrap.is-open,.ak-morph-wrap.is-open')) return;
+    if (e.target && e.target.closest && e.target.closest('input,textarea,select,.ak-toggle,.ak-seg,.ps-root,.pt-root,canvas')) return;
+    swOn = true; swLocked = false; sx = e.clientX; sy = e.clientY; lastDx = 0;
+  }, { passive: true });
+  vp.addEventListener('pointermove', e => {
+    if (!swOn) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!swLocked) {
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        swLocked = true;
+        track.classList.add('is-dragging');
+      } else if (Math.abs(dy) > 12) {
+        swOn = false;
+        return;
+      } else return;
+    }
+    lastDx = dx;
+    const w = vp.offsetWidth || window.innerWidth || 390;
+    const shift = Math.max(-curIdx, Math.min(3 - curIdx, -dx / w));
+    const pos = curIdx + shift;
+    track.style.transform = `translateX(${-pos * 25}%)`;
+    if (nav) nav.style.setProperty('--x', pos.toFixed(3));
+  }, { passive: true });
+  function endSw() {
+    if (!swOn) return;
+    swOn = false;
+    if (!swLocked) return;
+    const w = vp.offsetWidth || window.innerWidth || 390;
+    let target = curIdx;
+    if (lastDx < -w * 0.22 && curIdx < 3) target = curIdx + 1;
+    else if (lastDx > w * 0.22 && curIdx > 0) target = curIdx - 1;
+    goIdx(target);
+  }
+  vp.addEventListener('pointerup', endSw, { passive: true });
+  vp.addEventListener('pointercancel', endSw, { passive: true });
+
+  // 4 sekmenin tüm mevcut olaylarını ve v2.4.0 bileşenlerini bağla
+  bindPledge(); bindSoz();
+  const pt = $('#pt'); if (pt) pt.onclick = () => ptTap(pt);
+  const fq = $('#fqbtn'); if (fq) fq.onclick = () => { buzz(8); fqOpen(); };
+  bindReminder(); bindBackup(); cloudUI();
+  const hSel = $('#hedef'); if (hSel) hSel.onchange = e => setGoal(+e.target.value);
+  const bf = $('#buyfreeze');
+  if (bf) bf.onclick = () => {
+    const res = PirilStreak.buyFreeze(S); if (!res.ok) return;
+    snd('jeton'); buzz(null, 'chest'); PirilTelemetry.track('streak_freeze_buy', { cost: res.cost, total: res.total }, S.tel);
+    save(); route();
+  };
+  const whd = $('#whdrill');
+  if (whd && typeof PirilWeakness !== 'undefined') whd.onclick = () => {
+    const ids = PirilWeakness.pickWeakDrill(UNITS, LESSONS, S, 6, dayNum());
+    if (ids.length) { buzz(8); start(ids, null, true, 'profil'); }
+  };
+  const weak = PirilSR.weakTopics({ sr: S.sr, box: S.box, lessons: LESSONS, units: UNITS, today: dayNum(), limit: 3, maxPractice: 5 });
+  $$('[data-weak-lid]').forEach(b => b.onclick = () => {
+    const item = weak.find(x => x.lid === b.dataset.weakLid);
+    if (item && item.practiceIds.length) { buzz(8); start(item.practiceIds, null, true, 'profil'); }
+  });
+  const dd = $('#diagdown');
+  if (dd && typeof PirilTelemetryBridge !== 'undefined') dd.onclick = () => {
+    const rep = PirilTelemetryBridge.buildDiagnosticReport(PirilTelemetry, S);
+    const blob = new Blob([JSON.stringify(rep, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'akimli-tanilama.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    const st = $('#diagst'); if (st) st.textContent = 'PII içermeyen tanılama raporu indirildi.';
+  };
+
+  // v2.4.0 UI Kit bağlamaları (4 sekme de DOM'da olduğundan hepsi tek seferde bağlanır!)
+  if (window.AkUI) {
+    AkUI.bindThemeCard(app);
+    if (hSel) AkUI.enhanceSelect(hSel);
+    const rSel = $('#rem'); if (rSel) AkUI.enhanceSelect(rSel);
+    $$('input.sw[type="checkbox"]').forEach(inp => AkUI.enhanceToggle(inp));
+    const vb = $('#verbtn');
+    if (vb) {
+      vb.textContent = `Akımlı • Sürüm ${window.APP_VERSION || AkUI.APP_VERSION}`;
+      vb.onclick = () => openSubPage('release-notes', { title: 'Sürüm Notları', html: AkUI.renderReleaseNotesHTML() });
+    }
+    const bm = $('#bdgmore');
+    if (bm) bm.onclick = () => openSubPage('badges-page', { title: 'Rozetler', html: AkUI.renderBadgesPageHTML(BADGES, S, badgeSvg) });
+    AkUI.observeProgressBars(app);
+  }
+}
+
 function route() {
+  clearFixedNav();
   stopVideoCallMedia();
   const h = location.hash.slice(1), d = /^(ders|konu)-(.+)$/.exec(h), l = d && LESSONS.find(x => x.id === d[2]);
   if (shown) scrollMem[shown] = scrollY;
@@ -3490,7 +3700,7 @@ function route() {
   if (h === 'mulakat-sim') return openInterviewSimView();
   shown = h === 'profil' || h === 'ayarlar' ? h : h.startsWith('tekrar') ? 'tekrar' : 'ana';
   if (shown === 'ana' && pledgeTick(S, dayNum())) save(); // seri koptuysa söz biter
-  app.innerHTML = { profil: profile, ayarlar: settings, tekrar: review, ana: home }[shown]();
+  return mountSwipeTabsV241(shown);
   navInit(); gselAll(app);
   if (shown === 'ayarlar') {
     bindReminder(); bindBackup(); cloudUI(); $('#hedef').onchange = e => setGoal(+e.target.value);
@@ -3597,8 +3807,8 @@ function welcome(step = 't') {
     'Kaç günlük seri hedefi koyalım? Her gün biraz çalış, sonunda jeton kazan.'
   ][step];
   const acts = step === 0 ? `<div class="mini-q"><p><b>Hızlı Isınma (+10 XP):</b> 9 V kaynak, 1 kΩ dirençten kaç mA akım geçirir?</p><div class="mini-q-opts"><button type="button" data-mq="3">3 mA</button><button type="button" data-mq="9">9 mA</button><button type="button" data-mq="18">18 mA</button></div><p class="note" id="mqmsg" aria-live="polite">Önce 1 soru çöz, sonra istersen profilini kur.</p></div><button class="btn" data-h="k">Ben yeniyim</button><button class="btn alt" data-h="2">Hesabım var</button>`
-    : step === 3 ? GOALS.map(([m, x, n]) => `<button class="btn alt gopt" data-g="${x}"><b>${m} dk</b><small>${n} · günde ${x} XP</small></button>`).join('')
-    : step === 4 ? SOZLAR.map(([d, c, n]) => `<button class="btn alt gopt" data-s="${d}"><b>${d} gün</b><small>${n} · +${c} jeton</small></button>`).join('') + '<button class="btn alt" id="hsozyok">Şimdilik değil</button>'
+    : step === 3 ? GOALS.map(([m, x, n]) => `<button class="ak-btn ak-btn--card gopt" data-g="${x}"><b>${m} dk</b><small>${n} · günde ${x} XP</small></button>`).join('')
+    : step === 4 ? SOZLAR.map(([d, c, n]) => `<button class="ak-btn ak-btn--card gopt" data-s="${d}"><b>${d} gün</b><small>${n} · +${c} jeton</small></button>`).join('') + '<button class="btn alt" id="hsozyok">Şimdilik değil</button>'
     : (FB ? `<div class="gbtn" id="gbtn"><p class="note">Google hazırlanıyor…</p></div>` : '') + `<button class="btn alt" id="hskip">${step === 1 ? 'Hesapsız başla' : 'Şimdilik geç'}</button>`;
   app.innerHTML = `<main class="scr hos"><div class="pr">${mascot('iyi').replace('<svg ', '<svg role="img" aria-label="Pırıl" ')}</div><h1 class="bubble" tabindex="-1">${say}</h1><div class="acts">${acts}</div><p class="note" id="hmsg" aria-live="polite"></p></main>`;
   $('h1').focus({ preventScroll: true });
