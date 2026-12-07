@@ -392,6 +392,148 @@
     return list.slice(0, lim);
   }
 
+  function renderPiril3DSVG() {
+    return [
+      '<svg class="vc-3d-svg" viewBox="0 0 260 280" role="img" aria-label="Pırıl 3D Görüntülü Mülakat Karakteri">',
+      '  <defs>',
+      '    <radialGradient id="p3dHead" cx="38%" cy="30%" r="68%">',
+      '      <stop offset="0%" stop-color="#3cd0b0"/>',
+      '      <stop offset="55%" stop-color="#197b6b"/>',
+      '      <stop offset="100%" stop-color="#0a3932"/>',
+      '    </radialGradient>',
+      '    <radialGradient id="p3dFace" cx="42%" cy="32%" r="65%">',
+      '      <stop offset="0%" stop-color="#fff3df"/>',
+      '      <stop offset="72%" stop-color="#f5d4ad"/>',
+      '      <stop offset="100%" stop-color="#d5a676"/>',
+      '    </radialGradient>',
+      '    <radialGradient id="p3dBulb" cx="40%" cy="30%" r="65%">',
+      '      <stop offset="0%" stop-color="#fff9c4"/>',
+      '      <stop offset="55%" stop-color="#f6b932"/>',
+      '      <stop offset="100%" stop-color="#c47a12"/>',
+      '    </radialGradient>',
+      '    <linearGradient id="p3dBody" x1="0" y1="0" x2="0" y2="1">',
+      '      <stop offset="0%" stop-color="#1f6f62"/>',
+      '      <stop offset="100%" stop-color="#0b2d28"/>',
+      '    </linearGradient>',
+      '    <filter id="p3dShadow" x="-20%" y="-20%" width="140%" height="140%">',
+      '      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.45"/>',
+      '    </filter>',
+      '  </defs>',
+      '  <ellipse cx="130" cy="264" rx="72" ry="12" fill="rgba(0,0,0,0.38)"/>',
+      '  <g class="vc-char-bob" filter="url(#p3dShadow)">',
+      '    <!-- Gövde & Mühendis Ceketi -->',
+      '    <path d="M52 258 C56 202 84 184 130 184 C176 184 204 202 208 258 Z" fill="url(#p3dBody)" stroke="#2b8c7b" stroke-width="2"/>',
+      '    <path d="M108 186 L130 226 L152 186 Z" fill="#eaf5ee" opacity="0.92"/>',
+      '    <path d="M124 196 L130 226 L136 196 Z" fill="#f6b932"/>',
+      '    <!-- Boyun -->',
+      '    <rect x="115" y="164" width="30" height="28" rx="12" fill="#ddb080"/>',
+      '    <!-- Üst Anten / Parlayan LED Ampul -->',
+      '    <line x1="130" y1="48" x2="130" y2="28" stroke="#d08a4a" stroke-width="5" stroke-linecap="round"/>',
+      '    <circle class="vc-bulb" cx="130" cy="20" r="13" fill="url(#p3dBulb)"/>',
+      '    <circle cx="125" cy="16" r="4" fill="#fff" opacity="0.75"/>',
+      '    <!-- Kulaklık Bandı -->',
+      '    <path d="M56 122 C56 64 204 64 204 122" fill="none" stroke="#1c2a2e" stroke-width="11" stroke-linecap="round"/>',
+      '    <!-- Kafa Kabuğu (3D Küresel Hacim) -->',
+      '    <ellipse cx="130" cy="116" rx="70" ry="68" fill="url(#p3dHead)"/>',
+      '    <ellipse cx="104" cy="78" rx="26" ry="14" fill="#fff" opacity="0.16" transform="rotate(-18 104 78)"/>',
+      '    <!-- Yüz Alanı -->',
+      '    <ellipse cx="130" cy="122" rx="56" ry="52" fill="url(#p3dFace)"/>',
+      '    <!-- Kulaklık Kapsülleri & Mikrofon Kolu -->',
+      '    <rect x="48" y="102" width="18" height="44" rx="9" fill="#182428" stroke="#6fd79a" stroke-width="2"/>',
+      '    <rect x="194" y="102" width="18" height="44" rx="9" fill="#182428" stroke="#6fd79a" stroke-width="2"/>',
+      '    <path d="M200 138 Q192 162 154 156" fill="none" stroke="#1f2f34" stroke-width="4" stroke-linecap="round"/>',
+      '    <ellipse cx="150" cy="156" rx="6" ry="4" fill="#182428" stroke="#6fd79a" stroke-width="1.4"/>',
+      '    <!-- Yanak Parlaması -->',
+      '    <ellipse cx="92" cy="134" rx="9" ry="5" fill="#f08a6c" opacity="0.32"/>',
+      '    <ellipse cx="168" cy="134" rx="9" ry="5" fill="#f08a6c" opacity="0.32"/>',
+      '    <!-- Kaşlar -->',
+      '    <path d="M92 98 Q104 92 116 98" fill="none" stroke="#12302c" stroke-width="3.2" stroke-linecap="round"/>',
+      '    <path d="M144 98 Q156 92 168 98" fill="none" stroke="#12302c" stroke-width="3.2" stroke-linecap="round"/>',
+      '    <!-- Gözler (Kırpma Animasyonlu) -->',
+      '    <g class="vc-eyes">',
+      '      <ellipse cx="105" cy="116" rx="9.5" ry="11" fill="#102724"/>',
+      '      <circle cx="108" cy="112" r="3.4" fill="#fff"/>',
+      '      <circle cx="102" cy="120" r="1.6" fill="#6fd79a"/>',
+      '      <ellipse cx="155" cy="116" rx="9.5" ry="11" fill="#102724"/>',
+      '      <circle cx="158" cy="112" r="3.4" fill="#fff"/>',
+      '      <circle cx="152" cy="120" r="1.6" fill="#6fd79a"/>',
+      '    </g>',
+      '    <!-- Canlı Ağız (Konuşurken Lip-Sync Hareketi) -->',
+      '    <g class="vc-mouth-wrap" id="vcmouth">',
+      '      <path class="vc-mouth-idle" d="M114 146 Q130 157 146 146" fill="none" stroke="#7d2c22" stroke-width="3.6" stroke-linecap="round"/>',
+      '      <ellipse class="vc-mouth-talk" cx="130" cy="149" rx="14" ry="9" fill="#7d2c22"/>',
+      '      <ellipse class="vc-mouth-tongue" cx="130" cy="153" rx="8" ry="4" fill="#e06c60"/>',
+      '    </g>',
+      '  </g>',
+      '</svg>'
+    ].join('');
+  }
+
+  function playRingtone(durationMs) {
+    var win = root && root.window ? root.window : (typeof window !== 'undefined' ? window : null);
+    var Ctx = win && (win.AudioContext || win.webkitAudioContext);
+    if (!Ctx) return function () {};
+    var stopped = false;
+    var ctx = null;
+    try {
+      ctx = new Ctx();
+      var playBurst = function (offsetSec) {
+        if (stopped || !ctx) return;
+        var o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+        o1.type = 'sine'; o2.type = 'sine';
+        o1.frequency.value = 440; o2.frequency.value = 480;
+        g.gain.setValueAtTime(0.0001, ctx.currentTime + offsetSec);
+        g.gain.exponentialRampToValueAtTime(0.07, ctx.currentTime + offsetSec + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + offsetSec + 0.72);
+        o1.connect(g); o2.connect(g); g.connect(ctx.destination);
+        o1.start(ctx.currentTime + offsetSec); o2.start(ctx.currentTime + offsetSec);
+        o1.stop(ctx.currentTime + offsetSec + 0.75); o2.stop(ctx.currentTime + offsetSec + 0.75);
+      };
+      playBurst(0.05);
+      if ((durationMs || 2500) >= 1600) playBurst(1.25);
+    } catch (_) {}
+    return function stopRing() {
+      stopped = true;
+      if (ctx && typeof ctx.close === 'function') { try { ctx.close(); } catch (_) {} }
+    };
+  }
+
+  function startContinuousListening(onUpdate, onError, onEnd, lang) {
+    var win = root && root.window ? root.window : (typeof window !== 'undefined' ? window : null);
+    var SR = win && (win.SpeechRecognition || win.webkitSpeechRecognition);
+    if (!SR) return { supported: false, stop: function () {}, getText: function () { return ''; } };
+    var finalText = '', interimText = '', active = true;
+    try {
+      var rec = new SR();
+      rec.lang = lang || 'tr-TR';
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      rec.onresult = function (e) {
+        interimText = '';
+        for (var i = e.resultIndex; i < e.results.length; i++) {
+          var t = e.results[i][0] ? e.results[i][0].transcript : '';
+          if (e.results[i].isFinal) finalText += (finalText ? ' ' : '') + t.trim();
+          else interimText += t;
+        }
+        var combined = (finalText + (interimText ? ' ' + interimText : '')).trim();
+        if (onUpdate) onUpdate(combined, finalText.trim());
+      };
+      rec.onerror = function (e) { if (onError) onError(e && e.error ? e.error : 'error'); };
+      rec.onend = function () { active = false; if (onEnd) onEnd((finalText + ' ' + interimText).trim()); };
+      rec.start();
+      return {
+        supported: true,
+        isActive: function () { return active; },
+        getText: function () { return (finalText + ' ' + interimText).trim(); },
+        stop: function () { active = false; try { rec.stop(); } catch (_) {} }
+      };
+    } catch (_) {
+      return { supported: false, stop: function () {}, getText: function () { return ''; } };
+    }
+  }
+
+
   return {
     LANGUAGES: LANGUAGES,
     TRACKS: TRACKS,
@@ -400,6 +542,9 @@
     getTrackQuestions: getTrackQuestions,
     speakQuestion: speakQuestion,
     stopSpeaking: stopSpeaking,
-    startListening: startListening
+    startListening: startListening,
+    startContinuousListening: startContinuousListening,
+    renderPiril3DSVG: renderPiril3DSVG,
+    playRingtone: playRingtone
   };
 }));

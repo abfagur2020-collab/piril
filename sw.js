@@ -1,5 +1,5 @@
 // Sayfa ağdan önce denenir (3 sn), olmazsa önbellekten açılır; internet varken her açılış en yeni sürümdür.
-const CACHE = 'piril-v8-video';
+const CACHE = 'piril-v9-call';
 const FILES = [
   './',
   './manifest.webmanifest',

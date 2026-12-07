@@ -449,27 +449,99 @@
     return { analysis: analysis, questions: out };
   }
 
-  function evaluateTextAnswer(question, userAnswer) {
-    var normAns = normalizeText(userAnswer || '');
-    var kws = Array.isArray(question && question.keywords) ? question.keywords : [];
-    if (!normAns || !kws.length) {
-      return { score: 0, matchedKeywords: [], missingKeywords: kws.slice(), feedback: 'Cevap çok kısa veya boş; temel mühendislik nedenini belirtmelisin.' };
+  var TR_STOP = {
+    ve:1, veya:1, ile:1, icin:1, bir:1, bu:1, su:1, o:1, da:1, de:1, ki:1, mi:1, mu:1,
+    gibi:1, olarak:1, daha:1, cok:1, az:1, her:1, tum:1, en:1, ne:1, nasil:1, neden:1,
+    ama:1, fakat:1, ancak:1, ise:1, ya:1, hem:1, sadece:1, yalnizca:1, zaman:1, aninda:1,
+    olan:1, olur:1, edilir:1, yapar:1, eder:1, gore:1, uzerinde:1, icinde:1, arasinda:1
+  };
+
+  function tokenizeRoots(text) {
+    var norm = normalizeText(text);
+    if (!norm) return [];
+    var parts = norm.split(' '), out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var w = parts[i];
+      if (w.length < 3 || TR_STOP[w]) continue;
+      // Türkçe ek toleransı: 5+ harfli kelimelerde ilk 5 harf kök yaklaşımı
+      out.push(w.length >= 6 ? w.slice(0, 5) : w);
     }
+    return out;
+  }
+
+  function keywordMatches(normAns, ansRoots, kw) {
+    var nkw = normalizeText(kw);
+    if (!nkw) return false;
+    if (normAns.indexOf(nkw) !== -1) return true;
+    var kwParts = nkw.split(' ').filter(function (x) { return x.length >= 2; });
+    if (!kwParts.length) return false;
+    var hit = 0;
+    for (var i = 0; i < kwParts.length; i++) {
+      var kp = kwParts[i];
+      var root = kp.length >= 6 ? kp.slice(0, 5) : kp;
+      if (normAns.indexOf(root) !== -1 || ansRoots.indexOf(root) !== -1) hit++;
+    }
+    return hit >= Math.ceil(kwParts.length * 0.65);
+  }
+
+  function evaluateTextAnswer(question, userAnswer) {
+    var raw = String(userAnswer || '').trim();
+    var normAns = normalizeText(raw);
+    var kws = Array.isArray(question && question.keywords) ? question.keywords : [];
+    if (!normAns) {
+      return {
+        score: 0, keywordScore: 0, modelOverlapScore: 0, depthScore: 0,
+        matchedKeywords: [], missingKeywords: kws.slice(),
+        feedback: 'Henüz bir cevap alınmadı. Mikrofona basıp kısa bir açıklama söyleyebilirsin.'
+      };
+    }
+
+    var ansRoots = tokenizeRoots(raw);
     var matched = [], missing = [];
     for (var i = 0; i < kws.length; i++) {
-      var nkw = normalizeText(kws[i]);
-      if (nkw && normAns.indexOf(nkw) !== -1) matched.push(kws[i]);
+      if (keywordMatches(normAns, ansRoots, kws[i])) matched.push(kws[i]);
       else missing.push(kws[i]);
     }
-    // Savunma mülakatında 3-4 anahtar kavramı doğru kullanmak tam puana yakın kabul edilir
-    var target = Math.min(kws.length, 4);
-    var score = Math.min(100, Math.round((matched.length / Math.max(1, target)) * 100));
-    var feedback = score >= 75
-      ? 'Güçlü teknik açıklama! Kritik kavramlara doğrudan değindin.'
-      : score >= 40
-        ? 'Doğru yöndesin; şu kavramları da eklersen cevabın çok daha net olur: ' + missing.slice(0, 3).join(', ') + '.'
-        : 'Temel mekanizma eksik kaldı. Özellikle şu noktalara odaklan: ' + missing.slice(0, 3).join(', ') + '.';
-    return { score: score, matchedKeywords: matched, missingKeywords: missing, feedback: feedback };
+
+    // 1) Kritik teknik kavram skoru (%55 ağırlık)
+    var kwTarget = Math.min(kws.length || 1, 4);
+    var keywordScore = kws.length ? Math.min(100, Math.round((matched.length / kwTarget) * 100)) : 50;
+
+    // 2) Ana cevap (modelAnswer) anlamsal kelime örtüşmesi (%30 ağırlık)
+    var modelRoots = tokenizeRoots(question && question.modelAnswer ? question.modelAnswer : '');
+    var uniqueModel = [], seenM = {};
+    for (var m = 0; m < modelRoots.length; m++) {
+      if (!seenM[modelRoots[m]]) { seenM[modelRoots[m]] = true; uniqueModel.push(modelRoots[m]); }
+    }
+    var overlap = 0;
+    for (var u = 0; u < uniqueModel.length; u++) {
+      if (ansRoots.indexOf(uniqueModel[u]) !== -1 || normAns.indexOf(uniqueModel[u]) !== -1) overlap++;
+    }
+    var modelOverlapScore = uniqueModel.length
+      ? Math.min(100, Math.round((overlap / Math.max(4, Math.min(uniqueModel.length, 10))) * 100))
+      : keywordScore;
+
+    // 3) Mühendislik açıklama derinliği / neden-sonuç bağı (%15 ağırlık)
+    var wordCount = normAns.split(' ').filter(Boolean).length;
+    var hasReason = /(cunku|nedeni|sebep|dolayi|artar|azalir|duser|yuksel|onler|korur|saglar|bozul|yanar|keser|sarj|bosal|doyum)/.test(normAns);
+    var depthScore = Math.min(100, (wordCount >= 8 ? 60 : wordCount * 7) + (hasReason ? 40 : 0));
+
+    var score = Math.min(100, Math.round(keywordScore * 0.55 + modelOverlapScore * 0.30 + depthScore * 0.15));
+    var feedback = score >= 80
+      ? 'Çok güçlü cevap! Ana mühendislik mantığını ve kritik kavramları net biçimde yakaladın.'
+      : score >= 55
+        ? 'Doğru yaklaşımdasın (%' + score + ' yakınlık). Şu kavramları da vurgularsan tam puan olur: ' + missing.slice(0, 3).join(', ') + '.'
+        : 'Ana cevaba yakınlık düşük (%' + score + '). Özellikle şu noktalara odaklan: ' + missing.slice(0, 3).join(', ') + '.';
+
+    return {
+      score: score,
+      keywordScore: keywordScore,
+      modelOverlapScore: modelOverlapScore,
+      depthScore: depthScore,
+      matchedKeywords: matched,
+      missingKeywords: missing,
+      feedback: feedback
+    };
   }
 
   return {
