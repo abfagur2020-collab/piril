@@ -1,5 +1,5 @@
 // Sayfa ağdan önce denenir (3 sn), olmazsa önbellekten açılır; internet varken her açılış en yeni sürümdür.
-const CACHE = 'piril-w2w3-v3';
+const CACHE = 'piril-w2w3-v4';
 const FILES = [
   './',
   './manifest.webmanifest',
@@ -13,7 +13,10 @@ const FILES = [
   './js/streak.js',
   './js/reminders.js',
   './js/telemetry.js',
-  './js/question-gen.js'
+  './js/circuits.js',
+  './js/units.js',
+  './js/question-gen.js',
+  './js/calc.js'
 ];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('piril-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
