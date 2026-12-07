@@ -56,7 +56,7 @@ sub{font-size:.72em;line-height:0}
 .scr>.sec+.sec{margin-top:4px}
 /* Ayar/hesap düğmeleri: iOS hap, aralarında 10 px; basınca hafifçe küçülür (3B gölgeli marka düğmesi değil). */
 .bts{display:grid;gap:10px}
-.bts:not(:has(.btn:not([hidden]))){display:none}
+.bts:not(:has(.btn:not([hidden]),.ak-btn:not([hidden]))){display:none}
 .bts .btn{border-radius:999px;box-shadow:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1),opacity .2s}
 .bts .btn:active:not([disabled]){transform:scale(.97)}
 
@@ -1072,7 +1072,7 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 
 /* Özellik 1: .ak-btn Hap Buton Kütüphanesi (Seçim kartları .gopt ve tab bar hariç) */
 .ak-btn{
-  border-radius:9999px;
+  border-radius:9999px!important;
   touch-action:manipulation;
   -webkit-tap-highlight-color:transparent;
   user-select:none;-webkit-user-select:none;
@@ -1294,7 +1294,7 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 
 </head><body>
 <div id="app"></div>
-<script src="js/ui-kit.js" defer></script>
+<script src="js/ui-kit.js"></script>
 <script src="js/offline-sync.js"></script>
 <script src="js/haptics.js"></script>
 <script src="js/spaced-rep.js"></script>
@@ -2574,7 +2574,7 @@ function settings() {
   <section class="sec" aria-labelledby="h-gz"><h2 id="h-gz">Gizlilik ve Tanılama</h2><p class="note">Veri işleme, hesap silme ve Google Play Veri Güvenliği özeti. Tanılama raporu kişisel bilgi (PII) içermez.</p><div class="bts"><a class="btn alt" href="privacy.html" target="_blank" rel="noopener">Gizlilik Politikası</a><button type="button" class="btn alt" id="diagdown">Tanılama Raporu</button></div><p class="note" id="diagst" aria-live="polite"></p></section>
   <section class="sec" aria-labelledby="h-yd"><h2 id="h-yd">Yedek</h2><p class="note">İlerlemen yalnızca bu tarayıcıda durur. Telefon değiştirmeden ya da site verisini silmeden önce yedeğini indir.</p>${saveOk ? '' : '<p class="note err">Bu tarayıcı kayda izin vermiyor. İlerlemen sayfa kapanınca silinir.</p>'}
   <div class="bts"><button class="ak-btn ak-btn--md" id="ydown">Yedeği indir</button><button class="ak-btn ak-btn--md" id="yup">Yedeği yükle</button></div><input type="file" id="yfile" accept=".json,application/json" hidden>
-  <p class="note" id="yst" aria-live="polite"></p></section><div class="ak-ver-row"><button type="button" class="ak-btn ak-btn--sm" id="verbtn"></button></div></main>${navBar('ayarlar')}`;
+  <p class="note" id="yst" aria-live="polite"></p></section><div class="ak-ver-row"><button type="button" class="ak-btn ak-btn--sm" id="verbtn">${window.APP_VERSION ? `Akımlı • Sürüm ${window.APP_VERSION}` : ''}</button></div></main>${navBar('ayarlar')}`;
 }
 
 function bindReminder() {
@@ -3485,12 +3485,21 @@ function applyV24Enhancements() {
     const vb = $('#verbtn');
     if (vb) {
       vb.textContent = `Akımlı • Sürüm ${window.APP_VERSION || AkUI.APP_VERSION}`;
-      vb.onclick = () => openSubPage('release-notes', { title: 'Sürüm Notları', html: AkUI.renderReleaseNotesHTML() });
+      vb.onclick = e => { e.stopPropagation(); openSubPage('release-notes', { title: 'Sürüm Notları', html: AkUI.renderReleaseNotesHTML() }); };
     }
   }
   if (shown === 'profil') {
+    $$('[data-go="sozluk"]').forEach(sb => {
+      sb.onclick = e => {
+        e.preventDefault(); e.stopPropagation();
+        const tmp = document.createElement('div'); tmp.innerHTML = sozluk();
+        const m = tmp.querySelector('main');
+        if (m) { const tb = m.querySelector('.top'); if (tb) tb.remove(); }
+        openSubPage('sozluk-page', { title: 'Sözlük', html: m ? m.innerHTML : sozluk(), onMount: el => bindSozluk(el) });
+      };
+    });
     const bm = $('#bdgmore');
-    if (bm) bm.onclick = () => openSubPage('badges-page', { title: 'Rozetler', html: AkUI.renderBadgesPageHTML(BADGES, S, badgeSvg) });
+    if (bm) bm.onclick = e => { e.stopPropagation(); openSubPage('badges-page', { title: 'Rozetler', html: AkUI.renderBadgesPageHTML(BADGES, S, badgeSvg) }); };
   }
   if (shown === 'ana') {
     AkUI.observeProgressBars(app);
@@ -3653,15 +3662,16 @@ function mountSwipeTabsV241(activeKey) {
     const vb = $('#verbtn');
     if (vb) {
       vb.textContent = `Akımlı • Sürüm ${window.APP_VERSION || AkUI.APP_VERSION}`;
-      vb.onclick = () => openSubPage('release-notes', { title: 'Sürüm Notları', html: AkUI.renderReleaseNotesHTML() });
+      vb.onclick = e => { e.stopPropagation(); openSubPage('release-notes', { title: 'Sürüm Notları', html: AkUI.renderReleaseNotesHTML() }); };
     }
     const bm = $('#bdgmore');
-    if (bm) bm.onclick = () => openSubPage('badges-page', { title: 'Rozetler', html: AkUI.renderBadgesPageHTML(BADGES, S, badgeSvg) });
+    if (bm) bm.onclick = e => { e.stopPropagation(); openSubPage('badges-page', { title: 'Rozetler', html: AkUI.renderBadgesPageHTML(BADGES, S, badgeSvg) }); };
     AkUI.observeProgressBars(app);
   }
 }
 
 function route() {
+  if (window.AkUI && AkUI.closeAllOverlays) AkUI.closeAllOverlays();
   clearFixedNav();
   stopVideoCallMedia();
   const h = location.hash.slice(1), d = /^(ders|konu)-(.+)$/.exec(h), l = d && LESSONS.find(x => x.id === d[2]);
