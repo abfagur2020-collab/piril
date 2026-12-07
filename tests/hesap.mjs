@@ -62,7 +62,7 @@ try {
   const small = await page.$$eval('#hs .hk', bs => bs.filter(b => { const r = b.getBoundingClientRect(); return r.height < 44 || r.width < 44; }).map(b => b.dataset.k));
   assert.deepEqual(small, [], 'tuşlar ≥ 44 px');
   assert.equal(await page.locator('#hsr').getAttribute('aria-live'), 'polite');
-  for (const [k, l] of [['∥', 'paralel'], ['e', 'çarpı on üzeri'], ['⌫', 'sil'], ['√', 'karekök']]) assert.equal(await page.locator(`#hs [data-k="${k}"]`).getAttribute('aria-label'), l);
+  for (const [k, l] of [['∥', 'paralel'], ['e', 'çarpı on üzeri'], ['^', 'üssü'], ['⌫', 'sil'], ['√', 'karekök']]) assert.equal(await page.locator(`#hs [data-k="${k}"]`).getAttribute('aria-label'), l);
 
   const press = async ks => { for (const k of ks) await page.click(`#hs [data-k="${k}"]`); };
   await press(['6', 'k', '∥', '3', 'k']);
@@ -104,6 +104,21 @@ try {
   assert.equal(await page.textContent('#hse'), '4056');
   await page.click('#hse [data-i="0"]', { position: { x: 1, y: 5 } }); assert.equal(await page.evaluate(() => HS.c), 0);
   await page.keyboard.press('ArrowRight'); assert.equal(await page.evaluate(() => HS.c), 1);
+  await press(['C', '^']); assert.equal(await page.textContent('#hse'), '0', 'taban yokken üs açılmaz');
+  await press(['C', '2', '^']); assert.equal(await page.textContent('#hse sup .ph'), 'n', 'boş üs yer tutucusu');
+  await press(['5', '=']); assert.equal(await page.textContent('#hsr'), '= 32');
+  assert.equal(await page.textContent('#hse sup'), '5', 'üs gösterimi');
+  await press(['C', '2', '^', '3', '^', '=']); assert.equal(await page.textContent('#hsr'), '= 8', 'üs içinde iç içe üs yoksayılır');
+  await press(['C', '2', '^', '−', '3', '=']); assert.equal(await page.textContent('#hsr'), '= 0,125', 'negatif üs');
+  await press(['C', '4', '^', '0', ',', '5', '=']); assert.equal(await page.textContent('#hsr'), '= 2', 'ondalık üs');
+  await press(['C', '2', '^', '(', '1', '+', '2', ')', 'rt', '×', '3', '=']); assert.equal(await page.textContent('#hsr'), '= 24', 'üs içinde parantez');
+  await press(['C', '2', '^', '√', '9', '=']); assert.equal(await page.textContent('#hsr'), '= 8', 'üs içinde karekök');
+  await press(['C', '2', '^', '3', '+', '1', '=']); assert.equal(await page.textContent('#hsr'), '= 9', 'operatör üsten çıkar');
+  await press(['^', '2', '=']); assert.equal(await page.textContent('#hsr'), '= 81', 'sonuçtan üs zincirleme');
+  await press(['C', '2', '^', '5', '⌫', '⌫']); assert.equal(await page.textContent('#hse'), '2', 'silme boş üssü söker');
+  for (const k of ['Delete', '3', '^', '4', 'Enter']) await page.keyboard.press(k);
+  assert.equal(await page.textContent('#hsr'), '= 81', 'klavye ^ üs alma');
+  assert.equal(await page.textContent('#hsh .hhi:first-child sup'), '4', 'geçmişte üs gösterimi');
   await press(['C', '1', '6', 'inv', '=']); assert.equal(await page.textContent('#hsr'), '= 0,0625');
   await press(['C', '2', '²', '+', '√', '9', '=']); assert.equal(await page.textContent('#hsr'), '= 7');
   // Klavye (panel açıkken)
