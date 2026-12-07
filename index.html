@@ -872,6 +872,7 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 .upbar[hidden]{display:none}
 .upbar span{font:700 14px/1.3 var(--disp);color:var(--ink)}
 .upbar .upbtn{width:auto;min-height:44px;min-width:88px;padding:8px 18px;border-radius:999px;font-size:14px;flex-shrink:0}
+.pcblock{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.28);color:#fff;font-size:13px;line-height:1.45;font-weight:600}
 </style>
 
 </head><body>
@@ -1977,8 +1978,14 @@ function gselClose(back = true) {
   };
   addEventListener('touchend', end); addEventListener('touchcancel', end);
 })();
-// Üniteler açık; ünite içinde dersler sırayla açılır.
-const unlocked = l => { if (l.op) return true; const j = +l.id.split('-')[1]; return j === 1 || `${l.unit + 1}-${j - 1}` in S.done; };
+// Üniteler açık; ünite içinde dersler sırayla açılır. Sınav/mülakat ünitesi (l.op) eğitimlerin en az %50'si bitince açılır.
+const examReq = () => {
+  const edu = LESSONS.filter(x => !x.op);
+  const done = edu.filter(x => x.id in S.done).length;
+  const need = Math.ceil(edu.length * 0.5);
+  return { done, total: edu.length, need, pct: edu.length ? Math.floor(done * 100 / edu.length) : 100, ok: done >= need };
+};
+const unlocked = l => { if (l.op) return examReq().ok; const j = +l.id.split('-')[1]; return j === 1 || `${l.unit + 1}-${j - 1}` in S.done; };
 
 // Pedler sırayla x = 32 ve 88'e, 96 px arayla dizilir.
 const roadPath = n => { let d = 'M32 48'; for (let k = 1; k < n; k++) d += `V${96 * k - 24}L${k % 2 ? 88 : 32} ${96 * k + 32}V${96 * k + 48}`; return d; };
@@ -2008,11 +2015,12 @@ function home() {
   ${UNITS.map((u, i) => {
     const ls = LESSONS.filter(l => l.unit === i);
     const m = MASKS[i % MASKS.length];
-    return `<section class="pcb" style="--mask:${m};--mask2:${dark(m)}"><header><b aria-hidden="true">U${i + 1}</b><h2>${u.name}</h2><small>${ls.filter(l => l.id in S.done).length}/${ls.length}</small></header>
+    const ex = u.open ? examReq() : null;
+    return `<section class="pcb" style="--mask:${m};--mask2:${dark(m)}"><header><b aria-hidden="true">U${i + 1}</b><h2>${u.name}</h2><small>${ls.filter(l => l.id in S.done).length}/${ls.length}</small></header>${ex && !ex.ok ? `<p class="pcblock">Kilitli · Açmak için eğitimlerin en az %50’sini tamamla (${ex.done}/${ex.need} ders · %${ex.pct})</p>` : ''}
     <div class="road"><svg viewBox="0 0 150 ${96 * ls.length}" height="${96 * ls.length}" aria-hidden="true"><path d="${roadPath(ls.length)}" fill="none" stroke="var(--copper)" stroke-width="7" stroke-linejoin="round"/></svg>
     ${ls.map((l, j) => {
       const done = l.id in S.done, open = unlocked(l);
-      return `<button class="node ${done ? 'done' : nx === l ? 'next' : ''}" data-go="${l.k ? 'konu' : 'ders'}-${l.id}" ${open ? '' : 'disabled'}><span class="pad"><i>${j + 1}</i></span><em><strong>${l.name}</strong><small>${done ? `En iyi ${S.done[l.id]}/${l.qs.length}` : open ? `${zTag(l.z)} · ${l.qs.length} soru` : `${zTag(l.z)} · önceki dersi bitir`}</small></em></button>`;
+      return `<button class="node ${done ? 'done' : nx === l ? 'next' : ''}" data-go="${l.k ? 'konu' : 'ders'}-${l.id}" ${open ? '' : 'disabled'}><span class="pad"><i>${j + 1}</i></span><em><strong>${l.name}</strong><small>${done ? `En iyi ${S.done[l.id]}/${l.qs.length}` : open ? `${zTag(l.z)} · ${l.qs.length} soru` : l.op ? `${zTag(l.z)} · %50 eğitimle açılır` : `${zTag(l.z)} · önceki dersi bitir`}</small></em></button>`;
     }).join('')}</div></section>`;
   }).join('')}</main>${navBar('ana')}`;
 }
@@ -2256,7 +2264,7 @@ function fqJump(lid, cardIdx) {
 function fqOpen() {
   fqClose(false);
   fqBack = document.activeElement;
-  const items = fqIndex();
+  const items = fqIndex().filter(it => { const l = LESSONS.find(x => x.id === it.lid); return !l?.op || unlocked(l); });
   const o = document.createElement('div');
   o.id = 'fqo'; o.className = 'szo'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Konu ve formül ara');
   o.innerHTML = `<main class="scr"><div class="top"><button type="button" class="x" id="fqx" aria-label="Kapat">${ICON.x}</button><p class="kind">${items.length} konu ve formül</p></div><h1 tabindex="-1">Konu &amp; formül ara</h1>
@@ -2629,7 +2637,7 @@ function route() {
   // Pedden ya da "Sorulara başla"dan gelindiyse önce "Hazır mısın?" sahnesi; adresle açılış ve tekrar/antrenman doğrudan başlar.
   const r = rdy; rdy = null;
   const rf = /^ref-(\d+-\d+)(?:-(\d+))?$/.exec(h);
-  if (rf) { const rl = LESSONS.find(x => x.id === rf[1]); if (rl && rl.k) return intro(rl, rf[2] ? +rf[2] : -1, !unlocked(rl)); }
+  if (rf) { const rl = LESSONS.find(x => x.id === rf[1]); if (rl && rl.k && (!rl.op || unlocked(rl))) return intro(rl, rf[2] ? +rf[2] : -1, !unlocked(rl)); }
   if (l && unlocked(l)) { if (d[1] === 'konu' && l.k) { const fi = fqFocus && fqFocus.lid === l.id ? fqFocus.cardIdx : -1; fqFocus = null; return intro(l, fi, false); } const ids = PirilQGen.shuffleLesson(l.qs.map((_, i) => `${l.id}-${i + 1}`), l.id); return r === l.id ? ready(l, ids) : start(ids, l.id); }
   const due = dueIds(S, dayNum());
   if (h === 'tekrar-coz' && due.length) return start(due, null);

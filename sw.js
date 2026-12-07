@@ -1,5 +1,5 @@
 // Sayfa ağdan önce denenir (3 sn), olmazsa önbellekten açılır; internet varken her açılış en yeni sürümdür.
-const CACHE = 'piril-w2w3-v5';
+const CACHE = 'piril-w2w3-v6';
 const FILES = [
   './',
   './manifest.webmanifest',

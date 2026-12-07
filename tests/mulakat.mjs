@@ -10,11 +10,35 @@ const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 await page.addInitScript(() => localStorage.setItem('piril-hos', '1')); // hoş geldin ekranı tests/hos.mjs'te
 page.on('console', m => m.type() === 'error' && errs.push(m.text())); page.on('pageerror', e => errs.push(e.message));
 await page.goto(url);
-const u = await page.evaluate(() => { const i = UNITS.findIndex(u => u.name === 'Savunma Sanayi Mülakat'); return { i: i + 1, n: UNITS[i].lessons.map(l => l.qs.length), last: i === UNITS.length - 1 }; });
+const u = await page.evaluate(() => { const i = UNITS.findIndex(u => u.name === 'Savunma Sanayi Mülakat'); return { i: i + 1, n: UNITS[i].lessons.map(l => l.qs.length), last: i === UNITS.length - 1, edu: LESSONS.filter(l => !l.op).map(l => l.id) }; });
 ok(u.i > 0 && u.last, 'Mülakat ünitesi en sonda');
 ok(u.n.reduce((a, b) => a + b, 0) === 20, '20 soru');
+const need = Math.ceil(u.edu.length * 0.5);
+// %50 altı eğitim tamamlandığında (0 ve %50'nin 1 altı) 4 ders de kilitli
+const locked0 = await page.$$eval(`.node[data-go^="konu-${u.i}-"]`, b => b.map(x => x.disabled));
+ok(locked0.length === 4 && locked0.every(Boolean), '0 eğitimde dört mülakat dersi de kilitli');
+ok(/%50/.test(await page.textContent('.pcblock')), 'kilit açıklaması %50 koşulunu gösterir');
+await page.evaluate(id => location.hash = 'konu-' + id, `${u.i}-1`);
+await page.waitForSelector('.pcblock');
+ok(!(await page.locator('.kart').count()), 'kilitliyken hash ile mülakat konusuna girilmez');
+
+await page.evaluate(({ ids, count }) => {
+  S.done = Object.fromEntries(ids.slice(0, count).map(id => [id, 1]));
+  save(); location.hash = 'ana'; route();
+}, { ids: u.edu, count: need - 1 });
+await page.waitForSelector('.pcblock');
+const lockedBelow = await page.$$eval(`.node[data-go^="konu-${u.i}-"]`, b => b.map(x => x.disabled));
+ok(lockedBelow.length === 4 && lockedBelow.every(Boolean), `${need - 1}/${u.edu.length} (%50 altı) iken hâlâ kilitli`);
+
+// %50 tamamlanınca (need/total) dört ders de açılır
+await page.evaluate(({ ids, count }) => {
+  S.done = Object.fromEntries(ids.slice(0, count).map(id => [id, 1]));
+  save(); route();
+}, { ids: u.edu, count: need });
+await page.waitForFunction(i => [...document.querySelectorAll(`.node[data-go^="konu-${i}-"]`)].every(b => !b.disabled), u.i);
+ok(!(await page.locator('.pcblock').count()), '%50 tamamlanınca kilit mesajı kalkar');
 const btns = await page.$$eval(`.node[data-go^="konu-${u.i}-"]`, b => b.map(x => !x.disabled));
-ok(btns.length === 4 && btns.every(Boolean), 'dört ders de açık');
+ok(btns.length === 4 && btns.every(Boolean), `${need}/${u.edu.length} (%50) ile dört ders de açık`);
 let no = 0;
 for (let l = 1; l <= u.n.length; l++) {
   await page.evaluate(id => location.hash = 'konu-' + id, `${u.i}-${l}`); await page.waitForSelector('.kart');
