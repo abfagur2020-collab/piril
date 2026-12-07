@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Akımlı</string>
+    <string name="title_activity_main">Akımlı</string>
+    <string name="package_name">com.akimli.piril</string>
+    <string name="custom_url_scheme">com.akimli.piril</string>
+</resources>

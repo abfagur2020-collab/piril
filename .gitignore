@@ -1,0 +1,13 @@
+node_modules/
+www/
+*.log
+.DS_Store
+Thumbs.db
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/captures/
+android/.idea/
+android/*.iml
+android/app/src/main/assets/public/

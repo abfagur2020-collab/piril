@@ -344,4 +344,18 @@ const Telemetry = require('../js/telemetry.js');
   console.log('ok  telemetry & error tracking birim testleri');
 }
 
+// 7. Capacitor Android kabuğu ve eklenti yapılandırma tutarlılığı
+{
+  const capCfg = JSON.parse(fs.readFileSync(new URL('../capacitor.config.json', import.meta.url), 'utf8'));
+  const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const manifest = fs.readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
+  assert.equal(capCfg.appId, 'com.akimli.piril');
+  assert.equal(capCfg.webDir, 'www');
+  assert.equal(capCfg.server?.androidScheme, 'https');
+  assert.ok(pkg.dependencies['@capacitor/android'] && pkg.dependencies['@capacitor/haptics'] && pkg.dependencies['@capacitor/local-notifications']);
+  assert.match(manifest, /android\.permission\.VIBRATE/);
+  assert.match(manifest, /android\.permission\.POST_NOTIFICATIONS/);
+  console.log('ok  Capacitor Android yapılandırma birim testleri');
+}
+
 console.log('Hepsi geçti');

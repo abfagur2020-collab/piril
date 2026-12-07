@@ -1,0 +1,13 @@
+{
+  "appId": "com.akimli.piril",
+  "appName": "Akımlı",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#C86428"
+    }
+  }
+}
