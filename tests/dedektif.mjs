@@ -36,12 +36,11 @@ for (const [ans, a, re] of cases) {
   ok(re.test(r), `clue(${JSON.stringify(ans)}, ${a}) -> ${JSON.stringify(r)}`);
 }
 
-// 2. Gerçek arayüz: ders 1-1, ikinci soru num (a = 2)
-await page.evaluate(() => { location.hash = 'ders-1-1'; });
-await page.click('.opt');
-await page.click('#ok');
-await page.click('#nx');
-await page.fill('#n', '2000');
+// 2. Gerçek arayüz: 1-1-2 (num) sorusunda 1000 kat büyük cevap
+await page.evaluate(() => start(['1-1-2'], null, true));
+await page.waitForSelector('#n');
+const want = await page.evaluate(() => C.q.a);
+await page.fill('#n', String(want * 1000).replace('.', ','));
 await page.click('#ok');
 const foot = await page.textContent('.foot');
 ok(/Yanlış/.test(foot) && /1000 kat büyük/.test(foot), 'arayüzde ipucu görünüyor: ' + foot.match(/Sonucun[^.]*\./)?.[0]);

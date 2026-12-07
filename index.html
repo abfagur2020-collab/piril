@@ -856,6 +856,7 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 <script src="js/streak.js"></script>
 <script src="js/reminders.js"></script>
 <script src="js/telemetry.js"></script>
+<script src="js/question-gen.js"></script>
 <script>
 // Soru kimliği konumdan gelir (ünite-ders-soru). Yeni soruyu dersin sonuna ekle, yoksa kayıtlı tekrarlar kayar.
 // Devre elemanı: [tip, x1, y1, x2, y2, etiket, kimlik]. Etikette "|" sonrası ölçü değeridir.
@@ -3818,13 +3819,13 @@ const reading = e => { const m = (e && e[5] || '').split('|')[1]; return m && /\
 const nodes = q => q.c.filter(e => (e[0] === 'T' || e[0] === 'P') && reading(e));
 const nodeName = e => { const [a, m] = e[5].split('|'); return a ? a.split('\n')[0] : m.split(' = ')[0]; }, nodeVal = e => reading(e).split(' = ').pop();
 const VIEW = {
-  mc: q => { C.perm = shuffle(q.o.length); return fig(q) + optList(q); },
+  mc: q => { C.perm = PirilQGen.pickPerm(C.queue[0], q); return fig(q) + optList(q); },
   num: q => (q.b ? `<div class="fig">${resistor(q.b)}</div><p class="note">Bantlar: ${q.b.join(', ')}</p>` : fig(q)) + `<form class="num"><input id="n" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="Cevap, birim ${q.u}" aria-describedby="nerr"><b>${q.u}</b>${q.t === 'num' ? HSB : ''}</form><p class="note" id="nerr" aria-live="polite">±%2 tolerans. Virgül veya nokta kullanabilirsin.</p>`,
   kur: () => `<div class="fig" id="res"></div><div class="slots">${[0, 1, 2].map(i => `<button data-s="${i}"></button>`).join('')}</div><div class="pal">${COLORS.map(c => `<button data-c="${c}"><i style="background:${HEX[c]}"></i>${c}</button>`).join('')}</div>`,
   ariza: q => { const m = q.c.some(e => e[6] && reading(e)), nd = nodes(q); return (m ? '<div class="seg" role="group" aria-label="Dokunma modu"><button aria-pressed="true">Ölç</button><button aria-pressed="false">Seç</button></div>' : '') + `<div class="fig">${circuit(q.c, { pick: true })}</div>`
     + (nd.length ? `<div class="prb" role="group" aria-label="Ölçüm noktaları"><span>Ölç:</span>${nd.map((e, i) => `<button data-n="${i}">${tx(nodeName(e))}</button>`).join('')}</div>` : '')
     + (m || nd.length ? `<p class="dmm" aria-live="polite"><small>${m ? 'Ölçmek için bir elemana dokun. Arızalıyı bulunca Seç’e geç.' : 'Bir ölçüm noktasına dokun, sonra arızalı elemanı seç.'}</small></p>` : ''); },
-  sira: q => { do C.perm = shuffle(q.o.length); while (C.perm.every((v, i) => v === i)); return '<p class="note">İlk sıradan başlayarak dokun. Geri almak için tekrar dokun.</p>' + optList(q, true); },
+  sira: q => { C.perm = PirilQGen.pickPerm(C.queue[0], q); return '<p class="note">İlk sıradan başlayarak dokun. Geri almak için tekrar dokun.</p>' + optList(q, true); },
   sim: q => { const [x, y] = simPred(SIMS[q.sim]); return `<div class="fig" id="sv"></div><div class="read" id="rd"></div><div class="pred"><p><b>Önce tahmin et.</b> ${tx(x)} artarsa ${tx(y)} ne olur?</p><div class="opts">${PRED.map((o, i) => `<button class="opt" aria-pressed="false" data-p="${i}"><span>${o}</span></button>`).join('')}</div><p class="note" id="pn" aria-live="polite"></p></div><div>${simSliders(q.sim, '', ' disabled')}</div><p class="note" id="warn" aria-live="polite"></p>`; }
 };
 const BIND = {
@@ -4165,8 +4166,9 @@ function easier(lid, z) {
   return null;
 }
 
+const QHELPERS = { loop, par, opInv, opNon, opDiff, bjtFixed, buck, COLORS };
 function question(go) {
-  const q = C.q = QUESTIONS[C.queue[0]], warm = C.queue[0] === C.wq, help = C.nudge, nh = help && hints(q).length; C.ans = null; C.nudge = false; C.checked = false; C.hint = 0; C.fl = q.c ? 'fl' in q ? q.fl : q.t !== 'ariza' && flowOf(q.c) : null; if (!C.fl?.length) C.fl = null; // fl: null akışı kapatır
+  const qid = C.queue[0], q = C.q = PirilQGen.buildQuestion(qid, QUESTIONS[qid], QHELPERS), warm = qid === C.wq, help = C.nudge, nh = help && hints(q).length; C.ans = null; C.nudge = false; C.checked = false; C.hint = 0; C.fl = q.c ? 'fl' in q ? q.fl : q.t !== 'ariza' && flowOf(q.c) : null; if (!C.fl?.length) C.fl = null; // fl: null akışı kapatır
   app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="${C.lid ? 'ana' : 'tekrar'}" aria-label="Çık">${ICON.x}</button>${bar(C.n, C.total, 'İlerleme')}<output>${C.lid ? warm ? 'Isınma' : `${C.n + 1}/${C.total}` : `${C.queue.length} kaldı`}</output>${dxBadge()}</div>
   ${help ? `<div class="nudge" role="status">${mascot('iyi')}<p>İki soru üst üste zorladı, olur böyle. ${warm ? 'Önce kısa bir ısınma sorusu çözelim; sayılmaz, XP’si yine gelir.' : 'Acele yok, adım adım gidelim.'}${nh ? ' Takılırsan ipucu alabilirsin.' : ''}</p>${nh ? `<button class="ipb" id="nhint">${BULB}<span>İpucu al <small>−${XP_HINT(q.z, 0) - XP_HINT(q.z, 1)} XP</small></span></button>` : ''}</div>` : ''}
   <div><p class="kind">${warm ? '<span class="isin">Isınma sorusu</span> · ' : ''}${zTag(q.z)} · ${KIND[q.t]}</p><h1 class="q" tabindex="-1">${tx(q.q)}</h1>${hintBox(q)}</div>${VIEW[q.t](q)}</main><div class="foot" aria-live="polite"><button class="btn" id="ok" disabled>Kontrol et</button></div>`;
@@ -4333,7 +4335,7 @@ function route() {
   // konu-: önce konu anlatımı; düğmesi ders-'e gider, geri tuşu anlatıma döner.
   // Pedden ya da "Sorulara başla"dan gelindiyse önce "Hazır mısın?" sahnesi; adresle açılış ve tekrar/antrenman doğrudan başlar.
   const r = rdy; rdy = null;
-  if (l && unlocked(l)) { if (d[1] === 'konu' && l.k) return intro(l); const ids = l.qs.map((_, i) => `${l.id}-${i + 1}`); return r === l.id ? ready(l, ids) : start(ids, l.id); }
+  if (l && unlocked(l)) { if (d[1] === 'konu' && l.k) return intro(l); const ids = PirilQGen.shuffleLesson(l.qs.map((_, i) => `${l.id}-${i + 1}`), l.id); return r === l.id ? ready(l, ids) : start(ids, l.id); }
   const due = dueIds(S, dayNum());
   if (h === 'tekrar-coz' && due.length) return start(due, null);
   const pz = /^pratik-([123])$/.exec(h);

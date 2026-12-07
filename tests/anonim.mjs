@@ -75,7 +75,11 @@ try {
     // 2. Soru çözünce XP ve ilerleme buluta gider
     const w0 = await p.evaluate(() => window.__writes || 0);
     await p.evaluate(() => location.hash = 'ders-1-1'); await p.waitForFunction(() => C && C.q);
-    const q = await p.evaluate(() => C.q.a); await p.click(`.opt[data-i="${q}"]`); await p.click('#ok');
+    const q = await p.evaluate(() => ({ t: C.q.t, a: C.q.a, n: C.q.o?.length || 0 }));
+    if (q.t === 'mc') await p.click(`.opt[data-i="${q.a}"]`);
+    else if (q.t === 'sira') { for (let i = 0; i < q.n; i++) await p.click(`.opt[data-i="${i}"]`); }
+    else await p.fill('#n', String(q.a).replace('.', ','));
+    await p.click('#ok');
     await p.waitForFunction(w => window.__writes > w, w0, { timeout: 8000 });
     d = (await docs(p))['users/anon1'];
     ok(d.xp > 0 && d.xp === await p.evaluate(() => S.xp) && JSON.parse(d.s).xp === d.xp, `cevaptan sonra XP buluta yazıldı (${d.xp})`);

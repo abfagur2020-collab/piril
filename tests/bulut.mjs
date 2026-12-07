@@ -82,9 +82,12 @@ await page.screenshot({ path: path.join(path.dirname(src), '..', 'shots', 'hesap
 // 3. Soru çözünce birkaç saniye içinde otomatik yedek
 const w0 = await page.evaluate(() => window.__writes);
 await page.evaluate(() => { delete S.done['1-1']; S.sv = S.sv.filter(q => !q.startsWith('1-1-')); location.hash = 'ders-1-1'; }); await page.waitForFunction(() => C && C.q); // ilk kez çözülen ders: doğru cevap XP verir
-const q = await page.evaluate(() => ({ t: C.q.t, a: C.q.a }));
-ok(q.t === 'mc', 'ilk soru çoktan seçmeli');
-await page.click(`.opt[data-i="${q.a}"]`); await page.click('#ok');
+const q = await page.evaluate(() => ({ t: C.q.t, a: C.q.a, n: C.q.o?.length || 0 }));
+ok(!!q.t, 'ilk soru açıldı');
+if (q.t === 'mc') await page.click(`.opt[data-i="${q.a}"]`);
+else if (q.t === 'sira') { for (let i = 0; i < q.n; i++) await page.click(`.opt[data-i="${i}"]`); }
+else await page.fill('#n', String(q.a).replace('.', ','));
+await page.click('#ok');
 await page.waitForFunction(w => window.__writes > w, w0, { timeout: 8000 });
 const c2 = await page.evaluate(() => JSON.parse(JSON.parse(localStorage.__fbdb)['users/u1'].s).xp);
 ok(c2 > 500, `cevaptan sonra otomatik yedek (bulut XP ${c2})`);

@@ -42,7 +42,7 @@ try {
   assert.deepEqual(sec, [true, 'transparent', true], 'kart: kırpılır, kenarlık SVG');
   assert.equal(await p.evaluate(() => !!document.querySelector('nav').style.clipPath || !!document.querySelector('nav .pill').style.clipPath), false, 'hap şekline dokunulmaz');
   // Soru: yanlış cevap; doğru şıkta ✓ var ve kırpılmaz, yanlış şık kırpılır ama kenarlığı gerçek (rengi canlı)
-  await p.goto(url + '#ana'); await p.goto(url + '#ders-1-1'); await p.waitForFunction(() => C && C.q && C.q.t === 'mc');
+  await p.goto(url + '#ana'); await p.evaluate(() => { const id = Object.keys(QUESTIONS).find(k => QUESTIONS[k].t === 'mc'); start([id], '1-1'); }); await p.waitForFunction(() => C && C.q && C.q.t === 'mc');
   await p.evaluate(() => { C.ans = (C.q.a + 1) % C.q.o.length; check(); }); await p.waitForTimeout(700);
   const o = await p.evaluate(() => { const g = document.querySelector('.opt.good'), b = document.querySelector('.opt.bad'); return [!!g.querySelector('.tick'), g.style.clipPath, b.style.clipPath.startsWith('path('), b.style.borderColor, getComputedStyle(b).borderTopColor === getComputedStyle(b).borderBottomColor && getComputedStyle(b).borderTopColor !== 'rgba(0, 0, 0, 0)']; });
   assert.deepEqual(o, [true, '', true, '', true], 'şıklar');

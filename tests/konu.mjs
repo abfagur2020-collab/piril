@@ -47,7 +47,7 @@ await page.click('button:has-text("Sorulara başla")');
 ok(await at(page, 'ders-1-1', '.rdy #rgo'), 'Sorulara başla ders-1-1\'e gider, önce "Hazır mısın?" sahnesi');
 await page.click('#rgo');
 ok(await at(page, 'ders-1-1', 'h1.q'), 'Başla: ilk soru');
-ok(await page.$eval('h1.q', e => e.textContent) === first.q, '1-1\'in ilk sorusu açık');
+ok(await page.evaluate(() => C?.lid === '1-1' && /^1-1-\d+$/.test(C?.queue?.[0] || '') && document.querySelector('h1.q')?.textContent?.trim().length > 5), '1-1\'in bir sorusu açık');
 await page.goBack();
 ok(await at(page, 'konu-1-1', '.kart') && await page.$$eval('.kart', s => s.length) === 3, 'geri: konu anlatımı');
 await page.goBack();
@@ -64,7 +64,7 @@ ok(await page.$eval(`.node:has-text("${noK.name}")`, b => b.dataset.go) === 'der
 await page.click(`.node:has-text("${noK.name}")`);
 await at(page, 'ders-2-1', '.rdy #rgo'); await page.click('#rgo');
 await at(page, 'ders-2-1', 'h1.q');
-ok(await page.$eval('h1.q', e => e.textContent) === noK.q, 'k olmayan ders sahneden sonra doğrudan soruda');
+ok(await page.evaluate(() => C?.lid === '2-1' && /^2-1-\d+$/.test(C?.queue?.[0] || '') && document.querySelector('h1.q')?.textContent?.trim().length > 5), 'k olmayan ders sahneden sonra doğrudan soruda');
 await page.evaluate(() => { location.hash = 'ana'; });
 await at(page, 'ana', '.node');
 await page.evaluate(() => { location.hash = 'konu-2-1'; });

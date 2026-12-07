@@ -151,24 +151,27 @@ try {
   assert.equal(await hsb.getAttribute('aria-expanded'), 'false');
   await page.keyboard.press('5'); assert.equal(await page.evaluate(() => HS.t.join('')), '6∥3', 'kapalıyken klavye alınmaz');
   await hsb.click(); assert.equal(await page.textContent('#hsr'), '= 2'); assert.equal(await page.locator('#hsh .hhi').count(), 3, 'geçmiş korunur');
-  // Cevaba yaz → #n dolar, Kontrol et açılır, odak kutuda, panel kapalı; doğru
+  // Dinamik 3-2-1 değerlerini hesap makinesine yaz -> Cevaba yaz → #n dolar, Kontrol et açılır, odak kutuda, panel kapalı; doğru
+  const par32 = await page.evaluate(() => { const m = /(\d+)\s*kΩ ile (\d+)\s*kΩ/.exec(C.q.q); return { expr: `${m[1]}|${m[2]}`, want: hsN(C.q.a) }; });
+  await page.keyboard.press('Delete'); await page.keyboard.type(par32.expr); await page.keyboard.press('Enter');
   assert.equal(await page.isDisabled('#ok'), true);
   await page.click('#hsw');
   assert.equal(await hs.isVisible(), false);
-  assert.equal(await page.inputValue('#n'), '2');
+  assert.equal(await page.inputValue('#n'), par32.want);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'n');
   assert.equal(await page.isDisabled('#ok'), false, 'Kontrol et açılır');
   await page.keyboard.press('Enter'); // satır içi Enter gönderir
   assert.match(await page.textContent('.fb h2'), /Doğru/);
   assert.equal(await hsb.isDisabled(), true, 'cevaptan sonra kilitli');
 
-  // Ondalık sonuç: 12 V / 470 Ω → mA (12/470 m → ×1000) Cevaba yaz ile doğru
+  // Ondalık sonuç: V / R → mA (V/R * 1000) Cevaba yaz ile doğru
   const id2 = await page.evaluate(() => Object.keys(QUESTIONS).find(id => /^470 Ω direnç 12 V/.test(QUESTIONS[id].q)));
   await page.evaluate(id => start([id], null, true), id2); await page.waitForFunction(() => C && C.q && !C.checked);
+  const par21 = await page.evaluate(() => { const m = /(\d+)\s*Ω direnç (\d+)\s*V/.exec(C.q.q); return { expr: `${m[2]}/${m[1]}*1000`, want: hsN(C.q.a) }; });
   await page.click('#hsb'); assert.equal(await page.evaluate(() => HS.t.length), 0, 'yeni soru temiz başlar');
-  await page.keyboard.type('12/470*1000');
+  await page.keyboard.type(par21.expr);
   await page.click('#hsw');
-  assert.equal(await page.inputValue('#n'), '25,5319');
+  assert.equal(await page.inputValue('#n'), par21.want);
   await page.click('#ok'); assert.match(await page.textContent('.fb h2'), /Doğru/);
 
   // Ders içinde sonraki soruya geçince panel kapanır; çıkınca da

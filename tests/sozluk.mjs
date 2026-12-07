@@ -75,8 +75,9 @@ ok(!cov.tdup.length, `yinelenen başlık yok ${cov.tdup.join(', ')}`);
 ok(cov.q / cov.qn > 0.6 && cov.k / cov.kn > 0.9, 'kapsam: soruların %60\'ından, kartların %90\'ından fazlası');
 
 // (c) arayüz: ilk sorusu çoktan seçmeli ve başlığında terim olan ders
-const L = await page.evaluate(() => LESSONS.find(l => l.qs[0].t === 'mc' && l.op !== false && /class="term"/.test(txg(l.qs[0].q)) && unlocked(l)).id);
-await page.evaluate(L => location.hash = 'ders-' + L, L);
+const pick = await page.evaluate(() => { const id = Object.keys(QUESTIONS).find(k => QUESTIONS[k].t === 'mc' && /class="term"/.test(txg(QUESTIONS[k].q))); return { L: id.replace(/-[^-]+$/, ''), id }; });
+const L = pick.L;
+await page.evaluate(({ L, id }) => { history.replaceState(null, '', '#ders-' + L); start([id], L); }, pick);
 await page.waitForFunction(() => C && C.q && !C.checked);
 ok(await page.evaluate(() => !document.querySelector('h1.q .term')), `cevaptan önce soru başlığında terim yok: tanım cevabı söyleyebilir (ders ${L})`);
 // Cevap verilince başlıktaki terimler açılır; yanlış cevabın açıklamasında da terim var.
@@ -131,7 +132,7 @@ ok(await at(page, 'profil', '[data-go="sozluk"]'), 'X Profil\'e döner');
 
 if (shots) {
   const dk = await open('dark');
-  await dk.evaluate(L => location.hash = 'ders-' + L, L); await dk.waitForFunction(() => C && C.q); await dk.evaluate(() => { const o = [...document.querySelectorAll('.opt')]; o.find(b => +b.dataset.i !== C.q.a)?.click(); }); await dk.click('#ok'); await at(dk, 'ders-' + L, 'h1.q .term');
+  await dk.evaluate(({ L, id }) => { history.replaceState(null, '', '#ders-' + L); start([id], L); }, pick); await dk.waitForFunction(() => C && C.q); await dk.evaluate(() => { const o = [...document.querySelectorAll('.opt')]; o.find(b => +b.dataset.i !== C.q.a)?.click(); }); await dk.click('#ok'); await at(dk, 'ders-' + L, 'h1.q .term');
   await dk.click('h1.q .term'); await dk.waitForTimeout(400); await dk.screenshot({ path: `${shots}/sozluk-terim-acik-koyu.png` });
   await dk.evaluate(() => location.hash = 'sozluk'); await at(dk, 'sozluk', '#szq'); await dk.waitForTimeout(400);
   await dk.screenshot({ path: `${shots}/sozluk-liste-koyu.png` });

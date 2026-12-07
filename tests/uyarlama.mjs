@@ -94,7 +94,7 @@ try {
   // (e) Isınma sorusunu da yanlış yapınca: sayılmaz, sona dönmez, tekrar kutusuna girer; ders sürer
   await go(page, 'ana'); await go(page, 'ders-' + L.id);
   await answer(page, false); await page.click('#nx'); await answer(page, false); await page.click('#nx');
-  const wq = await page.evaluate(() => C.q === QUESTIONS[C.wq] && C.wq);
+  const wq = await page.evaluate(() => C.wq && C.queue[0] === C.wq && C.wq);
   assert.ok(wq);
   await answer(page, false);
   s = await st(page);

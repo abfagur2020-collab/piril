@@ -18,7 +18,13 @@ const open = async (opt = {}, hash = '') => {
 };
 const sounds = page => page.evaluate(() => __snd.splice(0));
 const hash = page => page.evaluate(() => location.hash.slice(1));
-const answer = async page => { await page.click('.opt'); await page.click('#ok'); await page.waitForFunction(() => C.checked); };
+const answer = async page => {
+  const t = await page.evaluate(() => C.q.t);
+  if (t === 'sira') { for (const o of await page.locator('.opt').all()) await o.click(); }
+  else if (t === 'mc') await page.click('.opt');
+  else await page.fill('#n', '1');
+  await page.click('#ok'); await page.waitForFunction(() => C.checked);
+};
 try {
   const page = await open();
   // 1. Açık ped: vızz-tık sesi; konu anlatımına gider. Sorulara başla: "Hazır mısın?" sahnesi, soru henüz yok.
@@ -38,7 +44,14 @@ try {
   // 2. Başla: ilk soru aynı anda çizilir ve 100 ms içinde tıklanır; akım çizgisi üstte, dokunmayı engellemez, kendiliğinden kalkar.
   await page.click('button:has-text("Sorulara başla")'); await page.waitForSelector('.rdy #rgo');
   await page.click('#rgo');
-  const t0 = Date.now(); await page.click('.opt', { timeout: 100, force: true }); assert.ok(Date.now() - t0 < 100 && await page.evaluate(() => C.ans !== null && document.querySelector('.opt').getAttribute('aria-pressed') === 'true'), 'ilk soru hemen tıklanır (akım çizgisinin altından)');
+  const t0 = Date.now(), qt = await page.evaluate(() => C.q.t);
+  if (qt === 'mc' || qt === 'sira') {
+    await page.click('.opt', { timeout: 100, force: true });
+    assert.ok(Date.now() - t0 < 100 && await page.evaluate(() => (C.q.t === 'sira' ? true : C.ans !== null) && document.querySelector('.opt').getAttribute('aria-pressed') === 'true'), 'ilk soru hemen tıklanır (akım çizgisinin altından)');
+  } else {
+    await page.click('#n', { timeout: 100, force: true });
+    assert.ok(Date.now() - t0 < 100 && await page.evaluate(() => document.activeElement.id === 'n'), 'ilk soru hemen odaklanır (akım çizgisinin altından)');
+  }
   assert.deepEqual(await page.evaluate(() => { const s = document.querySelector('.swp'); return [!!s, s && getComputedStyle(s).pointerEvents, s?.getAttribute('aria-hidden'), C.lid, C.n, location.hash]; }), [true, 'none', 'true', '1-1', 0, '#ders-1-1']);
   assert.ok((await sounds(page)).includes('basla'));
   await page.waitForTimeout(800);
