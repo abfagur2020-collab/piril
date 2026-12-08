@@ -66,7 +66,11 @@ const VideoInt = require('../js/interview-video.js');
   }
 
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.ok(sw.includes("const CACHE = 'piril-v8-video'"), 'sw.js v8 önbellek sürümü olmalı');
+  // Önbellek adı her sürümde artar (v8: 'piril-v8-video' → bugün 'piril-vX.Y.Z'); biçim + v8 dosyalarının önbellekte olması doğrulanır
+  assert.ok(/const CACHE = 'piril-v\d+\.\d+\.\d+'/.test(sw), 'sw.js önbellek sürümü piril-vX.Y.Z biçiminde olmalı');
+  for (const f of ['./js/cv-interview.js', './js/interview-video.js', './audio/tr/piril_intro.mp3', './audio/tr/piril_outro.mp3']) {
+    assert.ok(sw.includes(`'${f}'`), `sw.js v8 dosyasını önbelleklemeli: ${f}`);
+  }
 
   const html = fs.readFileSync('index.html', 'utf8');
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];

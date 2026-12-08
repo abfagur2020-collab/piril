@@ -22,13 +22,20 @@ const VideoInt = require('../js/interview-video.js');
 // 2. sw.js v10, spokenIdx=-1 düzeltmesi, in-place mikrofon UI ve sözdizimi
 {
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.ok(sw.includes("const CACHE = 'piril-v11-cute'"), 'sw.js v10 olmalı');
+  // Önbellek adı her sürümde artar (v10/v11: 'piril-v11-cute' → bugün 'piril-vX.Y.Z'); biçim doğrulanır
+  assert.ok(/const CACHE = 'piril-v\d+\.\d+\.\d+'/.test(sw), 'sw.js önbellek sürümü piril-vX.Y.Z biçiminde olmalı');
   assert.ok(sw.includes('./img/piril-3d-idle.jpg') && sw.includes('./img/piril-3d-talk.jpg'));
 
   const html = fs.readFileSync('index.html', 'utf8');
   assert.ok(html.includes('spokenIdx: -1'), 'spokenIdx -1 başlamalı (0 falsy bug engeli)');
   assert.ok(html.includes('function startLipSync()') && html.includes('function stopLipSync()'));
-  assert.ok(html.includes('const setMicUI ='), 'Mikrofon açılırken DOM silinmeden yerinde güncellenmeli');
+  // d2af0f2'de setMicUI yardımcı fonksiyonu kaldırıldı; buton artık doğrudan ptt.onclick içinde yerinde güncelleniyor.
+  // Asıl kural korunur: mikrofon açılırken (1. aşama) ekran yeniden çizilmemeli (SpeechRecognition kırılmasın).
+  const pttM = /if \(ptt\) ptt\.onclick = \(\) => \{([\s\S]*?)\n    \} else \{/.exec(html);
+  assert.ok(pttM, 'Mikrofon (ptt) tıklama işleyicisi bulunmalı');
+  const startBranch = pttM[1];
+  assert.ok(startBranch.includes("ptt.classList.add('rec')") && startBranch.includes('ptt.innerHTML ='), 'Mikrofon açılırken buton yerinde güncellenmeli');
+  assert.ok(!/renderVideoCallRoom\(|app\.innerHTML\s*=/.test(startBranch), 'Mikrofon açılırken DOM silinmeden yerinde güncellenmeli');
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   for (const [, code] of scripts) new vm.Script(code);
   console.log('ok  v10 ağız senkronizasyonu, mikrofon akışı & index.html sözdizimi testleri');

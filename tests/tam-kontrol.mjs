@@ -60,8 +60,12 @@ ok(`index.html tüm inline script blokları hatasız (${scripts.length} blok)`);
   assert.ok(html.includes('.sec .acts .gopt{padding:10px 18px;min-height:unset;'), 'Kompakt seçenek kartı ölçüsü olmalı');
   assert.ok(html.includes('.sec .acts .gopt b{font-size:13.5px;line-height:1.25;flex:0 0 36%}'), 'Sol başlık %36 ve 13.5px olmalı');
   assert.ok(html.includes('.sec .acts .gopt small{font-size:11.5px;line-height:1.3;flex:1}'), 'Sağ açıklama 11.5px olmalı');
-  assert.ok(html.includes('Akımlı • Sürüm v12'), 'Ayarlar sürüm etiketi (v12) bulunmalı');
-  ok('Seçenek kartları (.gopt) boyutları ve Ayarlar sürüm etiketi (v12) doğrulandı');
+  // v2.4.0'dan beri sürüm etiketi sabit "v12" değil; UI Kit CHANGELOG[0].version'dan (APP_VERSION) dinamik üretilir
+  assert.ok(html.includes('id="verbtn"') && html.includes('Akımlı • Sürüm ${window.APP_VERSION'), 'Ayarlar sürüm etiketi APP_VERSION ile üretilmeli');
+  const UiKit = require('../js/ui-kit.js');
+  assert.ok(/^\d+\.\d+\.\d+$/.test(UiKit.APP_VERSION), `APP_VERSION X.Y.Z biçiminde olmalı (gelen: ${UiKit.APP_VERSION})`);
+  assert.equal(UiKit.APP_VERSION, UiKit.CHANGELOG[0].version, 'APP_VERSION en güncel CHANGELOG kaydıyla eşleşmeli');
+  ok(`Seçenek kartları (.gopt) boyutları ve Ayarlar sürüm etiketi (Sürüm ${UiKit.APP_VERSION}) doğrulandı`);
 }
 
 // 4. sw.js FILES listesi eksiksiz dosya varlığı kontrolü

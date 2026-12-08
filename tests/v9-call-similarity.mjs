@@ -9,12 +9,20 @@ const require = createRequire(import.meta.url);
 const CV = require('../js/cv-interview.js');
 const VideoInt = require('../js/interview-video.js');
 
-// 1. 3D Pırıl SVG & Lip-Sync elementleri
+// 1. 3D Pırıl & Lip-Sync elementleri
+// v10'da (7d76773) çizim SVG'si (radialGradient p3dHead/p3dFace, #vcmouth, .vc-eyes) bilerek
+// img/piril-3d-idle.jpg + img/piril-3d-talk.jpg 3D görselleriyle değiştirildi; ağız hareketi artık
+// #vc3dframe üzerinde .mouth-open sınıfı ile konuşan kareye geçerek yapılır. Göz kırpma katmanı SVG'ye özgüydü.
 {
   const svg = VideoInt.renderPiril3DSVG();
-  assert.ok(svg.includes('p3dHead') && svg.includes('p3dFace'), '3D hacimsel radialGradient tanımlı olmalı');
-  assert.ok(svg.includes('id="vcmouth"') && svg.includes('vc-mouth-talk'), 'Canlı ağız hareketi katmanı olmalı');
-  assert.ok(svg.includes('vc-eyes'), 'Göz kırpma katmanı olmalı');
+  for (const img of ['img/piril-3d-idle.jpg', 'img/piril-3d-talk.jpg']) {
+    assert.ok(svg.includes(img), `3D Pırıl görseli kullanılmalı: ${img}`);
+    assert.ok(fs.existsSync(img) && fs.statSync(img).size > 10000, `3D Pırıl görseli eksik/bozuk: ${img}`);
+  }
+  const html0 = fs.readFileSync('index.html', 'utf8');
+  assert.ok(svg.includes('id="vc3dframe"') && svg.includes('vc-3d-talk'), 'Canlı ağız hareketi katmanı (konuşan kare) olmalı');
+  assert.ok(html0.includes('.vc-3d-frame.mouth-open .vc-3d-talk{opacity:1}'), 'mouth-open sınıfı konuşan kareyi göstermeli');
+  assert.ok(/function startLipSync\(\)[\s\S]{0,400}classList\.toggle\('mouth-open'/.test(html0), 'startLipSync ağzı açıp kapatmalı');
   assert.equal(typeof VideoInt.playRingtone, 'function');
   assert.equal(typeof VideoInt.startContinuousListening, 'function');
   console.log('ok  3D Pırıl SVG, ağız hareketi & arama yardımcıları testleri');
@@ -39,10 +47,12 @@ const VideoInt = require('../js/interview-video.js');
 // 3. sw.js v9 & index.html sözdizimi
 {
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.ok(sw.includes("const CACHE = 'piril-v9-call'"), 'sw.js v9 sürümünde olmalı');
+  // Önbellek adı her sürümde artar (v9: 'piril-v9-call' → bugün 'piril-vX.Y.Z'); biçim doğrulanır
+  assert.ok(/const CACHE = 'piril-v\d+\.\d+\.\d+'/.test(sw), 'sw.js önbellek sürümü piril-vX.Y.Z biçiminde olmalı');
   const html = fs.readFileSync('index.html', 'utf8');
   assert.ok(html.includes('renderVideoCallRinging'), 'WhatsApp çalma ekranı olmalı');
-  assert.ok(html.includes('Konuşmak için bas') && html.includes('Cevabı göndermek için bas'), '2 aşamalı kullanıcı kontrollü sesli cevap butonları olmalı');
+  // d2af0f2'deki duo-call yeniden tasarımında metinler 'KONUŞMAK İÇİN DOKUN' / 'GÖNDERMEK İÇİN DOKUN' oldu
+  assert.ok(html.includes('KONUŞMAK İÇİN DOKUN') && html.includes('GÖNDERMEK İÇİN DOKUN') && html.includes('DEĞERLENDİRİLİYOR'), '2 aşamalı kullanıcı kontrollü sesli cevap butonları olmalı');
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   for (const [, code] of scripts) new vm.Script(code);
   console.log('ok  v9 sw.js & index.html sözdizimi testleri');

@@ -66,7 +66,8 @@ const Scope = require('../js/scope-sim.js');
   assert.ok(gradle.includes('minifyEnabled true'), 'Android release minifyEnabled true olmalı');
 
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.ok(sw.includes("const CACHE = 'piril-v7-all'"), 'sw.js önbellek sürümü v7 olmalı');
+  // Önbellek adı her sürümde artar (v7: 'piril-v7-all' → bugün 'piril-vX.Y.Z'); sabit sürüm yerine biçim doğrulanır
+  assert.ok(/const CACHE = 'piril-v\d+\.\d+\.\d+'/.test(sw), 'sw.js önbellek sürümü piril-vX.Y.Z biçiminde olmalı');
   assert.ok(sw.includes('./privacy.html') && sw.includes('./js/scope-sim.js'), 'sw.js yeni dosyaları önbelleklemeli');
   console.log('ok  Hafta 1 (P0) native-auth, telemetry-bridge, privacy, gradle & sw testleri');
 }
