@@ -124,10 +124,18 @@ try {
     assert.deepEqual(await page.evaluate(() => [S.plen, S.pledge.slice(1), S.pcta, document.activeElement.id]), [30, [0, -1, 0], true, 'sozdr']);
     assert.match(await page.textContent('#sozdr'), /Şu an 0\/30 gün, ödül \+150 jeton/);
     assert.equal(await page.locator('.sopt').count(), 0, 'süren hedefin uzunluğu değiştirilemez');
-    // Bırak: onay iptal edilirse değişmez, kabul edilirse biter
-    page.once('dialog', d => d.dismiss()); await page.click('#sozbirak');
+    // Bırak: onay çekmecesi (v2.4 UI Kit, eski confirm() yerine) Vazgeç ile kapanırsa değişmez, "Hedefi bırak" ile biter
+    await page.click('#sozbirak');
+    await page.waitForSelector('.ak-sheet-wrap.is-open');
+    assert.match(await page.textContent('.ak-sheet-msg'), /30 günlük seri hedefini bırakmak istiyor musun/);
+    await page.click('#ak-sh-no');
+    await page.waitForSelector('.ak-sheet-wrap', { state: 'detached' });
     assert.equal(await page.evaluate(() => S.pledge[3]), 0);
-    page.once('dialog', d => d.accept()); await page.click('#sozbirak');
+    await page.click('#sozbirak');
+    await page.waitForSelector('.ak-sheet-wrap.is-open');
+    await page.click('#ak-sh-ok');
+    await page.waitForFunction(() => S.pledge[3] === 3);
+    await page.waitForSelector('.ak-sheet-wrap', { state: 'detached' });
     assert.deepEqual(await page.evaluate(() => [S.pledge[3], S.pcta]), [3, false]);
     assert.equal(await page.locator('.sopt').count(), 4, 'bırakınca yeniden seçilebilir');
     assert.equal(await page.getAttribute('.sopt[aria-pressed="true"]', 'data-sl'), '30', 'bırakılan hedef büyük öneri sayılmaz');

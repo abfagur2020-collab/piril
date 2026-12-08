@@ -427,6 +427,7 @@
     ].join('');
 
     el.querySelector('.ak-sub-back').onclick = function () { closeSubPage(id); };
+    el._akOnClose = typeof o.onClose === 'function' ? o.onClose : null;
     el.hidden = false;
     el.setAttribute('aria-hidden', 'false');
 
@@ -463,6 +464,7 @@
         el.remove();
       }
       updateScrollLock();
+      if (el._akOnClose && !el.classList.contains('is-open')) el._akOnClose(); // kapanış animasyonu bittikten sonra
     }
     function onEnd(e) { if (e.target === el) cleanup(); }
     el.style.pointerEvents = 'none';

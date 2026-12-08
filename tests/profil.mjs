@@ -21,7 +21,8 @@ async function open({ w = 390, h = 844, dark = false, init, seed } = {}) {
   if (seed) { await page.goto(new URL('bos.html', import.meta.url).href); await page.evaluate(o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); }, seed); }
   return page;
 }
-const h1 = p => p.textContent('h1');
+// Ekranda görünen başlık: v2.4 sekme rayında dört sekme de DOM'dadır, yalnız etkin olanı görünür (diğerleri yatayda ekran dışı)
+const h1 = p => p.evaluate(() => { const v = [...document.querySelectorAll('h1')].find(e => { const r = e.getBoundingClientRect(); return r.width && r.right > 0 && r.left < innerWidth; }); return (v || document.querySelector('h1'))?.textContent ?? null; });
 const FULL = { ad: 'Elif', lakap: 'Volt', g: 'k', ten: 2, sac: 'uzun', sr: 3, kost: 'pdevre', aks: 'kulaklik', at: 5 };
 
 try {

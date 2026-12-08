@@ -3558,6 +3558,9 @@ function clearFixedNav() {
   const fn = document.getElementById('ak-fixed-nav');
   if (fn) fn.remove();
 }
+// Sabit alt bar yalnız sekme rayına aittir: ders, konu, sonuç vb. ekranlar route() dışından (start() gibi) çizilse de
+// bar kalıp alttaki düğmelerin (Kontrol et, Devam) üstüne binmesin.
+new MutationObserver(() => { if (!app.querySelector('#ak-svp')) clearFixedNav(); }).observe(app, { childList: true });
 function mountSwipeTabsV241(activeKey) {
   const keys = ['ana', 'tekrar', 'profil', 'ayarlar'];
   const startIdx = Math.max(0, keys.indexOf(activeKey));
@@ -3736,7 +3739,9 @@ function route() {
       const tmp = document.createElement('div'); tmp.innerHTML = sozluk();
       const m = tmp.querySelector('main');
       if (m) { const topBar = m.querySelector('.top'); if (topBar) topBar.remove(); }
-      openSubPage('sozluk-page', { title: 'Sözlük', html: m ? m.innerHTML : sozluk(), onMount: el => bindSozluk(el) });
+      // Adresle (#sozluk) açılan sözlük kapanınca Profil'e dönülür: alttaki sekmeler ve alt bar yeniden kurulur
+      // (yoksa Geri/Esc sonrası adres #sozluk'ta, ekran alt barsız kalıyordu).
+      openSubPage('sozluk-page', { title: 'Sözlük', html: m ? m.innerHTML : sozluk(), onMount: el => bindSozluk(el), onClose: () => { if (location.hash === '#sozluk') nav('profil'); } });
       return;
     }
     app.innerHTML = sozluk(); bindSozluk(app); return focusTop();

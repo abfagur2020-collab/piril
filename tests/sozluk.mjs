@@ -127,8 +127,9 @@ ok(az[0] === 'A' && az.includes('Ç') && az.includes('İ') && az.indexOf('I') < 
 const wide = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 ok(wide, 'yatay kaydırma yok');
 if (shots) { await page.waitForTimeout(400); await page.screenshot({ path: `${shots}/sozluk-liste.png` }); }
-await page.click('[data-go="profil"]');
-ok(await at(page, 'profil', '[data-go="sozluk"]'), 'X Profil\'e döner');
+// v2.4: sözlük bir alt sayfadır; eski ✕ yerine üstteki "Geri" Profil'e döner, alt bar geri gelir
+await page.click('#sozluk-page .ak-sub-back');
+ok(await at(page, 'profil', '[data-go="sozluk"]') && await page.evaluate(() => !document.getElementById('sozluk-page') && !!document.querySelector('#ak-fixed-nav [data-go="profil"][aria-current]')), 'Geri Profil\'e döner, alt bar yerinde');
 
 if (shots) {
   const dk = await open('dark');

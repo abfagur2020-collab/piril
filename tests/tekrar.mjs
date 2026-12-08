@@ -63,19 +63,21 @@ try {
   await page.click('#nx');
   await page.click('[data-go="tekrar-coz"]'); await page.waitForFunction(() => C && C.q && !C.lid);
   assert.equal(await page.evaluate(() => C.total), 1, 'Yanlışları tekrar et: o dersin yanlışı');
-  const onReview = () => page.waitForFunction(() => !C && document.querySelector('h1')?.textContent === 'Tekrar');
+  // v2.4 sekme rayı: dört sekme de DOM'da; Tekrar sekmesi ekranda (yatayda 0'da) ve başlığı Tekrar olmalı
+  const R = '.ak-swipe-pane[data-spane="tekrar"]';
+  const onReview = () => page.waitForFunction(R => { const p = document.querySelector(R); return !C && p?.querySelector('h1')?.textContent === 'Tekrar' && Math.abs(p.getBoundingClientRect().left) < 1; }, R);
   await page.goto(url + '#tekrar'); await onReview();
-  assert.match(await page.textContent('main'), /Bugün tekrar: 1/);
+  assert.match(await page.textContent(`${R} main`), /Bugün tekrar: 1/);
   assert.equal(await page.textContent('nav b'), '1', 'gezinme rozeti 1');
-  await page.click('main [data-go="tekrar-coz"]'); await page.waitForFunction(() => C && C.q && C.total === 1);
+  await page.click(`${R} main [data-go="tekrar-coz"]`); await page.waitForFunction(() => C && C.q && C.total === 1);
   await answer(page, true); await page.click('#nx');
   await page.goto(url + '#tekrar'); await onReview(); await page.reload(); await onReview();
-  const txt = await page.textContent('main');
+  const txt = await page.textContent(`${R} main`);
   assert.match(txt, /Bugün tekrar yok/); assert.match(await page.textContent('#bekle'), /yarın 1/);
   assert.equal(await page.locator('nav b').count(), 0, 'rozet yok');
   // biraz daha: ekran görüntüsü için 3 gün sonraya bekleyen bir soru ve bugün vadeli iki soru
   await page.evaluate(() => localStorage.setItem('test-gun', '1')); await page.reload(); await onReview();
-  assert.match(await page.textContent('main'), /Bugün tekrar: 1/, 'bir gün sonra yine gelir');
+  assert.match(await page.textContent(`${R} main`), /Bugün tekrar: 1/, 'bir gün sonra yine gelir');
   assert.equal(await page.textContent('nav b'), '1');
   if (shots) {
     for (const m of ['light', 'dark']) {
@@ -84,7 +86,7 @@ try {
       await p.goto(url); await p.waitForFunction(() => typeof record === 'function');
       await p.evaluate(() => { const t = dayNum(); S.box = { '1-1-1': [0, t], '1-2-1': [0, t], '1-2-2': [1, t + 1], '1-2-3': [1, t + 1], '2-1-1': [2, t + 3] }; save(); });
       await p.goto(url + '#tekrar'); await p.reload(); await p.waitForSelector('#bekle');
-      await p.evaluate(() => document.querySelector('main h2:nth-of-type(2)').scrollIntoView());
+      await p.evaluate(() => document.querySelector('[data-spane="tekrar"] main h2:nth-of-type(2)').scrollIntoView());
       await p.waitForTimeout(800); await p.screenshot({ path: `${shots}/tekrar-${m}.png` }); await p.close();
     }
   }
