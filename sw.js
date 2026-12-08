@@ -1,6 +1,6 @@
 // KURAL: CHANGELOG'a yeni sürüm eklendiğinde bu önbellek sürümünü de artır.
 // Sayfa ağdan önce denenir (3 sn), olmazsa önbellekten açılır; internet varken her açılış en yeni sürümdür.
-const CACHE = 'piril-v2.4.2';
+const CACHE = 'piril-v2.4.5';
 const FILES = [
   './',
   './manifest.webmanifest',
@@ -47,15 +47,31 @@ self.addEventListener('message', e => {
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('piril-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const u = new URL(e.request.url);
   if (e.request.mode === 'navigate') {
+    // Yalnız uygulama kabuğu './' anahtarına yazılır; privacy.html gibi başka sayfalar kabuğu ezmez.
+    const shell = u.pathname.endsWith('/') || u.pathname.endsWith('/index.html');
+    const key = shell ? './' : e.request;
     const net = fetch(e.request.url, { cache: 'no-cache' }).then(r => {
       if (!r.ok) throw r;
       const copy = r.clone();
-      caches.open(CACHE).then(c => c.put('./', copy));
+      caches.open(CACHE).then(c => c.put(key, copy));
       return r;
     });
     const late = new Promise((_, no) => setTimeout(no, 3000));
-    e.respondWith(Promise.race([net, late]).catch(() => caches.match('./', { cacheName: CACHE }).then(r => r || net)));
+    e.respondWith(Promise.race([net, late]).catch(() => caches.match(key, { cacheName: CACHE, ignoreSearch: true }).then(r => r || net)));
+    return;
+  }
+  // Betikler ağdan önce denenir (3 sn): yeni HTML eski önbellekteki JS ile çalışmasın.
+  if (e.request.destination === 'script') {
+    const net = fetch(e.request, { cache: 'no-cache' }).then(r => {
+      if (!r.ok) throw r;
+      const copy = r.clone();
+      caches.open(CACHE).then(c => c.put(e.request, copy));
+      return r;
+    });
+    const late = new Promise((_, no) => setTimeout(no, 3000));
+    e.respondWith(Promise.race([net, late]).catch(() => caches.match(e.request, { cacheName: CACHE, ignoreSearch: true }).then(r => r || net)));
     return;
   }
   // Modüller, ikonlar ve manifest önbellekten gelir, arkadan yenilenir; eski kopya bir sonraki açılışta düzelir.

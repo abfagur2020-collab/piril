@@ -4316,7 +4316,11 @@ if (S.rem) armReminder(false); // kayıt silinmişse açılışta yeniden kurar
   function hardReload() {
     if (reloaded) return;
     reloaded = true;
-    try { location.reload(); } catch (e) { reloaded = false; }
+    try { location.reload(); } catch (e) {
+      reloaded = false;
+      var btn = document.getElementById('upbtn');
+      if (btn) { btn.disabled = false; btn.textContent = 'Yenile'; }
+    }
   }
   function ensureBar() {
     var b = document.getElementById('upbar');
@@ -4359,13 +4363,16 @@ if (S.rem) armReminder(false); // kayıt silinmişse açılışta yeniden kurar
     });
     navigator.serviceWorker.register('sw.js').then(function (reg) {
       if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
-      reg.addEventListener('updatefound', function () {
-        var nw = reg.installing;
-        if (!nw) return;
+      // Kayıt çözülürken zaten kurulmakta olan işçi de izlenir; yoksa çubuk hiç çıkmazdı.
+      function track(nw) {
+        if (!nw || nw.__pirilTracked) return;
+        nw.__pirilTracked = true;
         nw.addEventListener('statechange', function () {
           if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdate(reg.waiting || nw);
         });
-      });
+      }
+      track(reg.installing);
+      reg.addEventListener('updatefound', function () { track(reg.installing); });
     }).catch(function () {});
   }
   navigator.storage?.persist?.().catch(() => {}); // tarayıcıdan kaydı silmemesini ister
