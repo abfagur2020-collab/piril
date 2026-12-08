@@ -1,6 +1,7 @@
 // Açılış kapağı: günün teması (özel gün > seri > mevsim, saate göre gökyüzü), ana sayfaya açılışta bir kez, dokunmayı engellemez.
 // Çalıştır: node tests/kapak.mjs [ekran-görüntüsü-klasörü]
 import './_profil.mjs';
+import { secimHazir } from './_ui.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
@@ -19,6 +20,20 @@ try {
   // 1. theme(): her özel gün, mevsim, saat ve seri durumu
   const page = await open();
   await page.waitForSelector('#kapak');
+  // Kapak ~2,2 s sonra kendiliğinden söner: kapağa bağlı denetimler (2, 3) hemen, saf theme() denetimleri (1) sonra yapılır
+  // 2. Açılışta kapak: günün teması, Pırıl, yazı; sekme simgesi SVG veri adresi; ana sayfa Pırıl'ı da giyinik
+  assert.equal(await page.getAttribute('#kapak', 'data-tema'), await page.evaluate(() => theme().id));
+  assert.equal(await page.locator('#kapak .pr3 svg').count(), 1);
+  assert.ok((await page.textContent('#kapak .kb b')).length > 3);
+  assert.equal(await page.getAttribute('#kapak', 'aria-hidden'), 'true');
+  assert.match(await page.getAttribute('link[rel=icon]', 'href'), /^data:image\/svg\+xml,/);
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#kapak')).pointerEvents), 'none');
+  // 3. Dokunuş geçer: kapak görünürken ders pedine dokun, ders açılır; kapak hızla söner
+  assert.equal(await page.locator('#kapak').count(), 1);
+  await page.click('[data-go="konu-1-1"]', { timeout: 1000 });
+  await page.waitForFunction(() => location.hash === '#konu-1-1' && !document.querySelector('.pcb'), null, { timeout: 2000 });
+  await page.waitForSelector('#kapak', { state: 'detached', timeout: 1000 });
+  // 1. (devam) theme() tabloları; kapak kapanmış olabilir, işlev sayfada duruyor
   const T = await page.evaluate(() => {
     const at = (y, m, d, h = 12) => new Date(y, m - 1, d, h), base = fresh(), t = (dt, s = base) => theme(dt, s);
     const risk = dt => ({ ...fresh(), streak: 5, last: dayNum(dt) - 1, day: dayNum(dt) - 1, dayXp: 40 }), win = dt => ({ ...fresh(), streak: 7, last: dayNum(dt), day: dayNum(dt), dayXp: 10 });
@@ -46,20 +61,8 @@ try {
   assert.equal(T.erken.id, 'yaz', 'akşamdan önce kurtarma yok');
   assert.equal(T.ates.id, 'ates'); assert.match(T.ates.hi, /7 günlük seri/);
   assert.equal(T.bayramRisk.id, 'cumhuriyet', 'özel gün önce gelir'); assert.equal(T.anmaRisk.id, 'anma');
-  // 2. Açılışta kapak: günün teması, Pırıl, yazı; sekme simgesi SVG veri adresi; ana sayfa Pırıl'ı da giyinik
-  assert.equal(await page.getAttribute('#kapak', 'data-tema'), T.now);
-  assert.equal(await page.locator('#kapak .pr3 svg').count(), 1);
-  assert.ok((await page.textContent('#kapak .kb b')).length > 3);
-  assert.equal(await page.getAttribute('#kapak', 'aria-hidden'), 'true');
-  assert.match(await page.getAttribute('link[rel=icon]', 'href'), /^data:image\/svg\+xml,/);
-  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#kapak')).pointerEvents), 'none');
-  // 3. Dokunuş geçer: kapak görünürken ders pedine dokun, ders açılır; kapak hızla söner
-  assert.equal(await page.locator('#kapak').count(), 1);
-  await page.click('[data-go="konu-1-1"]', { timeout: 1000 });
-  await page.waitForFunction(() => location.hash === '#konu-1-1' && !document.querySelector('.pcb'), null, { timeout: 2000 });
-  await page.waitForSelector('#kapak', { state: 'detached', timeout: 1000 });
   // 4. Oturumda bir kez: ana sayfaya dönünce yeniden çıkmaz
-  await page.evaluate(() => { location.hash = 'ayarlar'; }); await page.waitForSelector('#hedef');
+  await page.evaluate(() => { location.hash = 'ayarlar'; }); await secimHazir(page, '#hedef');
   await page.evaluate(() => { location.hash = 'ana'; }); await page.waitForSelector('.pcb'); await page.waitForTimeout(300);
   assert.equal(await page.locator('#kapak').count(), 0, 'ikinci kez yok');
   // 5. Kendiliğinden söner (~2,2 s)

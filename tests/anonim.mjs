@@ -1,6 +1,7 @@
 // Anonim kayıt: Google'a girmeyen kullanıcının adı, lakabı, XP'si ve ilerlemesi de Firebase'e yazılır; Google ile girince
 // aynı hesap bağlanır; çıkış/silme sonrası yeniden açılmaz; eski kurallarda ad/lakapsız yedeklenir. Sahte Firebase ile.
 // Çalıştır: node tests/anonim.mjs  (_profil.mjs düzeneği kullanılmaz: karakter akışı gerçek)
+import { onayla } from './_ui.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import fs from 'node:fs';
@@ -105,7 +106,7 @@ try {
     ok(Object.keys(await docs(p)).join() === 'users/anon1', 'ilerleme bölünmedi, tek belge');
 
     // 7. Çıkış: anonim hesap yeniden açılmaz
-    await p.click('#cout'); await p.waitForSelector('#cin');
+    await p.click('#cout'); await onayla(p, 'Çıkış yap'); await p.waitForSelector('#cin');
     await p.reload(); await p.waitForSelector('main'); await p.waitForTimeout(500);
     ok(!(await user(p)) && (await meta(p)).cikis === 1 && await p.evaluate(() => localStorage.__anonN) === '1', 'çıkıştan sonra anonim hesap açılmaz');
     await ctx.close();
@@ -131,7 +132,7 @@ try {
     const [p, , ctx] = await open();
     await p.goto(url); await p.waitForSelector('#kname'); await makeChar(p);
     await p.waitForFunction(() => JSON.parse(localStorage.__fbdb || '{}')['users/anon1']);
-    await p.goto(url + '#ayarlar'); await p.waitForSelector('#cdel'); await p.click('#cdel');
+    await p.goto(url + '#ayarlar'); await p.waitForSelector('#cdel'); await p.click('#cdel'); await onayla(p, 'Hesabı sil');
     await p.waitForFunction(() => /kaydın silindi/.test(document.getElementById('hesap').textContent));
     await p.reload(); await p.waitForSelector('main'); await p.waitForTimeout(500);
     ok(!Object.keys(await docs(p)).length && !(await user(p)) && await p.evaluate(() => localStorage.__anonN) === '1' && await p.evaluate(() => S.prof.ad) === 'Ayşe', 'silindi, yeniden açılmadı, karakter cihazda duruyor');

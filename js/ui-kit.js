@@ -302,22 +302,33 @@
 
     var closed = false;
 
-    function close() {
+    function close(back) {
       if (closed) return;
       closed = true;
       activeMorphClose = null;
       doc.removeEventListener('keydown', onKey);
+      triggerEl.setAttribute('aria-expanded', 'false');
+      // Klavyeyle seçim/Escape sonrası odak tetikleyiciye döner (odak menüde kalıp kaybolmasın)
+      if (back !== false && wrap.contains(doc.activeElement) && triggerEl.isConnected) triggerEl.focus({ preventScroll: true });
       wrap.classList.remove('is-open');
       updateScrollLock();
       setTimeout(function () { if (wrap.parentNode) wrap.remove(); updateScrollLock(); }, 310);
     }
 
     activeMorphClose = close;
-    function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); close(); } }
+    var btns = wrap.querySelectorAll('.ak-morph-opt');
+    // Liste kutusu klavye düzeni: oklar/Home/End seçenekler arasında gezer, Enter/Boşluk seçer (butonun kendi click'i), Escape kapatır.
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      var list = Array.prototype.slice.call(btns), k = list.indexOf(doc.activeElement), n = list.length;
+      if (!n) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); list[k < 0 ? 0 : (k + (e.key === 'ArrowDown' ? 1 : n - 1)) % n].focus(); }
+      else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); list[e.key === 'Home' ? 0 : n - 1].focus(); }
+      else if (e.key === 'Tab') close(false);
+    }
     doc.addEventListener('keydown', onKey);
 
-    wrap.querySelector('[data-morph-close]').onclick = close;
-    var btns = wrap.querySelectorAll('.ak-morph-opt');
+    wrap.querySelector('[data-morph-close]').onclick = function () { close(false); };
     for (var i = 0; i < btns.length; i++) {
       btns[i].onclick = function () {
         var nextVal = this.getAttribute('data-val');
@@ -330,6 +341,9 @@
       };
     }
 
+    triggerEl.setAttribute('aria-expanded', 'true');
+    var cur = wrap.querySelector('.ak-morph-opt.is-selected') || btns[0];
+    if (cur) cur.focus({ preventScroll: true });
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         wrap.classList.add('is-open');
@@ -337,6 +351,24 @@
       });
     });
     return close;
+  }
+
+  // Gizlenen yerel denetimin erişilebilir adını yerine konan öğeye taşır: aria-label / aria-labelledby, yoksa <label> (içindeki ilk <span> varsa o).
+  var akLabelN = 0;
+  function labelFrom(srcEl, dstEl, extraIds) {
+    var ids = null;
+    if (srcEl.getAttribute('aria-labelledby')) ids = srcEl.getAttribute('aria-labelledby');
+    else if (srcEl.getAttribute('aria-label')) { dstEl.setAttribute('aria-label', srcEl.getAttribute('aria-label')); ids = null; }
+    else {
+      var lab = (srcEl.labels && srcEl.labels[0]) || (srcEl.closest && srcEl.closest('label'));
+      if (lab) {
+        var txt = lab.querySelector('span') || lab;
+        if (!txt.id) txt.id = (srcEl.id || 'ak') + '-lbl' + (srcEl.id ? '' : ++akLabelN);
+        ids = txt.id;
+      }
+    }
+    if (extraIds) ids = ids ? ids + ' ' + extraIds : (dstEl.getAttribute('aria-label') ? null : extraIds);
+    if (ids) dstEl.setAttribute('aria-labelledby', ids);
   }
 
   function enhanceSelect(selectEl) {
@@ -351,6 +383,8 @@
     btn.className = 'ak-btn ak-btn--md ak-select-trigger';
     btn.setAttribute('aria-haspopup', 'listbox');
     btn.setAttribute('aria-expanded', 'false');
+    if (selectEl.id) btn.id = selectEl.id + '-trig';
+    labelFrom(selectEl, btn, btn.id || null);
 
     var chevron = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
     btn._syncLabel = function () {
@@ -366,6 +400,9 @@
       openGlassMenu(btn, selectEl);
     };
     selectEl.parentNode.insertBefore(btn, selectEl.nextSibling);
+    // Etiketin denetimi gizli <select> olduğundan yazıya dokunmak hiçbir şey yapmazdı: etiket de menüyü açar
+    var lab = selectEl.closest ? selectEl.closest('label') : null;
+    if (lab) lab.addEventListener('click', function (e) { if (btn.contains(e.target)) return; e.preventDefault(); btn.click(); });
     return btn;
   }
 
@@ -595,18 +632,23 @@
     wrap.setAttribute('aria-checked', String(Boolean(inputEl.checked)));
     if (inputEl.disabled) wrap.setAttribute('aria-disabled', 'true');
     wrap.innerHTML = '<span class="ak-toggle-thumb"></span>';
+    labelFrom(inputEl, wrap);
 
     var thumb = wrap.querySelector('.ak-toggle-thumb');
     inputEl.parentNode.insertBefore(wrap, inputEl.nextSibling);
 
     function syncVisual() {
-      var on = Boolean(inputEl.checked);
+      var on = Boolean(inputEl.checked), off = Boolean(inputEl.disabled);
       wrap.classList.toggle('is-on', on);
-      wrap.classList.toggle('is-disabled', Boolean(inputEl.disabled));
+      wrap.classList.toggle('is-disabled', off);
       wrap.setAttribute('aria-checked', String(on));
+      wrap.setAttribute('tabindex', off ? '-1' : '0');
+      if (off) wrap.setAttribute('aria-disabled', 'true'); else wrap.removeAttribute('aria-disabled');
       thumb.style.removeProperty('transform');
     }
     inputEl.addEventListener('change', syncVisual);
+    // disabled sonradan değişirse (change olayı gelmez) anahtar da güncellenir
+    if (root.MutationObserver) new root.MutationObserver(syncVisual).observe(inputEl, { attributes: true, attributeFilter: ['disabled'] });
 
     function setChecked(nextVal) {
       if (inputEl.disabled || Boolean(inputEl.checked) === Boolean(nextVal)) return;

@@ -44,7 +44,7 @@ sub{font-size:.72em;line-height:0}
   min-height:calc(100dvh - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .scr{flex:1;display:flex;flex-direction:column;gap:16px;padding-block:16px;min-width:0}
-#app>.scr{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}
+#app>.scr,.ak-swipe-pane>.scr{padding-top:calc(env(safe-area-inset-top,0px) + 18px)} /* sekmeler yatay rayda da durum çubuğunun altından başlar */
 /* Ana kartlar (.sec .qst .soz .shc .pcb .rp .hello): 26 px köşe, opak, üstte çok hafif ışık çizgisi (--khl). Yeni ana kart da bu ikisini alır. */
 :root{--khl:inset 0 1px 0 rgb(255 255 255/.12)}
 /* Profil ve Ayarlar: her bölüm kendi kartında, başlıklar birbirinden ayrık.
@@ -1172,6 +1172,8 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 .ak-morph-ck{color:var(--ink);font-weight:900}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ak-morph-ck{color:#fff}}
 :root[data-theme="dark"] .ak-morph-ck{color:#fff}
+/* Saydamlığı azalt / yüksek kontrast: açılır menü de opak (eski .gpop gibi; koyu tema kurallarını da geçsin diye özgül seçici) */
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html:root .ak-morph-wrap .ak-morph-menu{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--soft)}}
 
 /* Özellik 4: Alt Sayfa Kütüphanesi (.ak-subpage) */
 .ak-subpage{
@@ -2445,7 +2447,10 @@ function gselClose(back = true) {
   addEventListener('touchstart', e => {
     y0 = null; if (!shown || calm.matches || e.touches.length !== 1 || scrollY > 0) return;
     if (e.target.closest?.('nav,.hs,.szo,.qd,.gpop,.tpop,.sw,input,textarea,select')) return;
-    el = document.querySelector('#app>.scr'); if (!el) return;
+    // Sekmeler yatay rayda (.ak-swipe-pane) kendi içinde kayar: dokunulan sekme en üstteyse onun içeriği esner
+    const pane = e.target.closest?.('.ak-swipe-pane');
+    if (pane && pane.scrollTop > 0) return;
+    el = pane ? pane.querySelector(':scope>.scr') : document.querySelector('#app>.scr'); if (!el) return;
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; pull = false;
   }, { passive: true });
   addEventListener('touchmove', e => {

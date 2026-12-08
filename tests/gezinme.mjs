@@ -2,6 +2,7 @@
 // basılı tutup kaydırınca vurgu parmağı izler (drag sınıfı), bırakınca en yakın sekme açılır. Klavyeyle Enter de çalışır.
 // Ayarlar ekranında ayar bölümleri, Profil'de istatistik ve rozetler kartlarda. Çalıştır: node tests/gezinme.mjs
 import './_profil.mjs';
+import { secimHazir } from './_ui.mjs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -15,10 +16,11 @@ try {
   page.on('console', m => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', e => errors.push(String(e)));
   await page.addInitScript(() => localStorage.setItem('piril-hos', '1'));
-  await page.goto(url + '#ayarlar'); await page.waitForSelector('#hedef');
+  await page.goto(url + '#ayarlar'); await secimHazir(page, '#hedef');
   assert.deepEqual(await page.$$eval('nav button', b => b.map(x => x.textContent)), ['Dersler', 'Tekrar', 'Profil', 'Ayarlar']);
   assert.equal(await page.textContent('nav [aria-current]'), 'Ayarlar');
-  assert.deepEqual(await page.$$eval('main .sec h2', h => h.map(x => x.textContent)), ['Günlük hedef', 'Ses', 'Hatırlatıcı', 'Hesap', 'Uygulama nasıl kullanılır?', 'Yedek']);
+  // Dört sekme yan yana kayan rayda (UI Kit): yalnız açık sekmenin bölümleri sayılır
+  assert.deepEqual(await page.$$eval('[data-spane="ayarlar"] main .sec h2', h => h.map(x => x.textContent)), ['Tema', 'Günlük hedef', 'Ses', 'Hatırlatıcı', 'Hesap', 'Uygulama nasıl kullanılır?', 'Gizlilik ve Tanılama', 'Yedek']);
   const r = await page.locator('nav').boundingBox(), y = r.y + r.height / 2, tx = i => r.x + 5 + (r.width - 10) / 4 * (i + .5);
   const x = () => page.evaluate(() => getComputedStyle(document.querySelector('nav')).getPropertyValue('--x').trim());
 
@@ -37,14 +39,15 @@ try {
   await page.waitForFunction(() => location.hash === '#profil' && document.querySelector('nav [aria-current]')?.textContent === 'Profil');
   assert.equal(await page.evaluate(() => document.querySelector('nav').classList.contains('drag')), false);
   assert.equal(await page.textContent('nav [aria-current]'), 'Profil');
-  assert.deepEqual(await page.$$eval('main .sec h2', h => h.map(x => x.textContent.replace(/ \(.*/, ''))), ['Test', 'İstatistikler', 'En çok takıldığın 3 konu', 'Seri hedefi', 'Rozetler', 'Sözlük']);
+  assert.deepEqual(await page.$$eval('[data-spane="profil"] main .sec h2', h => h.map(x => x.textContent.replace(/ \(.*/, ''))), ['Test', 'İstatistikler', 'En çok takıldığın 3 konu', 'Seri hedefi', '12 Ünite Yetkinlik Haritası', 'Rozetler', 'Sözlük']);
 
   // Klavye
   await page.focus('nav button[data-go="tekrar"]'); await page.keyboard.press('Enter');
   await page.waitForFunction(() => location.hash === '#tekrar');
   // Sayfa içeriği çubuğun altında kalmaz: en alttaki öğe çubuğun üstünde biter
   await page.goto(url + '#ayarlar'); await page.waitForSelector('#yup');
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(200);
+  // Sekme kendi içinde kayar (.ak-swipe-pane): açık sekmeyi en alta kaydır
+  await page.evaluate(() => { const p = document.querySelector('[data-spane="ayarlar"]'); p.scrollTo(0, p.scrollHeight); }); await page.waitForTimeout(200);
   const [last, bar] = await page.evaluate(() => [document.querySelector('#yup').getBoundingClientRect().bottom, document.querySelector('nav').getBoundingClientRect().top]);
   assert.ok(last <= bar, `son düğme çubuğun üstünde (${last} <= ${bar})`);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'yatay taşma yok');

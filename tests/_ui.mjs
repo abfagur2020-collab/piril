@@ -27,3 +27,14 @@ export async function anahtar(page, inp, on) {
   const got = await page.$eval(inp, el => el.checked);
   if (got !== Boolean(on)) throw new Error(`${inp} anahtarı ${on} olmadı`);
 }
+
+// UI Kit onay penceresi (AkUI.openSheet, eski confirm() yerine): açılmasını bekler, başlığını doğrular,
+// onay düğmesine (#ak-sh-ok) basar ve pencerenin kapanmasını bekler.
+export async function onayla(page, baslik) {
+  const ok = page.locator('.ak-sheet-wrap.is-open #ak-sh-ok');
+  await ok.waitFor({ state: 'visible' });
+  const t = await page.textContent('.ak-sheet-wrap.is-open .ak-sheet-title');
+  if (t !== baslik) throw new Error(`onay penceresi başlığı "${t}", beklenen "${baslik}"`);
+  await ok.click();
+  await page.locator('.ak-sheet-wrap').waitFor({ state: 'detached' });
+}

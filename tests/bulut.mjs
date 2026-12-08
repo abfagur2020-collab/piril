@@ -1,5 +1,6 @@
 // Bulut yedeği: sahte Firebase ile giriş, birleştirme, otomatik yedek, çıkış, hesap silme. Çalıştır: node tests/bulut.mjs
 import './_profil.mjs';
+import { onayla, secim, secimHazir, anahtar } from './_ui.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
@@ -100,12 +101,12 @@ await page.waitForFunction(() => S.xp === 900, null, { timeout: 8000 });
 ok(fbReq > 0, 'giriş yapılmışsa açılışta otomatik bağlanır, başka cihazdaki 900 XP geldi');
 
 // 5. Çıkış: bu cihazdaki ilerleme kalır
-await page.evaluate(() => location.hash = 'ayarlar'); await page.waitForSelector('#cout'); await page.click('#cout');
+await page.evaluate(() => location.hash = 'ayarlar'); await page.waitForSelector('#cout'); await page.click('#cout'); await onayla(page, 'Çıkış yap');
 await page.waitForSelector('#cin');
 ok(await page.evaluate(() => S.xp === 900 && !(localStorage.getItem('piril-bulut') || '').includes('u1')), 'çıkışta ilerleme cihazda kalır');
 
 // 6. Hesap silme
-await page.click('#cin'); await page.waitForSelector('#gmock'); await page.click('#gmock'); await page.waitForSelector('#cdel'); await page.click('#cdel');
+await page.click('#cin'); await page.waitForSelector('#gmock'); await page.click('#gmock'); await page.waitForSelector('#cdel'); await page.click('#cdel'); await onayla(page, 'Hesabı sil');
 await page.waitForFunction(() => window.__deleted && /silindi/.test(document.getElementById('hesap').textContent));
 ok(await page.evaluate(() => !JSON.parse(localStorage.__fbdb)['users/u1'] && S.xp >= 900), 'hesap silinince bulut kaydı gider, cihazdaki ilerleme kalır');
 ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), 'profilde yatay taşma yok');
@@ -150,8 +151,9 @@ ok(JSON.stringify(st.ab) === '[60,true,0]' && JSON.stringify(st.ba) === '[60,tru
 ok(st.at.join() === [st.now - 1e3, st.now - 1e3, st.now - 2e3].join(), 'ayar zamanları da birleşir');
 ok(JSON.stringify(st.tie) === '[60,true,0]', 'zaman yoksa XP\'si yüksek olan (eski davranış)');
 ok(JSON.stringify(st.ps) === JSON.stringify([[st.now - 1, 5, 0], [0, 0, 0], [0, 0, 1], [0, 0, 0], [1, 2, 0]]), `parseState: geçersiz/gelecekteki ayar zamanları 0 (${JSON.stringify(st.ps)})`);
-await page.waitForSelector('#hedef'); const t0 = Date.now();
-await page.selectOption('#hedef', '60'); await page.selectOption('#rem', '0'); await page.click('#snd');
+await secimHazir(page, '#hedef'); const t0 = Date.now();
+// Hatırlatıcı zaten kapalı (0): kullanıcı gibi açıp yeniden kapatır (aynı değeri seçmek değişiklik sayılmaz)
+await secim(page, '#hedef', '60'); await secim(page, '#rem', '2'); await secim(page, '#rem', '0'); await anahtar(page, '#snd', !(await page.evaluate(() => S.snd)));
 const sa = await page.evaluate(() => [S.goal, S.snd, S.rem, ...S.setAt]);
 await page.waitForTimeout(300); errs.splice(0, errs.length, ...errs.filter(e => !/ServiceWorkerRegistration.*protocol/.test(e))); // file:// ortamı: hatırlatıcı kapatılınca SW kaydı bulunamaz
 ok(sa[0] === 60 && sa.slice(3).every(v => v >= t0 - 1000 && v <= Date.now() + 1000), `Profil'de değişen hedef, ses ve hatırlatıcı zamanlanır (${sa})`);

@@ -2,6 +2,7 @@
 // açılınca arka plan kontrolü olmayan cihazda giriş istenir, girişliyse abonelik Firestore belgesine (p) yazılır.
 // Çalıştır: node tests/bildirim.mjs
 import './_profil.mjs';
+import { secim, secimHazir } from './_ui.mjs';
 import { createRequire } from 'node:module';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,8 +35,8 @@ try {
   // 2. Girişsiz: hatırlatıcı açılınca giriş istenir (arka plan kontrolü yok → sunucu bildirimi)
   await page.evaluate(() => { PushManager.prototype.getSubscription = async () => window.__sub || null;
     PushManager.prototype.subscribe = async o => (window.__sub = { o, toJSON: () => ({ endpoint: 'https://push.example/abc', keys: { p256dh: 'p', auth: 'a' } }), unsubscribe: async () => { window.__sub = null; return true; } }); });
-  await page.evaluate(() => location.hash = 'ayarlar'); await page.waitForSelector('#rem');
-  await page.selectOption('#rem', '1');
+  await page.evaluate(() => location.hash = 'ayarlar'); await secimHazir(page, '#rem');
+  await secim(page, '#rem', '1');
   await page.waitForFunction(() => /Google ile giriş yap/.test(document.querySelector('#remst').textContent));
   assert.equal(await page.evaluate(() => document.querySelector('#remst').classList.contains('err')), false);
   console.log('ok  girişsiz: giriş yönlendirmesi');
@@ -43,7 +44,7 @@ try {
   // 3. Girişli (sahte Firestore): abonelik kurulur, belgeye p yazılır, yedek yazımı merge ile p'yi silmez
   await page.evaluate(() => { window.__w = []; cloudUser = { uid: 'u1' };
     cloud = { db: {}, fs: { doc: (d, c, id) => c + '/' + id, getDoc: async () => ({ exists: () => false }), setDoc: async (ref, v, o) => window.__w.push({ ref, v, o }) } }; });
-  await page.selectOption('#rem', '0'); await page.selectOption('#rem', '2');
+  await secim(page, '#rem', '0'); await secim(page, '#rem', '2');
   await page.waitForFunction(() => /20\.00/.test(document.querySelector('#remst').textContent));
   const w = await page.evaluate(() => window.__w.map(x => ({ ref: x.ref, keys: Object.keys(x.v), merge: x.o?.merge, p: x.v.p })));
   const pw = w.find(x => x.keys.join() === 'p' && x.p);
@@ -53,7 +54,7 @@ try {
   console.log('ok  girişli: abonelik Firestore\'a yazıldı');
 
   // 4. Kapatınca abonelik silinir ve p boşaltılır
-  await page.evaluate(() => window.__w = []); await page.selectOption('#rem', '0');
+  await page.evaluate(() => window.__w = []); await secim(page, '#rem', '0');
   await page.waitForFunction(() => window.__w.some(x => x.v.p === ''));
   assert.equal(await page.evaluate(() => window.__sub), null);
   console.log('ok  kapatınca abonelik silindi');
