@@ -21,6 +21,14 @@
 
   var CHANGELOG = [
     {
+      version: '2.4.2',
+      items: [
+        'Açılır menüler alt navigasyon barıyla uyumlu yüksek şeffaf cam tasarımına ve kompakt boyuta kavuşturuldu.',
+        'Alt navigasyon barına basılı tutunca büyüyen ve parmağı takip eden sıvı mercek animasyonu eklendi.',
+        'Ana sayfadaki günlük XP çubuğu ve rozet ilerleme çubuklarına her sayfa girişinde sıfırdan dolma animasyonu eklendi.'
+      ]
+    },
+    {
       version: '2.4.0',
       items: [
         'Tüm butonlar saydam cam tasarımına ve akıcı dokunma animasyonlarına kavuştu.',
@@ -264,21 +272,13 @@
     var vw = win ? win.innerWidth : 390;
     var vh = win ? win.innerHeight : 844;
     var opts = Array.prototype.slice.call(selectEl.options || []);
-    var menuW = Math.min(280, vw - 32);
-    var estH = Math.min(300, opts.length * 46 + 16);
 
-    var left = Math.max(16, Math.min(vw - menuW - 16, rect.right - menuW));
-    var spaceBelow = vh - rect.bottom - 16;
-    var top = spaceBelow >= estH ? rect.top : Math.max(16, rect.bottom - estH);
-
-    var originX = Math.max(12, Math.min(menuW - 12, (rect.left + rect.width / 2) - left));
-    var originY = Math.max(12, Math.min(estH - 12, (rect.top + rect.height / 2) - top));
-
+    // v2.4.2: kompakt menü (max-content, 220–260 px); tetikleyici hapın hemen altında, sol kenarına hizalı.
     var wrap = doc.createElement('div');
     wrap.className = 'ak-morph-wrap';
     wrap.innerHTML = [
       '<div class="ak-morph-bg" data-morph-close></div>',
-      '<div class="ak-morph-menu" role="listbox" tabindex="-1" style="width:' + menuW + 'px;left:' + Math.round(left) + 'px;top:' + Math.round(top) + 'px;transform-origin:' + Math.round(originX) + 'px ' + Math.round(originY) + 'px">',
+      '<div class="ak-morph-menu" role="listbox" tabindex="-1" style="left:16px;top:16px">',
       opts.map(function (op) {
         var sel = String(op.value) === String(selectEl.value);
         return '<button type="button" class="ak-morph-opt' + (sel ? ' is-selected' : '') + '" role="option" aria-selected="' + sel + '" data-val="' + esc(op.value) + '"><span class="ak-morph-ck" aria-hidden="true">' + (sel ? '✓' : '') + '</span><span>' + esc(op.textContent) + '</span></button>';
@@ -287,6 +287,19 @@
     ].join('');
 
     doc.body.appendChild(wrap);
+    var menuEl = wrap.querySelector('.ak-morph-menu');
+    // offsetWidth/Height transform (scale) içermez: kapalı (küçük) haldeyken de gerçek boyut ölçülür.
+    var menuWidth = menuEl.offsetWidth || 220;
+    var menuH = menuEl.offsetHeight || Math.min(300, opts.length * 46 + 16);
+    var left = Math.min(Math.max(16, rect.left), vw - menuWidth - 16);
+    var below = rect.bottom + 8;
+    var top = below + menuH <= vh - 16 ? below : Math.max(16, rect.top - menuH - 8);
+    var originX = Math.max(12, Math.min(menuWidth - 12, (rect.left + rect.width / 2) - left));
+    var originY = top >= rect.bottom ? 0 : menuH;
+    menuEl.style.left = Math.round(left) + 'px';
+    menuEl.style.top = Math.round(top) + 'px';
+    menuEl.style.transformOrigin = Math.round(originX) + 'px ' + Math.round(originY) + 'px';
+
     var closed = false;
 
     function close() {
@@ -756,35 +769,37 @@
     setTimeout(function () { el.classList.remove('ak-rolling'); }, dur + 30);
   }
 
-  function observeProgressBars(rootEl) {
-    if (!rootEl || !doc) return;
-    var bars = rootEl.querySelectorAll('.bar > i[data-ak-target], .goal .bar > i');
-    function fillBar(el) {
-      if (el.dataset.akFilled) return;
-      el.dataset.akFilled = '1';
+  // v2.4.2: Her girişte (sekme tıklama/kaydırma, Rozetler alt sayfası) çubuklar %0'dan hedefe yeniden dolar.
+  // Önce transition:none + width:0, zorunlu reflow, sonra bir sonraki karede 950 ms yumuşak yavaşlayan geçiş.
+  var BAR_SEL = '.bar > i[data-ak-target], .goal .bar > i, .ak-bdg-card .bar > i';
+  function replayProgressBars(rootEl) {
+    if (!rootEl || !doc || !rootEl.querySelectorAll) return;
+    var bars = rootEl.querySelectorAll(BAR_SEL);
+    if (!bars.length) return;
+    var reduce = win && win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var targets = [];
+    for (var i = 0; i < bars.length; i++) {
+      var el = bars[i];
       var raw = el.getAttribute('data-ak-target');
-      var target = raw !== null ? Number(raw) : parseFloat(el.style.width || '0');
-      target = Math.max(0, Math.min(100, isFinite(target) ? target : 0));
+      if (raw === null) { raw = String(parseFloat(el.style.width || '0') || 0); el.setAttribute('data-ak-target', raw); }
+      var t = Number(raw);
+      t = Math.max(0, Math.min(100, isFinite(t) ? t : 0));
+      targets.push(t);
       el.classList.add('ak-bar-fill');
-      el.style.width = '0%';
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () { el.style.width = target + '%'; });
-      });
+      el.style.transition = 'none';
+      el.style.width = reduce ? t + '%' : '0%';
     }
-    if (typeof IntersectionObserver !== 'undefined') {
-      var io = new IntersectionObserver(function (entries) {
-        for (var i = 0; i < entries.length; i++) {
-          if (entries[i].isIntersecting) {
-            fillBar(entries[i].target);
-            io.unobserve(entries[i].target);
-          }
-        }
-      }, { threshold: 0.1 });
-      for (var j = 0; j < bars.length; j++) io.observe(bars[j]);
-    } else {
-      for (var k = 0; k < bars.length; k++) fillBar(bars[k]);
-    }
+    if (reduce) { for (var r = 0; r < bars.length; r++) bars[r].style.transition = ''; return; }
+    void rootEl.offsetWidth; // zorunlu reflow: %0 başlangıç kesin uygulanır
+    requestAnimationFrame(function () {
+      for (var j = 0; j < bars.length; j++) {
+        bars[j].style.transition = 'width 950ms cubic-bezier(0.16, 1, 0.3, 1)';
+        bars[j].style.width = targets[j] + '%';
+      }
+    });
   }
+  // Eski ad korunur (çağıran yerler değişmesin).
+  function observeProgressBars(rootEl) { replayProgressBars(rootEl); }
 
   /* =========================================================================
    * ÖZELLİK 7 — SÜRÜM NOTLARI ALT SAYFASI (SEMVER AZALAN SIRALI)
@@ -828,6 +843,7 @@
     renderBadgesPageHTML: renderBadgesPageHTML,
     rollNumber: rollNumber,
     observeProgressBars: observeProgressBars,
+    replayProgressBars: replayProgressBars,
     renderReleaseNotesHTML: renderReleaseNotesHTML
   };
 }));

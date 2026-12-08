@@ -99,9 +99,14 @@ nav .pill[data-uc]{transition-timing-function:cubic-bezier(.22,1,.36,1),cubic-be
 nav .pill[data-uc=l]{transform-origin:left center}
 nav .pill[data-uc=r]{transform-origin:right center}
 @keyframes goo{30%{scale:1.28 .86}65%{scale:.96 1.04}}
-nav.drag .pill{transition:scale .3s cubic-bezier(.34,1.56,.64,1),background .25s,box-shadow .25s;scale:1.16 1.26;
-  background:linear-gradient(180deg,rgb(255 255 255/.22),rgb(255 255 255/.06));
-  box-shadow:inset 0 0 0 1px rgb(255 255 255/.5),inset 0 2px 5px rgb(255 255 255/.55),inset 0 -3px 8px rgb(0 0 0/.12),0 10px 22px rgb(0 0 0/.24),0 0 0 .5px rgb(0 0 0/.06)}
+/* v2.4.2 sıvı mercek: basılıyken büyür ve daha şeffaf cam damlasına döner (ikinci backdrop-filter yok: dış barın bulanıklığı bozulmaz).
+   .grab: ilk dokunuşta merceğin parmağa kısa yumuşak sıçraması; .settle: bırakınca 320 ms yayla en yakın sekmeye oturma. */
+nav.drag .pill{transition:scale .3s cubic-bezier(.34,1.56,.64,1),background .25s,box-shadow .25s;scale:1.12;
+  background:linear-gradient(180deg,rgb(255 255 255/.16) 0%,rgb(255 255 255/.04) 55%,rgb(255 255 255/.10) 100%);border-color:rgb(255 255 255/.55);
+  box-shadow:inset 0 1px 1px rgb(255 255 255/.7),inset 0 -1px 1px rgb(255 255 255/.25),inset 0 0 6px rgb(255 255 255/.12),0 8px 20px rgb(0 0 0/.2)}
+nav.drag.grab .pill{transition:translate .18s cubic-bezier(.22,1,.36,1),scale .3s cubic-bezier(.34,1.56,.64,1),background .25s,box-shadow .25s}
+nav.settle .pill,nav.settle .pill[data-uc]{transition:translate 320ms cubic-bezier(0.34,1.56,0.64,1),scale 320ms cubic-bezier(0.34,1.56,0.64,1),background .25s,box-shadow .25s;scale:1}
+#ak-fixed-nav nav{touch-action:none}
 nav button{min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;color:var(--soft);position:relative;z-index:1;
   border-radius:999px;transition:scale .3s cubic-bezier(.34,1.56,.64,1),color .2s}
 nav button[aria-current]{color:var(--ink);font-weight:700}
@@ -109,7 +114,7 @@ nav button.hov{scale:1.18;color:var(--ink)}
 nav button:focus-visible{outline-offset:-3px}
 nav svg{width:24px;height:24px}
 nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radius:10px;padding:0 5px;background:var(--bad);color:var(--bg);font-size:12px;line-height:20px;text-align:center}
-@media (prefers-reduced-motion:reduce){nav .pill,nav button{transition:none}nav.drag .pill{scale:1}nav button.hov{scale:1}}
+@media (prefers-reduced-motion:reduce){nav .pill,nav button,nav.settle .pill,nav.drag.grab .pill{transition:none}nav.drag .pill{scale:1}nav button.hov{scale:1}}
 
 /* Durum şeridi */
 .stat{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;align-items:center}
@@ -1150,6 +1155,23 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 }
 .ak-morph-opt.is-selected{background:rgba(246,185,50,0.22);font-weight:700}
 .ak-morph-ck{width:18px;flex:0 0 18px;text-align:center;font-weight:800;color:var(--mask)}
+/* v2.4.2: Açılır menü — alt navigasyon barıyla aynı yüksek şeffaf cam, kompakt genişlik, sarı vurgu yok.
+   Tetikleyici .ak-btn hapları DEĞİŞMEZ; yalnız açılan pencere (.ak-morph-*) etkilenir. */
+.ak-morph-bg{background:transparent}
+.ak-morph-menu{
+  width:max-content;min-width:220px;max-width:260px;padding:6px;gap:2px;
+  background:rgba(255,255,255,0.22);
+  backdrop-filter:blur(28px) saturate(220%);-webkit-backdrop-filter:blur(28px) saturate(220%);
+  border:1px solid rgba(255,255,255,0.28);border-radius:22px;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,0.35),0 12px 32px rgba(0,0,0,0.32);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ak-morph-menu{background:rgba(20,35,32,0.18)}}
+:root[data-theme="dark"] .ak-morph-menu{background:rgba(20,35,32,0.18)}
+.ak-morph-opt,.ak-morph-opt:not(:disabled):active{background:transparent;border:0;box-shadow:none}
+.ak-morph-opt.is-selected{background:rgba(255,255,255,0.10);border-radius:14px;font-weight:700}
+.ak-morph-ck{color:var(--ink);font-weight:900}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ak-morph-ck{color:#fff}}
+:root[data-theme="dark"] .ak-morph-ck{color:#fff}
 
 /* Özellik 4: Alt Sayfa Kütüphanesi (.ak-subpage) */
 .ak-subpage{
@@ -2299,7 +2321,7 @@ function lgRefract(n) {
 }
 // Dokununca vurgu yeni sekmeye kayar. Basılı tutup kaydırınca vurgu parmağı izler (büyüteç), bırakınca en yakın sekme açılır.
 function navInit() {
-  const n = $('nav'); if (!n) return;
+  const n = document.querySelector('#ak-fixed-nav nav') || $('nav'); if (!n) return; // v2.4.2: bar app dışında (#ak-fixed-nav) — eski $('nav') onu bulamıyordu
   lgRefract(n);
   const tabs = [...n.querySelectorAll('button')], cur = tabs.findIndex(b => b.hasAttribute('aria-current'));
   const old = parseFloat(n.style.getPropertyValue('--x')), pill = n.querySelector('.pill');
@@ -2309,18 +2331,27 @@ function navInit() {
     if (old !== cur && !calm.matches) { pill.classList.remove('mv'); void pill.offsetWidth; pill.classList.add('mv'); } // kayarken sıvı gibi esner
   }));
   navAt = cur;
-  let id = null, x0 = 0, drag = false;
+  // v2.4.2 sıvı mercek: basınca büyür (1.12), parmağın X'ini bar içinde 1:1 izler; bırakınca 320 ms yayla en yakın sekmeye oturur.
+  let id = null, drag = false, tGrab = 0, tSettle = 0;
+  const now = () => { const k = tabs.findIndex(b => b.hasAttribute('aria-current')); return k < 0 ? cur : k; }; // kaydırmayla değişen sekme
   const at = e => { const r = n.getBoundingClientRect(), w = (r.width - 12) / tabs.length; return Math.max(0, Math.min(tabs.length - 1, (e.clientX - r.left - 6) / w - .5)); }; // 1 px cam kenarı + 5 px iç boşluk
   const follow = e => { const f = at(e); n.style.setProperty('--x', f.toFixed(3)); tabs.forEach((b, i) => b.classList.toggle('hov', i === Math.round(f))); };
-  const lift = e => { drag = true; n.classList.add('drag'); follow(e); };
-  n.onpointerdown = e => { if (e.button || id !== null) return; id = e.pointerId; x0 = e.clientX; drag = false; try { n.setPointerCapture(id); } catch {} if (Math.round(at(e)) === cur) lift(e); };
-  n.onpointermove = e => { if (e.pointerId !== id) return; if (drag) follow(e); else if (Math.abs(e.clientX - x0) > 8) lift(e); };
+  const lift = e => {
+    drag = true; clearTimeout(tSettle); n.classList.remove('settle'); delete pill.dataset.uc;
+    n.classList.add('drag', 'grab'); clearTimeout(tGrab); tGrab = setTimeout(() => n.classList.remove('grab'), 180); // ilk sıçrama yumuşak, sonra 1:1
+    follow(e);
+  };
+  n.onpointerdown = e => { if (e.button || id !== null) return; id = e.pointerId; try { n.setPointerCapture(id); } catch {} lift(e); };
+  n.onpointermove = e => { if (e.pointerId !== id || !drag) return; follow(e); };
   const up = e => {
     if (e.pointerId !== id) return;
-    id = null; n.classList.remove('drag'); tabs.forEach(b => b.classList.remove('hov'));
-    const i = e.type === 'pointercancel' ? cur : Math.round(at(e));
-    if (drag) { n.style.setProperty('--x', i); navAt = i; } // vurgu parmağın bıraktığı yerden oturur
-    if (i !== cur) { buzz(8); nav(tabs[i].dataset.go); } else if (!drag && !e.type.endsWith('cancel')) scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+    id = null; const c = now();
+    const i = e.type === 'pointercancel' ? c : Math.round(at(e));
+    clearTimeout(tGrab); n.classList.remove('drag', 'grab'); n.classList.add('settle'); tabs.forEach(b => b.classList.remove('hov'));
+    n.style.setProperty('--x', i); navAt = i; drag = false;
+    clearTimeout(tSettle); tSettle = setTimeout(() => n.classList.remove('settle'), 340);
+    if (i !== c) { buzz(8); if (!(window.akSwipeGo && window.akSwipeGo(i))) nav(tabs[i].dataset.go); }
+    else if (e.type !== 'pointercancel') { const p = document.querySelector(`.ak-swipe-pane[data-spane="${tabs[i].dataset.go}"]`); (p && p.scrollTop > 0 ? p : window).scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); }
   };
   n.onpointerup = up; n.onpointercancel = up;
 }
@@ -3552,6 +3583,7 @@ function mountSwipeTabsV241(activeKey) {
 
   function goIdx(idx) {
     idx = Math.max(0, Math.min(3, idx));
+    const changed = idx !== curIdx;
     curIdx = idx;
     shown = keys[curIdx];
     track.classList.remove('is-dragging');
@@ -3565,7 +3597,11 @@ function mountSwipeTabsV241(activeKey) {
     }
     const h = '#' + keys[curIdx];
     if (location.hash !== h) history.replaceState(null, '', h);
+    // v2.4.2: girilen sekmedeki ilerleme çubukları her girişte %0'dan yeniden dolar
+    if (changed && window.AkUI && AkUI.replayProgressBars) AkUI.replayProgressBars(track.children[curIdx]);
   }
+  // v2.4.2: alt bardaki sıvı mercek bırakılınca sayfayı yeniden kurmadan raya geçer (mercek yay ile oturur)
+  window.akSwipeGo = i => { if (track.isConnected) { goIdx(i); return true; } return false; };
 
   // Alt bar tıklamalarını doğrudan rayla eşleştir
   if (nav) {
