@@ -8,6 +8,7 @@
 // 7. Global hata yakalayıcı (onerror / unhandledrejection) & huni telemetrisi
 // Çalıştır: node tests/w2w3-e2e.mjs
 import './_profil.mjs';
+import { anahtar, secim, secimHazir } from './_ui.mjs';
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -202,14 +203,14 @@ try {
 
     // Haptic ayarı ve ders tamamlama titreşimi
     await page.evaluate(() => { history.replaceState(null, '', '#ayarlar'); route(); });
-    await page.waitForSelector('#hap');
+    await page.locator('#hap + .ak-toggle').waitFor({ state: 'visible' });
     assert.equal(await page.isChecked('#hap'), true);
     await page.evaluate(() => { window.__vibs = []; });
-    await page.click('#hap');
+    await anahtar(page, '#hap', false);
     assert.equal(await page.evaluate(() => S.haptic), false, 'haptic kapatıldı');
     await page.evaluate(() => { window.__vibs = []; buzz(null, 'correct'); });
     assert.equal(await page.evaluate(() => window.__vibs.length), 0, 'kapalıyken titreşim yok');
-    await page.click('#hap');
+    await anahtar(page, '#hap', true);
     assert.equal(await page.evaluate(() => S.haptic), true, 'haptic yeniden açıldı');
     assert.ok(await page.evaluate(() => window.__vibs.length) > 0, 'açılınca titreşim tetiklendi');
 
@@ -347,8 +348,8 @@ try {
       };
       location.hash = 'ayarlar';
     });
-    await page.waitForSelector('#rem');
-    await page.selectOption('#rem', '1');
+    await secimHazir(page, '#rem');
+    await secim(page, '#rem', '1');
     await page.waitForSelector('#remtime:not([hidden])');
     await page.fill('#remtime', '08:45');
     await page.dispatchEvent('#remtime', 'change');
