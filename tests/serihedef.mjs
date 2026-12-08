@@ -113,14 +113,14 @@ try {
     assert.equal(await page.getAttribute('.sopt[aria-pressed="true"]', 'data-sl'), '7');
     assert.deepEqual(await page.$$eval('.shc .sopt', b => b.map(x => x.textContent)), ['7 gün+25 jeton', '14 gün+60 jeton', '30 gün+150 jeton', '50 gün+300 jeton']);
     await page.click('.sopt[data-sl="14"]');
-    assert.deepEqual(await page.$$eval('.sopt[aria-pressed="true"]', b => b.map(x => x.dataset.sl)), ['14'], 'tek seçim');
+    assert.deepEqual(await page.$$eval('.shc .sopt[aria-pressed="true"]', b => b.map(x => x.dataset.sl)), ['14'], 'tek seçim');
     await page.click('#shkapat');
     assert.equal(await page.locator('.shc, .soz').count(), 0);
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('piril-v1')).pcta), false, 'kapatma kaydedildi');
     // Profil: hedef yokken seçim + başlat
     await page.evaluate(() => location.hash = 'profil'); await page.waitForSelector('#sozdr');
     assert.equal(await page.locator('#sozbirak').count(), 0);
-    await page.click('.sopt[data-sl="30"]'); await page.click('#shkoy');
+    await page.click('.sopt[data-sl="30"]'); await page.click('#sozkoy');
     assert.deepEqual(await page.evaluate(() => [S.plen, S.pledge.slice(1), S.pcta, document.activeElement.id]), [30, [0, -1, 0], true, 'sozdr']);
     assert.match(await page.textContent('#sozdr'), /Şu an 0\/30 gün, ödül \+150 jeton/);
     assert.equal(await page.locator('.sopt').count(), 0, 'süren hedefin uzunluğu değiştirilemez');
@@ -142,7 +142,7 @@ try {
     await home(page);
     assert.equal(await page.locator('.shc, .soz').count(), 0, 'bırakılan hedef ana sayfada öneri açmaz');
     await page.evaluate(() => location.hash = 'profil'); await page.waitForSelector('#sozdr');
-    await page.click('.sopt[data-sl="7"]'); await page.click('#shkoy');
+    await page.click('.sopt[data-sl="7"]'); await page.click('#sozkoy');
     await home(page);
     assert.equal(await card(page), 'Hedef: 0/7 gün');
     await ctx.close();

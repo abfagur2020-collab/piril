@@ -1195,7 +1195,7 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
   transform:translateX(calc(var(--seg-i,0) * 100%));
   transition:transform 280ms cubic-bezier(0.34,1.56,0.64,1);
 }
-.ak-seg-opt{position:relative;z-index:2;min-height:38px;padding:6px 4px;font:700 12.5px/1.1 var(--body);color:var(--soft);border-radius:9999px}
+.ak-seg-opt{position:relative;z-index:2;min-height:44px;padding:6px 4px;font:700 12.5px/1.1 var(--body);color:var(--soft);border-radius:9999px}
 .ak-seg-opt.is-active{color:var(--ink)}
 
 .ak-toggle{
@@ -1957,11 +1957,12 @@ PirilTelemetry.installGlobalHandlers(() => S?.tel);
 PirilTelemetry.track('app_open', { online: navigator.onLine }, S.tel);
 PirilOfflineSync.seedContent({ units: UNITS, lessons: LESSONS, questions: QUESTIONS, terms: TERMS }).catch(() => {});
 const updateNetUI = () => {
-  const q = PirilOfflineSync.peekCount(), off = !navigator.onLine, np = document.getElementById('netpill');
-  if (np) {
+  const q = PirilOfflineSync.peekCount(), off = !navigator.onLine;
+  // Dört sekme aynı anda DOM'da: her sekmenin kendi şeridi var (yalnız ana sekmedeki #netpill canlı bölge), hepsi güncellenir.
+  document.querySelectorAll('.netpill').forEach(np => {
     np.hidden = !off;
     np.textContent = off ? `Çevrimdışı mod · Dersler yerel önbellekten çalışıyor${q ? ` (${q} değişiklik kuyrukta)` : ''}` : '';
-  }
+  });
   const qp = document.getElementById('syncq');
   if (qp) {
     qp.hidden = !q && !off;
@@ -2483,16 +2484,17 @@ const zTag = z => `<span class="zt z${z}">${ZN[z]}</span>`;
 // Seri alevi: bugün XP yoksa sönük ve soğuk, ilk XP'den sonra yanar. Ana sayfaya dönüşte günde bir kez tutuşur (yalnız bellekte).
 const flame = (on, ign) => `<svg viewBox="0 0 24 24" class="flame${on ? ' on' : ''}${ign ? ' ign' : ''}" aria-hidden="true"><path class="fo" d="M12 2c1 4 6 6.5 6 12a6 6 0 0 1-12 0c0-3 1.500-5 3.500-6.500 0 2 .8 3.300 2 3.800C10.800 8 11 5 12 2z"/><path class="fi" d="M12 13c1.600 1.600 3 2.600 3 4.500a3 3 0 0 1-6 0c0-1.500 1.200-2.700 3-4.500z"/></svg>`;
 let flameDay = todayXp(S, dayNum()) ? dayNum() : -1;
-const netBanner = () => {
+// main: ana sekmedeki şerit kimlikli canlı bölgedir; öteki sekmelerdeki kopyalar (aynı anda DOM'dalar) kimliksiz ve sessizdir.
+const netBanner = (main = false) => {
   const off = !navigator.onLine, q = PirilOfflineSync.peekCount();
-  return `<p class="netpill" id="netpill" aria-live="polite"${off ? '' : ' hidden'}>${off ? `Çevrimdışı mod · Dersler yerel önbellekten çalışıyor${q ? ` (${q} değişiklik kuyrukta)` : ''}` : ''}</p>`;
+  return `<p class="netpill"${main ? ' id="netpill" aria-live="polite"' : ''}${off ? '' : ' hidden'}>${off ? `Çevrimdışı mod · Dersler yerel önbellekten çalışıyor${q ? ` (${q} değişiklik kuyrukta)` : ''}` : ''}</p>`;
 };
 function home() {
   const t = dayNum(), x = todayXp(S, t), st = liveStreak(S, t), nx = LESSONS.find(l => !(l.id in S.done)), G = S.goal, ign = x > 0 && flameDay !== t;
   if (x) flameDay = t;
   const [hi, sub] = !S.xp ? ['Akımlı’ya hoş geldin', 'İlk derste yükten başlıyoruz.'] : x >= G ? ['Bugünkü hedef tamam', 'İstersen bir ders daha çöz.']
     : st ? ['Devam edelim', `Hedefe ${G - x} XP kaldı.`] : ['Yeniden yakalım', 'Bir derslik 3 dakikan var mı?'];
-  return `<main class="scr">${netBanner()}<div class="stat"><span class="sk">${flame(x > 0, ign)}${st} günlük seri<span class="sr">. ${x ? 'Seri yanıyor' : 'Bugün seri yanmadı'}</span></span><span>${ICON.xp}${S.xp} XP</span><div class="goal">${bar(x, G, 'Günlük hedef')}Bugün ${x} / ${G} XP</div></div>
+  return `<main class="scr">${netBanner(true)}<div class="stat"><span class="sk">${flame(x > 0, ign)}${st} günlük seri<span class="sr">. ${x ? 'Seri yanıyor' : 'Bugün seri yanmadı'}</span></span><span>${ICON.xp}${S.xp} XP</span><div class="goal">${bar(x, G, 'Günlük hedef')}Bugün ${x} / ${G} XP</div></div>
   ${pledgeCard(t)}${dxBadge('home')}${S.rpLost && S.rpDay === t ? `<section class="rp" aria-labelledby="rph">${IGNITE}<div><h2 id="rph">Serin bozuldu (${S.rpLost} gün).</h2><p>Bugün ${RP_N} ders bitirirsen geri gelsin. Onarma bir kaçırma hakkı sayılır, hak 7 gün sonra dolar.</p>${bar(S.rpN, RP_N, 'Seri onarma')}<small>${S.rpN} / ${RP_N} ders</small></div></section>` : ''}
   ${questCard(t)}
   <div class="hello"><button class="pt" id="pt" type="button" aria-label="Pırıl'a dokun"><span class="ph"></span>${mascot(x >= G ? 'iyi' : 'normal', theme())}<span class="tfx" aria-hidden="true">${[...Array(8)].map((_, i) => `<i style="--a:${i * 45}deg"></i>`).join('')}</span><span class="tdz" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i></span></button><div><h1 tabindex="-1">${hi}</h1><p>${sub}</p></div><p class="pb" id="pb" aria-live="polite"></p></div>
@@ -2535,7 +2537,7 @@ const pledgeNew = (n = S.plen) => { S.plen = n; S.pcta = true; S.pledge = [dayNu
 function sozProfil() {
   const p = S.pledge;
   return `<h2>Seri hedefi</h2>` + (p.length === 4 && !p[3] ? `<p class="note" id="sozdr" tabindex="-1">Şu an ${p[1]}/${S.plen} gün, ödül +${sozOdul(S.plen)} jeton. Süren hedefin uzunluğu değişmez; istersen bırakıp yenisini koyabilirsin.</p><button class="ak-btn ak-btn--md ak-btn--danger" id="sozbirak">Hedefi bırak</button>`
-    : `<p class="note" id="sozdr" tabindex="-1">Kaç gün üst üste çalışmak istersin? Hedefe ulaşınca jeton kazanırsın.</p>${sozSec(sozSonra())}<button class="ak-btn ak-btn--md ak-btn--primary" id="shkoy">Hedefi başlat</button>`);
+    : `<p class="note" id="sozdr" tabindex="-1">Kaç gün üst üste çalışmak istersin? Hedefe ulaşınca jeton kazanırsın.</p>${sozSec(sozSonra())}<button class="ak-btn ak-btn--md ak-btn--primary" id="sozkoy">Hedefi başlat</button>`);
 }
 
 function questCard(t) {
@@ -3804,14 +3806,15 @@ function bindPledge() {
 }
 // Hedef uzunluğu seçimi, başlat, öneriyi kapat (ana sayfa) ve bırak (Profil).
 function bindSoz() {
-  $$('.sopt').forEach(b => b.onclick = () => { buzz(8); $$('.sopt').forEach(o => o.setAttribute('aria-pressed', o === b)); });
-  const go = $('#shkoy'), cl = $('#shkapat'), ab = $('#sozbirak'), back = () => { const h = shown; route(); (h === 'profil' ? $('#sozdr') : $('#sozh'))?.focus({ preventScroll: true }); };
-  if (go) go.onclick = () => { buzz(8); pledgeNew(+($('.sopt[aria-pressed="true"]')?.dataset.sl || SOZ)); back(); };
+  // Ana sayfa önerisi (#shkoy) ve Profil (#sozkoy) aynı anda DOM'da: her seçim grubu ve başlat düğmesi kendi kartında çalışır.
+  $$('.ssec').forEach(g => g.querySelectorAll('.sopt').forEach(b => b.onclick = () => { buzz(8); g.querySelectorAll('.sopt').forEach(o => o.setAttribute('aria-pressed', o === b)); }));
+  const cl = $('#shkapat'), ab = $('#sozbirak'), back = h => { route(); (h === 'profil' ? $('#sozdr') : $('#sozh'))?.focus({ preventScroll: true }); };
+  for (const [id, h] of [['#shkoy', 'ana'], ['#sozkoy', 'profil']]) { const go = $(id); if (go) go.onclick = () => { buzz(8); pledgeNew(+(go.closest('section')?.querySelector('.sopt[aria-pressed="true"]')?.dataset.sl || SOZ)); back(h); }; }
   if (cl) cl.onclick = () => { S.pcta = false; save(); route(); };
   if (ab) ab.onclick = async () => {
     const ok = window.AkUI ? await AkUI.openSheet({ title: 'Hedefi bırak', message: `${S.plen} günlük seri hedefini bırakmak istiyor musun? Bu hedefteki ilerleme sıfırlanır, serin ve jetonların kalır.`, confirmLabel: 'Hedefi bırak', confirmClass: 'ak-btn--danger', cancelLabel: 'Vazgeç' }) : false;
     if (!ok) return;
-    S.pledge[3] = 3; S.pcta = false; save(); back();
+    S.pledge[3] = 3; S.pcta = false; save(); back('profil');
   };
 }
 /* ---------- Pırıl'a dokun: her dokunuşta rastgele bir tepki (sınıf yeniden başlar, üst üste binmez) ve kısa balon. 5 hızlı dokunuş: başı döner. ---------- */

@@ -46,8 +46,10 @@ try {
   await p.evaluate(() => { C.ans = (C.q.a + 1) % C.q.o.length; check(); }); await p.waitForTimeout(700);
   const o = await p.evaluate(() => { const g = document.querySelector('.opt.good'), b = document.querySelector('.opt.bad'); return [!!g.querySelector('.tick'), g.style.clipPath, b.style.clipPath.startsWith('path('), b.style.borderColor, getComputedStyle(b).borderTopColor === getComputedStyle(b).borderBottomColor && getComputedStyle(b).borderTopColor !== 'rgba(0, 0, 0, 0)']; });
   assert.deepEqual(o, [true, '', true, '', true], 'şıklar');
-  // Düğmenin alt gölgesi kırpma yoluna eklenir (iki alt yol)
-  assert.equal(await p.evaluate(() => (document.querySelector('#nx').style.clipPath.match(/M/g) || []).length), 2, 'gölge kırpılmaz');
+  // Keskin alt gölgeli köşeli öğede gölge kırpma yoluna eklenir (iki alt yol): yanlış şıkkın 0 3px 0 alt gölgesi.
+  // (v2.4.1'den beri .btn hap biçimli cam düğme, keskin dış gölgesi yok: #nx hap olduğu için kırpılmaz.)
+  assert.equal(await p.evaluate(() => (document.querySelector('.opt.bad').style.clipPath.match(/M/g) || []).length), 2, 'gölge kırpılmaz');
+  assert.equal(await p.evaluate(() => document.querySelector('#nx').style.clipPath), '', 'hap düğmeye dokunulmaz');
   assert.deepEqual(errors, []);
   console.log('Hepsi geçti');
 } catch (e) { console.error('BAŞARISIZ:', e.message, errors); process.exitCode = 1; }

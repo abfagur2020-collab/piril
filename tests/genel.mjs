@@ -34,7 +34,10 @@ async function audit(p, errs, yer) {
     const txt = document.body.innerText;
     const bad = (txt.match(/[^\n]{0,30}(undefined|NaN|\[object|null\b|function\s*\()[^\n]{0,30}/) || [])[0] || '';
     const over = document.documentElement.scrollWidth - innerWidth;
-    const wide = [...document.querySelectorAll('#app *')].filter(e => vis(e) && !e.closest('.road,svg,.hscr,[style*="overflow"]') && e.getBoundingClientRect().right > innerWidth + 1 && getComputedStyle(e).position !== 'fixed')
+    // Sekme rayı (v2.4.1): dört sekme yan yana, ray %400 genişlikte ve overflow:hidden sabit pencerede kırpılır; yalnız ekrandaki sekme görünür.
+    // Ray kendisi ve ekran dışındaki sekmelerin içeriği sayılmaz; ekrandaki sekmenin içeriği yine denetlenir.
+    const offPane = e => { if (e.classList.contains('ak-swipe-track')) return true; const p = e.closest('.ak-swipe-pane'); if (!p) return false; const b = p.getBoundingClientRect(); return b.right <= 1 || b.left >= innerWidth - 1; };
+    const wide = [...document.querySelectorAll('#app *')].filter(e => vis(e) && !e.closest('.road,svg,.hscr,[style*="overflow"]') && !offPane(e) && e.getBoundingClientRect().right > innerWidth + 1 && getComputedStyle(e).position !== 'fixed')
       .slice(0, 3).map(e => e.tagName + '.' + e.className);
     const noname = [...document.querySelectorAll('button, [role=button], a[href]')].filter(b => vis(b) && !(b.getAttribute('aria-label') || b.textContent.trim() || b.title || b.getAttribute('aria-labelledby')))
       .slice(0, 3).map(b => b.outerHTML.slice(0, 80));
