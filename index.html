@@ -4309,7 +4309,15 @@ if (S.rem) armReminder(false); // kayıt silinmişse açılışta yeniden kurar
 </script>
 <script>
 (function () {
-  var waitingSw = null, userReload = false, reloaded = false;
+  // Yenile hiçbir durumda takılmaz: bekleyen SW varsa SKIP_WAITING gönderilir ve controllerchange beklenir;
+  // SW zaten kendini etkinleştirdiyse (install içinde skipWaiting) controllerchange bir daha gelmez, sayfa doğrudan yenilenir.
+  // Her ihtimale karşı RELOAD_MS sonra yine de yenilenir.
+  var waitingSw = null, userReload = false, reloaded = false, RELOAD_MS = 2500;
+  function hardReload() {
+    if (reloaded) return;
+    reloaded = true;
+    try { location.reload(); } catch (e) { reloaded = false; }
+  }
   function ensureBar() {
     var b = document.getElementById('upbar');
     if (b) return b;
@@ -4322,10 +4330,13 @@ if (S.rem) armReminder(false); // kayıt silinmişse açılışta yeniden kurar
       var btn = b.querySelector('#upbtn');
       btn.disabled = true; btn.textContent = 'Yenileniyor…';
       userReload = true;
-      if (waitingSw && typeof waitingSw.postMessage === 'function') {
-        try { waitingSw.postMessage({ type: 'SKIP_WAITING' }); } catch {}
+      var sw = waitingSw, st = sw && sw.state;
+      // Yalnız gerçekten bekleyen/kurulmakta olan işçiye mesaj anlamlıdır; etkin veya ölü işçi controllerchange üretmez.
+      if (sw && typeof sw.postMessage === 'function' && (st === 'installed' || st === 'installing')) {
+        try { sw.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { return hardReload(); }
+        setTimeout(hardReload, RELOAD_MS);
       } else {
-        location.reload();
+        hardReload();
       }
     };
     return b;
@@ -4344,9 +4355,7 @@ if (S.rem) armReminder(false); // kayıt silinmişse açılışta yeniden kurar
   window.PirilSW = { showUpdate: showUpdate, hideUpdate: hideUpdate };
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (!userReload || reloaded) return;
-      reloaded = true;
-      location.reload();
+      if (userReload) hardReload();
     });
     navigator.serviceWorker.register('sw.js').then(function (reg) {
       if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
