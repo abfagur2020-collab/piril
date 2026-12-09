@@ -3979,7 +3979,7 @@ function welcome(step = 't') {
     const msg = $('#mqmsg');
     if (ok) {
       buzz(12); snd('dogru');
-      if (!S.xp) { addXp(10); save(); }
+      if (!S.xp) { addXp(S, 10, dayNum()); save(); } // eskiden addXp(10): durum verilmediği için 10 XP hiç eklenmiyordu
       if (msg) msg.textContent = 'Doğru! I = V / R = 9 V / 1 kΩ = 9 mA (+10 XP kazandın). Şimdi devam edebilirsin.';
     } else {
       buzz(20); snd('yanlis');
