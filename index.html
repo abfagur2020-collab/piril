@@ -234,6 +234,19 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .kopt .kth{width:64px;aspect-ratio:120/150}
 .kopt[aria-pressed=true]{border-color:var(--copper);background:linear-gradient(180deg,var(--hi1),color-mix(in oklch,var(--led) 30%,var(--card)));box-shadow:0 3px 0 var(--copper)}
 .kopt:active{transform:translateY(2px)}
+/* Kilitli eşya (XP eşiği): görünür kalır, resmi soluk; yazı tam kontrastla eşiği ve kalan XP'yi söyler. */
+.kopt[aria-disabled=true]{border-style:dashed;box-shadow:none;background:color-mix(in oklch,var(--line) 22%,var(--card))}
+.kopt[aria-disabled=true] .kth{filter:grayscale(1);opacity:.4}
+.kopt[aria-disabled=true]:active{transform:none}
+.kopt .klk{font:800 12px var(--disp);color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.kopt .kkal{font-size:12px;color:var(--soft)}
+.kopt.nope{animation:knope .3s}
+@keyframes knope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.kopt.nope{animation:none}}
+.qtoast .kav{width:34px;height:42px;flex:none}
+.qtoast .kav svg{display:block;width:100%;height:100%}
+.qtoast.kac{animation-duration:3.2s}
+.qtoast.kkl .kav{display:grid;place-items:center;font-size:24px}
 .kme{flex-direction:row;align-items:center;gap:14px}
 .kmini{width:92px;flex:none;aspect-ratio:120/150}
 .kmt{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
@@ -1398,7 +1411,7 @@ const dxLeft = (s, now = Date.now()) => Math.max(0, s.dxEnd - now), dxMul = s =>
 // Ten tonları: Unicode emoji ten değiştiricileri (UTS #51, Fitzpatrick ölçeği 1–6) aralığında, açıktan koyuya altı ton.
 const TEN = ['#ffe0c7', '#f6c9a3', '#e0a878', '#c3875a', '#8d5a3b', '#5e3b26'];
 const SAC_R = [['Siyah', '#1f1a17'], ['Koyu kahve', '#4a2c1a'], ['Kahve', '#7a4a2a'], ['Kumral', '#a8743f'], ['Sarı', '#e3c16f'], ['Kızıl', '#b5472a'], ['Pembe', '#ff8fc0'], ['Mavi', '#4f8ff7']];
-// Kostüm: [kimlik, ad, önerilen set (k: kadın, e: erkek), biçim, ana renk, ikinci renk, elektronik desen]. Hepsi herkese açık; kendi seti önce gelir.
+// Kostüm: [kimlik, ad, önerilen set (k: kadın, e: erkek), biçim, ana renk, ikinci renk, elektronik desen]. Her iki set de herkese açık (XP eşiği KILIT'te); kendi seti önce gelir.
 const KOST = [
   ['pdevre', 'Pembe devre tişört', 'k', 'tee', '#ff7eb6', '#ffe3f0', 'devre'],
   ['lhoodie', 'Lila LED kapüşonlu', 'k', 'hoodie', '#b48cf0', '#fff2a8', 'led'],
@@ -1412,6 +1425,16 @@ const KOST = [
   ['ltulum', 'Lacivert tulum', 'e', 'overall', '#1f3a6b', '#d93a2b', 'simsek']
 ];
 const AKS = [['yok', 'Aksesuarsız'], ['kulaklik', 'LED’li kulaklık'], ['gozluk', 'Lehim gözlüğü'], ['havya', 'Havya'], ['multimetre', 'Multimetre'], ['toka', 'LED toka'], ['kupe', 'Direnç küpe'], ['kolye', 'Çip kolye']];
+// Kostüm dolabı: kostüm ve aksesuar toplam XP (S.xp) bu eşiğe ulaşınca açılır; XP harcanmaz. Kimlikler KOST ve AKS'ta tektir.
+// Her setin devre tişörtü ve "Aksesuarsız" 0 XP: ilk karakter her zaman tamamlanır. Bir ders ~50 XP (soru 4–8, bitiş 10, hatasız 6),
+// yani ilk eşya ~1 derste, sonuncusu ~20 derste (içerikte ~2100 XP var). Giyilen eşya eşiğin altında kalsa da kilitlenmez (eski kayıtlar).
+const KILIT = {
+  pdevre: 0, mdevre: 0, yok: 0,
+  kulaklik: 50, lhoodie: 100, khoodie: 100, gozluk: 150, plab: 200, blab: 200, havya: 250,
+  felbise: 350, sceket: 350, multimetre: 400, mtulum: 500, ltulum: 500, toka: 600, kupe: 800, kolye: 1000
+};
+const kEsik = id => KILIT[id] ?? 0;
+const kAcik = (id, s = S) => kEsik(id) <= s.xp || s.prof.kost === id || s.prof.aks === id;
 const AD_N = [2, 20], LAKAP_N = [2, 16];
 // Ad ve lakap ekrana yazılır: denetim karakteri ve < > atılır, boşluklar teke iner.
 const pClean = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n) : '';
@@ -1430,7 +1453,8 @@ const profOk = p => !profMissing(p).length;
 // Yerel takvim günü; UTC ile sayılır ki yaz saati geçişi günü kaydırmasın.
 const dayNum = PirilStreak.dayNum;
 
-const fresh = () => ({ xp: 0, done: {}, box: {}, ok: {}, perfect: 0, fixed: 0, last: -1, streak: 0, bestStreak: 0, freeze: true, freezeStock: 0, refill: 0, lastActiveTs: 0, day: -1, dayXp: 0, goalDays: 0, rem: 0, remTime: PirilReminders.DEFAULT_TIME, coins: 0, qd: -1, qp: [0, 0, 0], goal: GOAL, pledge: [], snd: true, haptic: true, ms: [], dxEnd: 0, dxDay: -1, rpFor: -1, rpDay: -1, rpLost: 0, rpN: 0, goalDay: -1, setAt: [0, 0, 0], setAt2: [0, 0], plen: SOZ, pcta: true, sv: [], sr: {}, tel: PirilTelemetry.emptySummary(), prof: profFix({}) });
+const fresh = () => ({ xp: 0, done: {}, box: {}, ok: {}, perfect: 0, fixed: 0, last: -1, streak: 0, bestStreak: 0, freeze: true, freezeStock: 0, refill: 0, lastActiveTs: 0, day: -1, dayXp: 0, goalDays: 0, rem: 0, remTime: PirilReminders.DEFAULT_TIME, coins: 0, qd: -1, qp: [0, 0, 0], goal: GOAL, pledge: [], snd: true, haptic: true, ms: [], dxEnd: 0, dxDay: -1, rpFor: -1, rpDay: -1, rpLost: 0, rpN: 0, goalDay: -1, setAt: [0, 0, 0], setAt2: [0, 0], plen: SOZ, pcta: true, sv: [], sr: {}, tel: PirilTelemetry.emptySummary(), prof: profFix({}), acik: 0 });
+// acik: kostüm dolabında açılışı duyurulmuş XP düzeyi; S.xp bunu geçip yeni bir eşiği aşınca bir kez "Yeni aksesuar açıldı" denir.
 // plen: seri hedefinin gün sayısı; pcta: söz yokken ana sayfada "Seri hedefi koy" önerisi (kapatılınca false, yeni söz verince yine true).
 // prof: karakter (profFix); at: son düzenleme anı, cihazlar birleşirken yeni olan kalır.
 // sv: doğru çözülmüş soru kimlikleri; bir soru XP'yi bir kez verir (Tekrar'da vadesi gelince yine verir).
@@ -1483,6 +1507,8 @@ function parseState(raw, validIds, today = dayNum()) {
   s.sr = PirilSR.normalizeMap(p.sr, s.box, validIds, today);
   s.tel = PirilTelemetry.normalizeSummary(p.tel);
   s.prof = profFix(s.prof);
+  // Eski kayıtta acik yok: o ana dek açılanlar duyurulmuş sayılır (güncellemeden sonra bildirim yağmuru olmasın). En çok XP kadar.
+  s.acik = typeof p.acik === 'number' && Number.isInteger(s.acik) && s.acik >= 0 ? Math.min(s.acik, s.xp) : s.xp;
   return s;
 }
 
@@ -1923,6 +1949,26 @@ function questToast(r, wait) {
     document.body.append(d); buzz(r.all ? [15, 60, 15, 60, 30] : [10, 40, 10]); snd('jeton'); setTimeout(() => d.remove(), r.all ? 3300 : 2500);
   }, wait);
 }
+// Kostüm dolabı: XP yeni eşikleri geçtiyse açılan eşyalar (kendi setinin kostümü önce) döner ve duyuruldu diye işaretlenir; her eşik bir kez.
+function dolapYeni(s) {
+  if (!(s.xp > s.acik)) return [];
+  const own = s.prof.g || 'k', yeni = [...KOST.map(k => ['kost', k[0], k[1], k[2] === own ? 0 : 1]), ...AKS.map(a => ['aks', a[0], a[1], 2])]
+    .filter(([, id]) => kEsik(id) > s.acik && kEsik(id) <= s.xp).sort((x, y) => kEsik(x[1]) - kEsik(y[1]) || x[3] - y[3]);
+  s.acik = s.xp;
+  return yeni;
+}
+function dolapToast(yeni, wait) {
+  if (!yeni.length) return;
+  const tur = yeni.every(x => x[0] === 'aks') ? 'aksesuar' : yeni.every(x => x[0] === 'kost') ? 'kostüm' : 'eşya', ad = yeni.map(x => x[2]).join(', '), y = yeni[0];
+  setTimeout(() => {
+    const live = document.getElementById('qlive');
+    if (live) { live.textContent = ''; setTimeout(() => live.textContent = `Yeni ${tur} açıldı: ${ad}! Karakterini Profil’den düzenleyebilirsin.`, 60); }
+    document.querySelectorAll('.qtoast').forEach(e => e.remove());
+    const d = document.createElement('div'); d.className = 'qtoast kac'; d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = `<span class="kav">${avatar({ ...S.prof, [y[0]]: y[1] })}</span><div><b>Yeni ${tur} açıldı!</b><small>${esc(ad)}</small></div>`;
+    document.body.append(d); buzz([10, 40, 10, 40, 20]); snd('jeton'); setTimeout(() => d.remove(), 3300);
+  }, wait);
+}
 function mascot(mood, th) { // iyi | normal | kotu; th: günün teması (aksesuar ve ışık), verilmezse sade Pırıl
   const sad = mood === 'kotu', g = { iyi: 1, normal: .75, kotu: .12 }[mood], tilt = sad ? 38 : -22, ey = sad ? 39 : 36;
   const mouth = { iyi: 'M50 47q10 11 20 0', normal: 'M52 48q8 5 16 0', kotu: 'M52 52q8-7 16 0' }[mood];
@@ -2079,6 +2125,7 @@ function mergeState(a, b) {
   // Karakter: tamamlanmış olan, ikisi de öyleyse en son düzenlenen; eşitse XP'si yüksek olan.
   const [ka, kb] = [profOk(a.prof), profOk(b.prof)];
   m.prof = JSON.parse(JSON.stringify(ka !== kb ? (ka ? a : b).prof : a.prof.at !== b.prof.at ? (a.prof.at > b.prof.at ? a : b).prof : hi.prof));
+  m.acik = Math.min(m.xp, Math.max(a.acik || 0, b.acik || 0)); // kostüm dolabı: bir cihazda duyurulan açılış ötekinde yinelenmez
   return m;
 }
 
@@ -2613,7 +2660,7 @@ function profile() {
       ? `Seri dondurma al · ${fzChk.cost} jeton (sende ${S.coins})`
       : `Seri dondurma al · ${fzChk.cost} jeton`;
   return `<main class="scr">${netBanner()}<h1 tabindex="-1">Profil</h1>
-  <section class="sec kme" aria-labelledby="h-kr"><div class="kmini">${avatar(pr, profLabel(pr))}</div><div class="kmt"><h2 id="h-kr">${esc(pr.ad)}</h2><p class="note">“${esc(pr.lakap)}”</p><p class="note">${esc(kostAd(pr.kost))}${pr.aks !== 'yok' ? ' · ' + esc(aksAd(pr.aks)) : ''}</p><button class="btn alt" data-go="karakter">Karakteri düzenle</button></div></section>
+  <section class="sec kme" aria-labelledby="h-kr"><div class="kmini">${avatar(pr, profLabel(pr))}</div><div class="kmt"><h2 id="h-kr">${esc(pr.ad)}</h2><p class="note">“${esc(pr.lakap)}”</p><p class="note">${esc(kostAd(pr.kost))}${pr.aks !== 'yok' ? ' · ' + esc(aksAd(pr.aks)) : ''}</p><p class="note kdolp">${dolapOzet().replace(/ XP topladıkça.*$/, '')}</p><button class="btn alt" data-go="karakter">Karakteri düzenle</button></div></section>
   <section class="sec" aria-labelledby="h-ist"><h2 id="h-ist">İstatistikler</h2><dl class="tbl"><dt>Toplam XP</dt><dd>${S.xp}</dd><dt>Bugün</dt><dd id="bugun">${todayXp(S, t)} / ${S.goal} XP</dd><dt>Seri</dt><dd>${liveStreak(S, t)} gün</dd><dt>En uzun seri</dt><dd>${S.bestStreak} gün</dd>
   <dt>Kaçırma hakkı</dt><dd id="fzdd">${fzTotal ? `Var (${fzTotal}/${PirilStreak.FREEZE_MAX_TOTAL})` : `${S.refill} gün sonra`}</dd><dt>Biten ders</dt><dd>${Object.keys(S.done).length} / ${LESSONS.length}</dd></dl>
   <div class="fzbox"><button class="btn alt" id="buyfreeze"${fzChk.ok ? '' : ' disabled'}>${COIN}${fzLabel}</button><p class="note" id="fzst" aria-live="polite">Bir gün kaçırırsan serin bozulmaz. Hakkın 7 günlük seriyle dolar ya da jetonla en çok ${PirilStreak.FREEZE_MAX_TOTAL} hak stoklayabilirsin.</p></div></section>
@@ -3056,7 +3103,9 @@ function check() {
   const end = !!C.lid && !C.queue.length;
   if (dx > 1 && (got || end)) C.dx = true; // bu derste XP gerçekten ikiye katlandı (ders sonundaki 2× etiketi)
   const qr = questEv(S, { ok, t: q.t, z: q.z, rev: !C.lid, combo: C.combo, fin: end, perfect: end && C.right === C.total, xp: todayXp(S, dayNum()) }, dayNum());
-  if (qr.n) questToast(qr, ok && C.combo % 3 === 0 ? 2600 : 0);
+  const qw = ok && C.combo % 3 === 0 ? 2600 : 0; // 3'lü kutlama açıksa bildirimler onun bitmesini bekler
+  if (qr.n) questToast(qr, qw);
+  dolapToast(dolapYeni(S), qw + (qr.n ? 2600 : 0)); // XP yeni bir kostüm/aksesuar eşiğini geçtiyse bir kez; görev bildiriminden sonra
   save();
   const mark = (el, v) => { if (v === String(q.a)) el.classList.add('good'); else if (v === String(C.ans)) el.classList.add('bad'); };
   if (q.t === 'mc') $$('.opt').forEach(b => mark(b, b.dataset.i));
@@ -4000,6 +4049,12 @@ function avatar(p, label) {
 }
 const escA = s => esc(s).replace(/"/g, '&quot;');
 const kostAd = id => (KOST.find(k => k[0] === id) || [, ''])[1], aksAd = id => (AKS.find(a => a[0] === id) || [, ''])[1];
+// Kostüm dolabı özeti: kaç eşya açık, sıradaki (en düşük eşikli kilitli) eşya ve kalan XP.
+function dolapOzet(s = S) {
+  const all = [...KOST.map(k => [k[0], k[1]]), ...AKS], acik = all.filter(([id]) => kAcik(id, s)).length;
+  const nx = all.filter(([id]) => !kAcik(id, s)).sort((a, b) => kEsik(a[0]) - kEsik(b[0]))[0];
+  return `Kostüm dolabı: ${acik}/${all.length} açık. ${nx ? `Sıradaki: ${esc(nx[1])}, ${kEsik(nx[0]) - s.xp} XP kaldı. XP topladıkça yenileri açılır, XP harcanmaz.` : 'Hepsi açık!'}`;
+}
 const profLabel = p => `${p.ad || 'Karakter'}: ${p.g === 'e' ? 'erkek' : p.g === 'k' ? 'kadın' : ''}, ${p.sac === 'kisa' ? 'kısa' : 'uzun'} ${SAC_R[p.sr][0].toLocaleLowerCase('tr')} saç, ${kostAd(p.kost) || 'kostüm seçilmedi'}${p.aks !== 'yok' ? ', ' + aksAd(p.aks) : ''}`;
 const needProf = () => !profOk(S.prof);
 
@@ -4009,7 +4064,10 @@ function karakter(mode) {
   const d = { ...S.prof }, chose = { kost: !!d.kost, sac: !!d.sac }, req = mode !== 'duzen';
   const seg = (k, opts) => `<div class="kseg" role="group" aria-label="${k === 'g' ? 'Cinsiyet' : 'Saç uzunluğu'}">${opts.map(([v, n]) => `<button type="button" class="sopt" data-k="${k}" data-v="${v}" aria-pressed="${d[k] === v}"><b>${n}</b></button>`).join('')}</div>`;
   const sw = (k, list, name) => `<div class="ksw" role="group" aria-label="${name}">${list.map((c, i) => `<button type="button" data-k="${k}" data-v="${i}" style="--c:${c}" aria-pressed="${d[k] === i}" aria-label="${name} ${i + 1}${k === 'sr' ? ', ' + SAC_R[i][0] : ''}"></button>`).join('')}</div>`;
-  const kostHtml = () => { const own = d.g || 'k', grp = (t, l) => `<h3>${t}</h3><div class="kgrid">${l.map(k => `<button type="button" class="kopt" data-k="kost" data-v="${k[0]}" aria-pressed="${d.kost === k[0]}"><span class="kth"></span><span>${k[1]}</span></button>`).join('')}</div>`;
+  // Kostüm ve aksesuar kartı; XP eşiğine ulaşılmadıysa kilitli: seçilmez, eşik ve kalan XP yazılır (giyilen eşya hep açık).
+  const opt = (k, v, n) => kAcik(v) ? `<button type="button" class="kopt" data-k="${k}" data-v="${v}" aria-pressed="${d[k] === v}"><span class="kth"></span><span>${n}</span></button>`
+    : `<button type="button" class="kopt" data-k="${k}" data-v="${v}" aria-pressed="false" aria-disabled="true" data-lock="${kEsik(v)}" aria-label="${n}, kilitli: ${kEsik(v)} XP’de açılır, ${kEsik(v) - S.xp} XP kaldı"><span class="kth"></span><span>${n}</span><span class="klk"><span aria-hidden="true">🔒</span> ${kEsik(v)} XP</span><span class="kkal">${kEsik(v) - S.xp} XP kaldı</span></button>`;
+  const kostHtml = () => { const own = d.g || 'k', grp = (t, l) => `<h3>${t}</h3><div class="kgrid">${l.map(k => opt('kost', k[0], k[1])).join('')}</div>`;
     return grp(d.g ? 'Sana önerilenler' : 'Kadın kombinleri', KOST.filter(k => k[2] === own)) + grp(d.g ? 'Diğer kombinler' : 'Erkek kombinleri', KOST.filter(k => k[2] !== own)); };
   const [h, sub] = { hos: ['Karakterini oluştur', 'Akımlı’da seni temsil edecek karakteri hazırla. Hepsini sonra Profil’den değiştirebilirsin.'],
     zorunlu: ['Önce karakterini oluştur', 'Devam etmek için profilini doldur: ad, lakap, cinsiyet, saç ve kostüm. İlerlemen yerinde duruyor.'],
@@ -4021,8 +4079,8 @@ function karakter(mode) {
   <label class="kin"><span>Lakap</span><input id="knick" maxlength="${LAKAP_N[1]}" autocomplete="off" enterkeyhint="done" value="${escA(d.lakap)}" placeholder="Örn. Volt Kraliçesi"></label>
   <h3>Cinsiyet</h3>${seg('g', [['k', 'Kadın'], ['e', 'Erkek']])}</section>
   <section class="sec" aria-labelledby="h-kg"><h2 id="h-kg">Görünüş</h2><h3>Ten rengi</h3>${sw('ten', TEN, 'Ten rengi')}<h3>Saç</h3>${seg('sac', [['uzun', 'Uzun saç'], ['kisa', 'Kısa saç']])}<h3>Saç rengi</h3>${sw('sr', SAC_R.map(x => x[1]), 'Saç rengi')}</section>
-  <section class="sec" aria-labelledby="h-ko"><h2 id="h-ko">Kostüm</h2><div id="kkost">${kostHtml()}</div></section>
-  <section class="sec" aria-labelledby="h-ka"><h2 id="h-ka">Elektronik aksesuar</h2><div class="kgrid">${AKS.map(([v, n]) => `<button type="button" class="kopt" data-k="aks" data-v="${v}" aria-pressed="${d.aks === v}"><span class="kth"></span><span>${n}</span></button>`).join('')}</div></section>
+  <section class="sec" aria-labelledby="h-ko"><h2 id="h-ko">Kostüm</h2><p class="note" id="kdol">${dolapOzet()}</p><div id="kkost">${kostHtml()}</div></section>
+  <section class="sec" aria-labelledby="h-ka"><h2 id="h-ka">Elektronik aksesuar</h2><div class="kgrid">${AKS.map(([v, n]) => opt('aks', v, n)).join('')}</div></section>
   ${FB ? '<p class="note" id="kvbilgi">Kaydedince adın, lakabın, XP’n ve ilerlemen buluta (Firebase) kaydedilir; uygulamanın geliştiricisi görebilir. İstediğin zaman Ayarlar › Hesap’tan silebilirsin.</p>' : ''}
   <p class="note err" id="kerr" aria-live="polite"></p>
   <div class="bts"><button class="btn" id="ksave">${mode === 'hos' ? 'Devam et' : 'Kaydet'}</button>${req ? '' : '<button class="btn alt" id="kvaz">Vazgeç</button>'}</div></main>`;
@@ -4035,6 +4093,16 @@ function karakter(mode) {
   const press = () => $$('[data-k]').forEach(b => b.setAttribute('aria-pressed', String(String(d[b.dataset.k]) === b.dataset.v)));
   app.querySelector('.kar').addEventListener('click', e => {
     const b = e.target.closest('[data-k]'); if (!b) return;
+    if (b.getAttribute('aria-disabled') === 'true') { // kilitli eşya: seçilmez, nazikçe ne kadar XP kaldığı söylenir
+      const n = $('span:nth-child(2)', b).textContent, kal = +b.dataset.lock - S.xp, msg = `${n} ${b.dataset.lock} XP’de açılır. ${kal} XP kaldı, derslere devam!`;
+      $('#kerr').textContent = ''; const live = document.getElementById('qlive');
+      if (live) { live.textContent = ''; setTimeout(() => live.textContent = msg, 60); }
+      document.querySelectorAll('.qtoast').forEach(x => x.remove());
+      const t = document.createElement('div'); t.className = 'qtoast kkl'; t.setAttribute('aria-hidden', 'true');
+      t.innerHTML = `<span class="kav" aria-hidden="true">🔒</span><div><b>${esc(n)}</b><small>${b.dataset.lock} XP’de açılır · ${kal} XP kaldı</small></div>`;
+      document.body.append(t); setTimeout(() => t.remove(), 2500);
+      b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); buzz([15, 30, 15]); return;
+    }
     const k = b.dataset.k, v = k === 'ten' || k === 'sr' ? +b.dataset.v : b.dataset.v;
     buzz(8); d[k] = v;
     if (k === 'kost' || k === 'sac') chose[k] = true;

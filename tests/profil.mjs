@@ -58,23 +58,23 @@ try {
     ok(await p.evaluate(() => [document.querySelector('[data-k=kost][aria-pressed=true]')?.dataset.v, document.querySelector('[data-k=sac][aria-pressed=true]')?.dataset.v].join()) === 'pdevre,uzun', 'Kadın: pembe set ve uzun saç önerilir');
     const groups = await p.$$eval('#kkost h3', h => h.map(x => x.textContent));
     const first = await p.$$eval('#kkost .kgrid:first-of-type .kopt', b => b.map(x => x.dataset.v));
-    ok(groups.join() === 'Sana önerilenler,Diğer kombinler' && first.join() === 'pdevre,lhoodie,felbise,plab,mtulum', 'kadın seti önce, hepsi açık: ' + first);
-    ok(await p.locator('#kkost .kopt').count() === 10, '10 kostüm (5 + 5) hepsi seçilebilir');
+    ok(groups.join() === 'Sana önerilenler,Diğer kombinler' && first.join() === 'pdevre,lhoodie,felbise,plab,mtulum', 'kadın seti önce: ' + first);
+    ok(await p.locator('#kkost .kopt').count() === 10 && await p.locator('#kkost .kopt[aria-disabled=true]').count() === 8, '10 kostüm (5 + 5) görünür; 0 XP’de iki devre tişörtü açık, 8’i XP ile açılır');
     await p.click('[data-k=g][data-v=e]');
     const firstE = await p.$$eval('#kkost .kgrid:first-of-type .kopt', b => b.map(x => x.dataset.v));
     ok(firstE[0] === 'mdevre' && await p.evaluate(() => document.querySelector('[data-k=kost][aria-pressed=true]').dataset.v) === 'mdevre', 'Erkek: mavi/kırmızı/siyah set öne gelir: ' + firstE);
-    await p.click('[data-k=kost][data-v=felbise]'); await p.click('[data-k=sac][data-v=kisa]'); await p.click('[data-k=g][data-v=k]');
-    ok(await p.evaluate(() => [document.querySelector('[data-k=kost][aria-pressed=true]').dataset.v, document.querySelector('[data-k=sac][aria-pressed=true]').dataset.v].join()) === 'felbise,kisa', 'kendi seçilen kostüm ve saç cinsiyet değişince korunur');
-    await p.click('[data-k=ten][data-v="5"]'); await p.click('[data-k=sr][data-v="6"]'); await p.click('[data-k=aks][data-v=havya]');
-    ok(await p.locator('.ksw [aria-pressed=true]').count() === 2 && await p.locator('[data-k=aks][aria-pressed=true]').count() === 1, 'ten, saç rengi, aksesuar tek seçim');
+    await p.click('[data-k=kost][data-v=mdevre]'); await p.click('[data-k=sac][data-v=kisa]'); await p.click('[data-k=g][data-v=k]');
+    ok(await p.evaluate(() => [document.querySelector('[data-k=kost][aria-pressed=true]').dataset.v, document.querySelector('[data-k=sac][aria-pressed=true]').dataset.v].join()) === 'mdevre,kisa', 'kendi seçilen kostüm ve saç cinsiyet değişince korunur');
+    await p.click('[data-k=ten][data-v="5"]'); await p.click('[data-k=sr][data-v="6"]'); await p.click('[data-k=aks][data-v=havya]', { force: true });
+    ok(await p.locator('.ksw [aria-pressed=true]').count() === 2 && await p.locator('[data-k=aks][aria-pressed=true]').count() === 1 && await p.getAttribute('[data-k=aks][data-v=yok]', 'aria-pressed') === 'true', 'ten, saç rengi, aksesuar tek seçim; kilitli Havya (250 XP) seçilmez');
     const lbl = await p.getAttribute('#kprev svg', 'aria-label');
-    ok(/kadın/.test(lbl) && /kısa pembe saç/.test(lbl) && /Fuşya LED elbise/.test(lbl) && /Havya/.test(lbl), 'önizleme etiketi seçimleri söyler: ' + lbl);
+    ok(/kadın/.test(lbl) && /kısa pembe saç/.test(lbl) && /Mavi devre tişört/.test(lbl) && !/Havya/.test(lbl), 'önizleme etiketi seçimleri söyler: ' + lbl);
     ok(await p.evaluate(() => document.querySelector('#kprev svg').innerHTML.includes(TEN[5])), 'önizleme seçilen ten rengiyle çizilir');
     await p.click('#ksave'); ok(/en az 2 harf/.test(await p.textContent('#kerr')), 'tek harfli ad reddedilir');
     await p.fill('#kname', 'Elif'); await p.click('#ksave');
     ok(/Günde ne kadar/.test(await h1(p)), 'kayıttan sonra günlük hedef adımı');
     const sp = await p.evaluate(() => JSON.parse(localStorage.getItem('piril-v1')).prof);
-    ok(sp.ad === 'Elif' && sp.lakap === 'Volt Kraliçe' && sp.g === 'k' && sp.ten === 5 && sp.sr === 6 && sp.kost === 'felbise' && sp.aks === 'havya' && sp.sac === 'kisa' && sp.at > 0, 'karakter kaydedildi ve boşluklar temizlendi: ' + JSON.stringify(sp));
+    ok(sp.ad === 'Elif' && sp.lakap === 'Volt Kraliçe' && sp.g === 'k' && sp.ten === 5 && sp.sr === 6 && sp.kost === 'mdevre' && sp.aks === 'yok' && sp.sac === 'kisa' && sp.at > 0, 'karakter kaydedildi ve boşluklar temizlendi: ' + JSON.stringify(sp));
     await p.context().close();
   }
 
@@ -114,6 +114,7 @@ try {
       ok(await h1(p) === 'Karakteri düzenle' && await p.inputValue('#kname') === 'Ali', 'düzenleme mevcut karakterle açılır');
       await p.click('[data-k=ten][data-v="4"]'); await p.click('#kvaz'); await p.waitForSelector('.kme');
       ok(await p.evaluate(() => S.prof.ten) === 1, 'Vazgeç değişikliği kaydetmez');
+      await p.evaluate(() => { S.xp = 400; save(); }); // ceket 350, multimetre 400 XP'de açılır
       await p.click('[data-go=karakter]'); await p.waitForSelector('#kvaz');
       await p.click('[data-k=ten][data-v="4"]'); await p.click('[data-k=kost][data-v=sceket]'); await p.click('[data-k=aks][data-v=multimetre]'); await p.click('#ksave'); await p.waitForSelector('.kme');
       ok(await p.evaluate(() => [S.prof.ten, S.prof.kost, S.prof.aks].join()) === '4,sceket,multimetre' && (await p.textContent('.kmt')).includes('Siyah çip ceket · Multimetre'), 'düzenleme kaydedilir ve Profil’de görünür');
