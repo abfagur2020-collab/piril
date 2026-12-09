@@ -2,6 +2,7 @@
 // 1. İlk açılışta her şey en üstte: açılış sırasında sekmeler kaydırılmış olsa bile (WebView geri yüklemesi vb.) en üste döner.
 // 2. Sözlük Geri/Esc ile kapanınca alt sekme çubuğu geri gelir.
 // 3. Hızlı araç kutucukları (Cep Araçları, Seviye Tespit, Mülakat) hatasız açılır, kapanınca alt çubuk geri gelir; kutucuklar renkli ve büyük.
+// 3b. Dersten/araçtan çıkınca sekmeler kaldığı yerden devam eder; yalnız ilk açılış en üstten.
 // 4. Sabit tohumlu rastgele gezinme: sekme dokunma/kaydırma, kutucuk gir-çık, sözlük, sürüm notları, Esc, geri.
 //    Her adımda: sekme rayı açıkken alt çubuk görünür ve tek; ray yokken alt çubuk yok; sayfa hatası yok.
 // Çalıştır: node tests/acilis-gezinme.mjs
@@ -114,6 +115,29 @@ try {
   }
   assert.deepEqual(errs, [], 'kutucuklarda sayfa hatası yok');
   console.log('ok  hızlı araç kutucukları renkli/büyük, hatasız açılıp kapanıyor');
+
+  // 3b. Dersten çarpıyla çıkınca ana ekran kaldığı yerden devam eder (en üste atmaz); başka sekmede de korunur
+  await page.locator('#ak-fixed-nav nav button').nth(0).tap();
+  await page.evaluate(() => { PirilPlacement.applyUnitUnlock(S, LESSONS, 1); save(); route(); });
+  await page.evaluate(() => document.querySelector('[data-spane="ana"] [data-go="konu-2-1"]').scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  const once = await page.evaluate(() => document.querySelector('[data-spane="ana"]').scrollTop);
+  assert.ok(once > 400, 'deneme: ana ekran aşağı kaydırıldı');
+  await page.locator('[data-spane="ana"] [data-go="konu-2-1"]').tap();
+  await page.waitForFunction(() => !document.querySelector('#app #ak-svp'));
+  await page.tap('#app .top .x');
+  await page.waitForFunction(() => !!document.querySelector('#app #ak-svp')); await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(() => document.querySelector('[data-spane="ana"]').scrollTop), once, 'dersten çıkınca aynı yer');
+  kural(await durum(page), 'dersten dönüş');
+  // Profil'de kaydır, Cep Araçları'na girip çık: Profil de yerini korur
+  await page.locator('#ak-fixed-nav nav button').nth(2).tap(); await page.waitForFunction(() => location.hash === '#profil');
+  await page.evaluate(() => { document.querySelector('[data-spane="profil"]').scrollTop = 300; }); await page.waitForTimeout(200);
+  const pOnce = await page.evaluate(() => document.querySelector('[data-spane="profil"]').scrollTop);
+  await page.evaluate(() => { location.hash = 'araclar'; }); await page.waitForFunction(() => !document.querySelector('#app #ak-svp'));
+  await page.evaluate(() => { location.hash = 'profil'; }); await page.waitForFunction(() => !!document.querySelector('#app #ak-svp')); await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => document.querySelector('[data-spane="profil"]').scrollTop), pOnce, 'Profil de yerini korur');
+  assert.equal(await page.evaluate(() => document.querySelector('[data-spane="ana"]').scrollTop), once, 'Dersler sekmesi de yerini korur');
+  console.log('ok  dersten/araçtan çıkınca sekmeler kaldığı yerden devam eder');
 
   // 4. Sabit tohumlu rastgele gezinme
   for (const seed of [2, 5, 11]) {

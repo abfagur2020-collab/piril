@@ -21,6 +21,16 @@
 
   var CHANGELOG = [
     {
+      version: '2.5.0',
+      items: [
+        'Kostüm ve aksesuarlar artık XP biriktirdikçe açılıyor (kostüm dolabı); yeni parça açılınca kutlama bildirimi geliyor.',
+        'Tüm ilerleme çubukları yumuşakça doluyor; ekran kaydırılınca üstte buzlu cam şerit beliriyor; açılır menüler yaylanarak açılıyor.',
+        'Dersten çıkınca ana ekran kaldığın yerden devam ediyor; uygulama ilk açılışta en üstten başlıyor.',
+        'Güncelleme çubuğu yenilenirken doluyor, güncelleme bitince "Güncelleme tamamlandı" bildirimi çıkıyor; "Yenileniyor…" takılması giderildi.',
+        'Hızlı araç kutucukları (Cep Araçları, Seviye Tespit, Mülakat) renklendi; alt menünün kaybolması ve çeşitli erişilebilirlik hataları düzeltildi.'
+      ]
+    },
+    {
       version: '2.4.2',
       items: [
         'Açılır menüler alt navigasyon barıyla uyumlu yüksek şeffaf cam tasarımına ve kompakt boyuta kavuşturuldu.',
