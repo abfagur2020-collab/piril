@@ -279,9 +279,10 @@
     wrap.innerHTML = [
       '<div class="ak-morph-bg" data-morph-close></div>',
       '<div class="ak-morph-menu" role="listbox" tabindex="-1" style="left:16px;top:16px">',
-      opts.map(function (op) {
+      opts.map(function (op, i) {
         var sel = String(op.value) === String(selectEl.value);
-        return '<button type="button" class="ak-morph-opt' + (sel ? ' is-selected' : '') + '" role="option" aria-selected="' + sel + '" data-val="' + esc(op.value) + '"><span class="ak-morph-ck" aria-hidden="true">' + (sel ? '✓' : '') + '</span><span>' + esc(op.textContent) + '</span></button>';
+        // --i: sıralı giriş gecikmesi (35 ms × sıra, CSS)
+        return '<button type="button" class="ak-morph-opt' + (sel ? ' is-selected' : '') + '" role="option" aria-selected="' + sel + '" data-val="' + esc(op.value) + '" style="--i:' + i + '"><span class="ak-morph-ck" aria-hidden="true">' + (sel ? '✓' : '') + '</span><span>' + esc(op.textContent) + '</span></button>';
       }).join(''),
       '</div>'
     ].join('');
@@ -299,6 +300,8 @@
     menuEl.style.left = Math.round(left) + 'px';
     menuEl.style.top = Math.round(top) + 'px';
     menuEl.style.transformOrigin = Math.round(originX) + 'px ' + Math.round(originY) + 'px';
+    // Yaylı açılış tetikleyiciden doğru kayar: menü altta ise yukarıdan, üstte ise aşağıdan gelir
+    wrap.style.setProperty('--ty', originY ? '8px' : '-8px');
 
     var closed = false;
 
@@ -312,7 +315,9 @@
       if (back !== false && wrap.contains(doc.activeElement) && triggerEl.isConnected) triggerEl.focus({ preventScroll: true });
       wrap.classList.remove('is-open');
       updateScrollLock();
-      setTimeout(function () { if (wrap.parentNode) wrap.remove(); updateScrollLock(); }, 310);
+      // Kapanış geçişi 180 ms (azaltılmış harekette 120 ms solma): bitince kaldır
+      var calmMq = win && win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(function () { if (wrap.parentNode) wrap.remove(); updateScrollLock(); }, calmMq ? 130 : 190);
     }
 
     activeMorphClose = close;

@@ -29,8 +29,18 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overs
 /* iPhone/iPad (yalnız WebKit -webkit-touch-callout tanır): sistemin kendi esnemesi açık. Android'de kapalı kalır (çekip yenileme dersi sıfırlamasın), orada JS esnemesi var. */
 @supports (-webkit-touch-callout:none){html{overscroll-behavior-y:auto}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
-/* Durum çubuğu şeridi: içerik kaydırılınca altında bulanıklaşır. Sayfa başında hiçbir şeyi örtmez: her ekran şeridin altından başlar (#app>.scr). */
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+/* Ekran üstü bulanıklık (iOS): içerik kaydırılınca durum çubuğu + 44 px'lik üst şeritte içerik buzlu camın altından akar.
+   Sayfa başındayken görünmez (opaklık 0; her ekran zaten şeridin altından başlar, #app>.scr); etkin kaydırıcı 4 px'ten fazla kayınca
+   200 ms'de belirir (html.ak-scrolled, akTopBand()). Tek öğe, dokunuşları geçirir; alt bar ve tüm katmanların (çekmece, menü, alt sayfa,
+   güncelleme çubuğu) altında kalır. Maske aşağı doğru yumuşakça söner: sert kenar yok. Durum çubuğu üste binmeyen Android'de de görünür (+44 px).
+   Alt sayfalar (.ak-subpage) kendi kaydırıcılarında aynı şeridi ::before ile taşır (aşağıda, yapışkan). */
+body::before,.ak-subpage::before{content:"";position:fixed;inset:0 0 auto;height:calc(env(safe-area-inset-top,0px) + 44px);z-index:10;pointer-events:none;
+  background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 55%,transparent) calc(env(safe-area-inset-top,0px) + 18px),transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(env(safe-area-inset-top,0px) + 12px),rgb(0 0 0/.6) calc(env(safe-area-inset-top,0px) + 28px),transparent);
+  mask-image:linear-gradient(to bottom,#000 calc(env(safe-area-inset-top,0px) + 12px),rgb(0 0 0/.6) calc(env(safe-area-inset-top,0px) + 28px),transparent);
+  opacity:0;transition:opacity .2s ease}
+html.ak-scrolled body::before,.ak-subpage.ak-scrolled::before{opacity:1}
 button,input{font:inherit;color:inherit;touch-action:manipulation}
 button{user-select:none;-webkit-user-select:none;cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
@@ -773,7 +783,7 @@ dd{font:700 17px/1.5 var(--mono);font-variant-numeric:tabular-nums;text-align:ri
   nav::before{display:none}
   .sw{box-shadow:inset 0 0 0 2px var(--soft)}
   .sw:active::before,.sw.is-pressing::before{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--soft)}
-  body::before{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+  body::before,.ak-subpage::before{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none;box-shadow:0 1px 0 var(--line)}
   .sw:checked{box-shadow:none}}
 .sel{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .sel input.sw{flex:none}
@@ -1161,10 +1171,22 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
   border:1px solid rgba(255,255,255,0.42);
   box-shadow:0 18px 44px rgba(0,0,0,0.28),inset 0 1px 1px rgba(255,255,255,0.5);
   display:flex;flex-direction:column;gap:4px;
-  opacity:0;transform:scale(0.35);
-  transition:transform 300ms cubic-bezier(0.32,0.72,0,1),opacity 220ms ease;
+  /* Kapanış: hızlı, yumuşak, tersine (180 ms, gecikmesiz). Açılış (aşağıda .is-open): tetikleyiciden yaylı büyüme, hafif taşma. */
+  opacity:0;transform:scale(0.4) translateY(var(--ty,-8px));
+  transition:transform 180ms cubic-bezier(0.4,0,1,1),opacity 180ms ease;
 }
-.ak-morph-wrap.is-open .ak-morph-menu{opacity:1;transform:scale(1)}
+.ak-morph-wrap.is-open .ak-morph-menu{opacity:1;transform:scale(1) translateY(0);transition:transform 380ms cubic-bezier(0.34,1.56,0.64,1),opacity 160ms ease}
+/* Seçenekler sırayla (35 ms arayla) kayarak belirir; seçili olanın tiki zıplar. Kapanırken hepsi birlikte söner. */
+.ak-morph-opt{opacity:0;transform:translateY(calc(var(--ty,-8px)*.75));transition:opacity 120ms ease,transform 120ms ease}
+.ak-morph-wrap.is-open .ak-morph-opt{opacity:1;transform:translateY(0);
+  transition:opacity 200ms ease calc(50ms + var(--i,0)*35ms),transform 340ms cubic-bezier(0.34,1.56,0.64,1) calc(50ms + var(--i,0)*35ms)}
+.ak-morph-wrap.is-open .ak-morph-opt.is-selected .ak-morph-ck{animation:akCkPop 420ms cubic-bezier(0.34,1.56,0.64,1) calc(140ms + var(--i,0)*35ms) both}
+@keyframes akCkPop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.35);opacity:1}100%{transform:scale(1)}}
+/* Azaltılmış hareket: büyüme/kayma/sıra yok, yalnız kısa solma (genel kuralı geçmek için !important) */
+@media (prefers-reduced-motion:reduce){
+  html:root .ak-morph-wrap .ak-morph-menu,html:root .ak-morph-wrap .ak-morph-opt{transform:none!important}
+  html:root .ak-morph-wrap .ak-morph-menu{transition:opacity 120ms linear!important}
+  html:root .ak-morph-wrap .ak-morph-opt{opacity:1;transition:none!important}}
 .ak-morph-opt{
   width:100%;min-height:44px;padding:10px 14px;border-radius:16px;text-align:left;
   display:flex;align-items:center;gap:10px;font:600 14px/1.25 var(--body);color:var(--ink);
@@ -1200,6 +1222,8 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
   will-change:transform;
 }
 .ak-subpage.is-open{transform:translateX(0)}
+/* Alt sayfa kendi kaydırıcısıdır (ve dönüşümlü: içinde fixed kaymaz): üst şerit yapışkan, yer kaplamaz (negatif alt boşluk), içeriğin üstünde */
+.ak-subpage::before{position:sticky;top:0;display:block;margin-bottom:calc(-1*(env(safe-area-inset-top,0px) + 44px));z-index:3}
 .ak-sub-inner{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px calc(env(safe-area-inset-bottom,0px) + 36px)}
 .ak-sub-bar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-bottom:16px}
 .ak-sub-title{font-size:22px;text-align:center;margin:0}
@@ -3615,6 +3639,7 @@ function mountSwipeTabsV241(activeKey) {
     const changed = idx !== curIdx;
     curIdx = idx;
     shown = keys[curIdx];
+    akTopBand(); // üst bulanıklık şeridi yeni sekmenin kaydırma konumuna göre
     track.classList.remove('is-dragging');
     track.style.transform = `translateX(${-curIdx * 25}%)`;
     if (nav) {
@@ -4188,6 +4213,26 @@ addEventListener('popstate', e => {
   if (quitOn()) { history.pushState({ g: 1 }, ''); quitAsk(); } else history.back();
 });
 addEventListener('hashchange', route);
+/* ---------- Ekran üstü bulanıklık şeridi (body::before): etkin kaydırıcı 4 px'ten fazla kaydıysa html.ak-scrolled.
+   Etkin kaydırıcı: yatay raydaki açık sekme (.ak-swipe-pane), yoksa pencere (dersler, araçlar, mülakat, konu anlatımı).
+   Alt sayfalar kendi şeritlerini kendileri açar (.ak-subpage.ak-scrolled). Tek pasif scroll dinleyicisi (yakalama evresi:
+   öğe kaydırmaları da gelir), rAF ile kare başına en çok bir okuma; yalnız durum değişince sınıf yazılır. ---------- */
+var akBandRaf = 0; // var: ilk route() bu satırdan önce de çalışabilir
+function akTopBandNow() {
+  akBandRaf = 0;
+  const svp = document.getElementById('ak-svp');
+  let y;
+  if (svp) { const p = svp.querySelector(`.ak-swipe-pane[data-spane="${shown || 'ana'}"]`); y = p ? p.scrollTop : 0; }
+  else { const b = document.body.style; y = b.position === 'fixed' ? -parseFloat(b.top || 0) || 0 : scrollY; } // katman açıkken gövde sabitlenir: eski konum
+  document.documentElement.classList.toggle('ak-scrolled', y > 4);
+}
+function akTopBand(e) {
+  const t = e && e.target;
+  if (t && t.classList && t.classList.contains('ak-subpage')) { t.classList.toggle('ak-scrolled', t.scrollTop > 4); return; }
+  if (!akBandRaf) akBandRaf = requestAnimationFrame(akTopBandNow);
+}
+addEventListener('scroll', akTopBand, { capture: true, passive: true });
+new MutationObserver(() => akTopBand()).observe(app, { childList: true }); // ekran değişince (yeni kaydırıcı) yeniden bak
 // iOS klavyesi sayfayı küçültmez; alt çubuğu klavyenin üstüne taşı. Android'de fark 0 çıkar.
 const vv = window.visualViewport;
 if (vv) vv.onresize = vv.onscroll = () => document.documentElement.style.setProperty('--kb', (vv.scale > 1.01 ? 0 : Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop))) + 'px');
