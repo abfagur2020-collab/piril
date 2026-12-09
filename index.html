@@ -1294,14 +1294,20 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 .ak-tabular{font-variant-numeric:tabular-nums}
 .ak-rolling{display:inline-block;animation:akRoll 420ms cubic-bezier(0.22,1,0.36,1)}
 @keyframes akRoll{0%{opacity:.45;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
-.bar > i.ak-bar-fill{position:relative;transition:width 600ms cubic-bezier(0.22,1,0.36,1)}
-.bar > i.ak-bar-fill::after{content:"";position:absolute;right:-2px;top:-2px;bottom:-2px;width:16px;background:radial-gradient(circle at 70% 50%,rgba(255,255,255,0.9),transparent 75%);pointer-events:none}
+/* v2.5 çubuk dolumu (js/ui-kit.js): ak-bp görünene dek başlangıç değerinde bekler, ak-ba Web Animations ile dolarken
+   CSS geçişini kapatır (geçiş animasyonu ezerdi). style.width ve aria-* her an son değerdir. */
+.bar > i.ak-bp,.duo-prog > i.ak-bp{width:var(--ak-from,0%)!important;transition:none!important}
+.bar > i.ak-ba,.duo-prog > i.ak-ba{transition:none!important}
+.bar:not(.surge) > i.ak-ba{position:relative}
+.bar:not(.surge) > i.ak-ba::after{content:"";position:absolute;right:-2px;top:-2px;bottom:-2px;width:16px;background:radial-gradient(circle at 70% 50%,rgba(255,255,255,0.9),transparent 75%);pointer-events:none}
+.sbar li{transform-origin:left center}
+.sbar li.ak-sp,.dots li.ak-sp{opacity:0!important;transform:scaleX(0)}
 .ak-rel-card{margin-bottom:14px}
 .ak-rel-list{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .ak-ver-row{display:flex;justify-content:center;padding:8px 0 calc(64px + env(safe-area-inset-bottom,0px) + 24px)}
 
 @media (prefers-reduced-motion:reduce){
-  .ak-btn,.ak-sheet,.ak-sheet-backdrop,.ak-morph-menu,.ak-morph-bg,.ak-subpage,.ak-seg-indicator,.ak-toggle,.ak-toggle-thumb,.ak-rolling,.bar > i.ak-bar-fill{
+  .ak-btn,.ak-sheet,.ak-sheet-backdrop,.ak-morph-menu,.ak-morph-bg,.ak-subpage,.ak-seg-indicator,.ak-toggle,.ak-toggle-thumb,.ak-rolling{
     transition-duration:.01ms!important;animation-duration:.01ms!important;
   }
 }
@@ -3205,11 +3211,11 @@ function finish() {
   <div class="row">${wrong ? '<button class="btn alt" data-go="tekrar-coz">Yanlışları tekrar et</button>' : ''}<button class="btn${nx ? ' alt' : ''}" data-go="ana">Derslere dön</button></div></div>`;
   if ($('#chest')) $('#chest').onclick = chestOpen;
   if ($('#dxgo')) $('#dxgo').onclick = () => { S.dxEnd = Date.now() + DX_MS; save(); const d = $('#dxo'); d.setAttribute('role', 'status'); d.innerHTML = `<span><b>Çift XP saati başladı!</b><small>15 dakika boyunca doğru cevaplar 2× XP.</small></span>${dxBadge()}`; $('.foot .btn').focus({ preventScroll: true }); };
+  $('.gl .bar i').dataset.akFrom = pct(x0, S.goal); // hedef çubuğu eski değerden yeniye akar (AkUI çubuk dolumu; azaltılmış harekette anında)
   focusTop();
-  if (!calm.matches) { // sayaç ve hedef çubuğu eski değerden yeniye akar; azaltılmış harekette son değerler hemen görünür
-    const n = $('#xpn'), i = $('.gl .bar i'), t0 = performance.now(), f = now => { const k = Math.min(1, (now - t0) / 800); n.textContent = Math.round(gain * (1 - (1 - k) ** 3)); if (k < 1 && n.isConnected) requestAnimationFrame(f); };
+  if (!calm.matches) { // sayaç eski değerden yeniye akar; azaltılmış harekette son değer hemen görünür
+    const n = $('#xpn'), t0 = performance.now(), f = now => { const k = Math.min(1, (now - t0) / 800); n.textContent = Math.round(gain * (1 - (1 - k) ** 3)); if (k < 1 && n.isConnected) requestAnimationFrame(f); };
     if (n) { n.textContent = 0; requestAnimationFrame(f); }
-    i.style.transition = 'none'; i.style.width = pct(x0, S.goal) + '%'; i.offsetWidth; i.style.transition = ''; i.style.width = pct(x, S.goal) + '%';
   }
   if (top) setTimeout(() => party(0, `${top[0]} GÜNLÜK SERİ!`, `Kilometre taşı: +${coins} jeton`, 'ms'), 350);
   else if (fixed) setTimeout(() => party(0, 'SERİN GERİ GELDİ!', `${st} günlük seri kurtarıldı`, 'ms'), 350);
@@ -3437,7 +3443,7 @@ function renderVideoCallRoom(isIntro = false) {
       ${PirilVideoInterview.renderPiril3DSVG(isIntro && vc.idx === 0)}
       <div class="duo-top">
         <button type="button" class="duo-x" id="vcendtop" aria-label="Görüşmeyi bitir">✕</button>
-        <div class="duo-prog" aria-label="Mülakat ilerlemesi"><i style="width:${pct}%"></i></div>
+        <div class="duo-prog" role="progressbar" aria-label="Mülakat ilerlemesi" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
       </div>
       ${vc.feedback ? `<div class="duo-xp-pop">+${pts} Puan</div>` : ''}
       <div class="duo-sub-wrap">

@@ -457,6 +457,7 @@
     var backSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
     var bodyHTML = o.html !== undefined ? o.html : (el.dataset.staticBody || el.innerHTML);
 
+    barEp++; // alt sayfa girişi: içindeki çubuklar %0'dan dolar
     el.innerHTML = [
       '<div class="ak-sub-inner">',
       '  <header class="ak-sub-bar">',
@@ -789,7 +790,7 @@
           '  <div class="ak-bdg-ic">' + (typeof badgeSvgFn === 'function' ? badgeSvgFn(it.earned) : '') + '</div>',
           '  <h3>' + esc(it.name) + '</h3>',
           '  <p>' + esc(it.desc) + '</p>',
-          '  <div class="bar ak-shimmer-bar" role="progressbar" aria-label="' + esc(it.name) + '" aria-valuenow="' + it.pct + '" aria-valuemin="0" aria-valuemax="100"><i data-ak-target="' + it.pct + '"></i></div>',
+          '  <div class="bar ak-shimmer-bar" role="progressbar" aria-label="' + esc(it.name) + '" aria-valuenow="' + it.pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + it.pct + '%"></i></div>',
           '  <small>' + (it.earned ? 'Kazanıldı · %100' : '%' + it.pct) + '</small>',
           '</article>'
         ].join('');
@@ -818,37 +819,159 @@
     setTimeout(function () { el.classList.remove('ak-rolling'); }, dur + 30);
   }
 
-  // v2.4.2: Her girişte (sekme tıklama/kaydırma, Rozetler alt sayfası) çubuklar %0'dan hedefe yeniden dolar.
-  // Önce transition:none + width:0, zorunlu reflow, sonra bir sonraki karede 950 ms yumuşak yavaşlayan geçiş.
-  var BAR_SEL = '.bar > i[data-ak-target], .goal .bar > i, .ak-bdg-card .bar > i';
-  function replayProgressBars(rootEl) {
-    if (!rootEl || !doc || !rootEl.querySelectorAll) return;
-    var bars = rootEl.querySelectorAll(BAR_SEL);
-    if (!bars.length) return;
-    var reduce = win && win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var targets = [];
-    for (var i = 0; i < bars.length; i++) {
-      var el = bars[i];
-      var raw = el.getAttribute('data-ak-target');
-      if (raw === null) { raw = String(parseFloat(el.style.width || '0') || 0); el.setAttribute('data-ak-target', raw); }
-      var t = Number(raw);
-      t = Math.max(0, Math.min(100, isFinite(t) ? t : 0));
-      targets.push(t);
-      el.classList.add('ak-bar-fill');
-      el.style.transition = 'none';
-      el.style.width = reduce ? t + '%' : '0%';
+  // v2.5: BÜTÜN ilerleme çubukları yumuşak dolar (yalnız görünüm; aria-* ve satır içi style.width hep son değerdir).
+  // - İlk görünüşte ya da ekran/sekme/alt sayfa girişinde %0'dan hedefe (950 ms, yavaşlayan), birkaç çubuk hafif sıralı.
+  // - Kaydırılan bölmede aşağıda kalan çubuk ekrana girince dolar (IntersectionObserver), her girişte bir kez.
+  // - Görünürken değer değişirse (ders ilerlemesi, kazanılan XP) eski değerden yeniye akar; yeniden çizimde de
+  //   aynı çubuğun (ekran + bağlam + ad) son değeri hatırlanır, artmışsa eskiden yeniye akar.
+  // - Azaltılmış harekette hiçbir şey canlandırılmaz. Görsel değer Web Animations ile verilir; style.width'e dokunulmaz.
+  var BAR_I = '.bar > i, .duo-prog > i';
+  var BAR_SEG = 'ol.sbar, ol.dots';
+  var BAR_ALL = BAR_I + ', ' + BAR_SEG;
+  var BAR_FILL_MS = 950, BAR_CHG_MS = 600, BAR_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)', BAR_STEP = 70;
+  var barMem = {}, barEp = 0, barHash = null, barIO = null, barMO = null;
+  function barReduce() { return !!(win && win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function barClamp(n) { n = Number(n); return Math.max(0, Math.min(100, isFinite(n) ? n : 0)); }
+  function barEntry() {
+    var h = win && win.location ? win.location.hash : '';
+    if (h !== barHash) { barHash = h; barEp++; } // adres değişti: yeni ekran girişi
+    return h + '~' + barEp;
+  }
+  function barVal(el) {
+    if (el.tagName === 'OL') return el.querySelectorAll('li.on').length;
+    var w = el.style.width;
+    if (!w) w = el.getAttribute('data-ak-target') || '0';
+    return barClamp(parseFloat(w));
+  }
+  function barKey(el) {
+    var sc = el.closest('[data-spane]'), sub = el.closest('.ak-subpage');
+    var scope = sc ? sc.getAttribute('data-spane') : sub ? sub.id : 'app';
+    var ctx = el.closest('.top, .gl, .goal, .rp, .qst li, .soz, .ak-bdg-card, .duo-prog');
+    var box = el.tagName === 'OL' ? el : el.parentNode;
+    var label = (box && box.getAttribute('aria-label')) || '';
+    var c = ctx ? ctx.className.split(' ')[0] || ctx.tagName : '';
+    return scope + '|' + c + '|' + label;
+  }
+  function barSegs(el) { var r = []; var li = el.children; for (var i = 0; i < li.length; i++) if (li[i].classList.contains('on')) r.push(li[i]); return r; }
+  // Bekleme: çubuk görünene dek başlangıç değerinde çizilir (ilk karede son değer parlamasın)
+  function barPend(el, from) {
+    var b = el._akBar; b.from = from; b.pend = true;
+    if (b.seg) { var s = barSegs(el); for (var i = 0; i < s.length; i++) s[i].classList.toggle('ak-sp', i >= from); return; }
+    if (el._akAnim) { el._akAnim.cancel(); el._akAnim = null; }
+    el.classList.remove('ak-ba');
+    el.style.setProperty('--ak-from', from + '%');
+    el.classList.add('ak-bp');
+  }
+  function barClear(el) {
+    var b = el._akBar; if (b) b.pend = false;
+    if (b && b.seg) { var s = el.querySelectorAll('li.ak-sp'); for (var i = 0; i < s.length; i++) s[i].classList.remove('ak-sp'); return; }
+    if (el._akAnim) { el._akAnim.cancel(); el._akAnim = null; }
+    el.classList.remove('ak-bp', 'ak-ba');
+    el.style.removeProperty('--ak-from');
+  }
+  function barPlay(el, from, to, delay, dur) {
+    var b = el._akBar; b.pend = false;
+    barMem[b.key] = { v: to, ent: barEntry() }; // hatırlanan: kullanıcının gördüğü son değer
+    if (b.seg) {
+      var s = barSegs(el), n = Math.max(1, to - from), step = Math.min(80, 700 / n), dots = el.classList.contains('dots');
+      for (var i = 0; i < s.length; i++) {
+        var li = s[i]; li.classList.remove('ak-sp');
+        if (i < from || !li.animate) continue;
+        li.animate(dots ? [{ transform: 'scale(0.2)', opacity: 0 }, { transform: 'none', opacity: 1 }] : [{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+          { duration: 320, delay: delay + (i - from) * step, easing: BAR_EASE, fill: 'backwards' });
+      }
+      return;
     }
-    if (reduce) { for (var r = 0; r < bars.length; r++) bars[r].style.transition = ''; return; }
-    void rootEl.offsetWidth; // zorunlu reflow: %0 başlangıç kesin uygulanır
-    requestAnimationFrame(function () {
-      for (var j = 0; j < bars.length; j++) {
-        bars[j].style.transition = 'width 950ms cubic-bezier(0.16, 1, 0.3, 1)';
-        bars[j].style.width = targets[j] + '%';
+    el.classList.remove('ak-bp');
+    el.style.removeProperty('--ak-from');
+    if (!el.animate || from === to) { barClear(el); return; }
+    if (el._akAnim) el._akAnim.cancel();
+    el.classList.add('ak-ba'); // CSS geçişi kapalı: geçişler animasyonu ezer
+    var a = el.animate([{ width: from + '%' }, { width: to + '%' }], { duration: dur, delay: delay, easing: BAR_EASE, fill: 'backwards' });
+    el._akAnim = a;
+    a.onfinish = function () { if (el._akAnim === a) { el._akAnim = null; el.classList.remove('ak-ba'); } };
+  }
+  function barNow(el) { // canlanma sürerken o anki görsel yüzde
+    var p = el.parentNode, pw = p && p.getBoundingClientRect().width;
+    return pw ? barClamp(el.getBoundingClientRect().width / pw * 100) : el._akBar.v;
+  }
+  function barOnIO(entries) {
+    var go = [];
+    for (var i = 0; i < entries.length; i++) {
+      var el = entries[i].target, b = el._akBar;
+      if (!b) continue;
+      b.vis = entries[i].isIntersecting;
+      if (b.vis && b.pend) go.push(el);
+    }
+    go.sort(function (x, y) { return x.compareDocumentPosition(y) & 4 ? -1 : 1; });
+    for (var j = 0; j < go.length; j++) {
+      var g = go[j], gb = g._akBar;
+      barPlay(g, gb.from, gb.v, Math.min(j, 6) * BAR_STEP, gb.from > 0 && !gb.seg ? BAR_CHG_MS : BAR_FILL_MS);
+    }
+  }
+  function barAdopt(el) {
+    if (el._akBar) { if (barIO) barIO.observe(el); return; } // taşınan öğe
+    var seg = el.tagName === 'OL', v = barVal(el), key = barKey(el), ent = barEntry(), m = barMem[key], fa = el.getAttribute('data-ak-from'), from;
+    if (fa !== null) from = seg ? +fa || 0 : barClamp(fa);
+    else if (!m) from = 0;
+    else if (m.v === v) from = m.ent === ent ? v : 0; // aynı giriş: yeniden çizim sessiz; yeni giriş: baştan dolar
+    else from = m.v < v ? m.v : 0; // arttıysa eskiden yeniye
+    el._akBar = { key: key, v: v, seg: seg, from: from, pend: false, vis: false };
+    if (barIO) barIO.observe(el);
+    if (from !== v && !barReduce() && barIO) barPend(el, from); // görününce dolar (hatırlanan değer o an güncellenir)
+    else barMem[key] = { v: v, ent: ent };
+  }
+  function barChanged(el) { // aynı öğede değer değişti (ör. ders çubuğu cevapta)
+    var b = el._akBar, v = barVal(el);
+    if (!b || v === b.v) return;
+    var old = b.pend ? b.from : (el._akAnim ? barNow(el) : b.v);
+    b.v = v;
+    if (barReduce() || !barIO) { barMem[b.key] = { v: v, ent: barEntry() }; barClear(el); return; }
+    if (b.pend) return; // görününce bekleyen başlangıçtan yeni değere dolar
+    if (b.vis) barPlay(el, old, v, 0, BAR_CHG_MS);
+    else barPend(el, old);
+  }
+  function barEach(node, fn) {
+    if (!node || node.nodeType !== 1) return;
+    if (node.matches && node.matches(BAR_ALL)) fn(node);
+    var l = node.querySelectorAll(BAR_ALL);
+    for (var i = 0; i < l.length; i++) fn(l[i]);
+  }
+  function barUnobserve(el) { if (barIO && el._akBar) barIO.unobserve(el); }
+  function barInit() {
+    if (barMO || !doc || !win || !win.MutationObserver) return;
+    if (win.IntersectionObserver) barIO = new win.IntersectionObserver(barOnIO, { threshold: 0 });
+    if (win.addEventListener) win.addEventListener('hashchange', function () { barEp++; });
+    barMO = new win.MutationObserver(function (recs) {
+      for (var i = 0; i < recs.length; i++) {
+        var r = recs[i];
+        if (r.type === 'attributes') { if (r.target._akBar) barChanged(r.target); continue; }
+        for (var k = 0; k < r.removedNodes.length; k++) barEach(r.removedNodes[k], barUnobserve);
+        for (var j = 0; j < r.addedNodes.length; j++) barEach(r.addedNodes[j], barAdopt);
       }
     });
+    barMO.observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+    barEach(doc.documentElement, barAdopt);
   }
-  // Eski ad korunur (çağıran yerler değişmesin).
-  function observeProgressBars(rootEl) { replayProgressBars(rootEl); }
+  // Ekran/sekme girişi: kökteki çubuklar %0'dan yeniden dolar (görünür olduklarında).
+  function replayProgressBars(rootEl) {
+    if (!rootEl || !doc || !rootEl.querySelectorAll) return;
+    barInit();
+    barEp++;
+    var reduce = barReduce();
+    barEach(rootEl, function (el) {
+      if (!el._akBar) { barAdopt(el); return; }
+      var b = el._akBar, m = barMem[b.key];
+      if (reduce || !barIO || b.v === 0) return;
+      barPend(el, m && m.v < b.v ? m.v : 0); // görülmemiş artış eskiden, yoksa %0'dan
+      barIO.unobserve(el); barIO.observe(el); // ilk bildirim: şu an görünürse hemen dolar
+    });
+  }
+  // Çizilen kökteki çubukları tanır (yeni olanlar zaten MutationObserver ile yakalanır).
+  function observeProgressBars(rootEl) {
+    barInit();
+    if (rootEl) barEach(rootEl, barAdopt);
+  }
 
   /* =========================================================================
    * ÖZELLİK 7 — SÜRÜM NOTLARI ALT SAYFASI (SEMVER AZALAN SIRALI)
@@ -871,6 +994,7 @@
   if (doc) {
     initButtonPhysics();
     applyTheme(getTheme());
+    barInit();
   }
 
   return {
