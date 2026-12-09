@@ -48,7 +48,18 @@ try {
   assert.deepEqual(await anim(page, '.foot .fb'), ['none'], 'doğruda sarsıntı yok');
 
   // 3. Devam: sıradaki soru eşzamanlı çizilir, sağdan sırayla kayar; şık 50 ms içinde tıklanabilir
-  await page.evaluate(() => { window.__t = []; document.addEventListener('click', e => __t.push([e.target.closest('button')?.id || e.target.closest('.opt')?.dataset.i, performance.now()]), true); });
+  // Süre sayfanın içinde ölçülür (Devam tıklaması → şık dokunulabilir): Playwright'ın tarayıcıya gidip gelme süresi
+  // (paralel test yükünde 60+ ms) uygulamanın tepki süresine karışmasın.
+  await page.evaluate(() => {
+    window.__t = []; window.__hazir = null;
+    document.addEventListener('click', e => __t.push([e.target.closest('button')?.id || e.target.closest('.opt')?.dataset.i, performance.now()]), true);
+    document.addEventListener('click', e => {
+      if (e.target.closest('button')?.id !== 'nx') return;
+      const t0 = performance.now();
+      const bak = () => { const o = document.querySelector('.opt[data-i="0"]'); if (o) { const r = o.getBoundingClientRect(); if (document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.opt') === o) return void (__hazir = performance.now() - t0); } if (performance.now() - t0 < 1000) setTimeout(bak, 0); };
+      bak();
+    });
+  });
   await page.click('#nx');
   const st = await page.evaluate(() => { const o = document.querySelector('.opt[data-i="0"]'), r = o.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return { x, y, hit: document.elementFromPoint(x, y)?.closest('.opt') === o }; });
   await page.mouse.click(st.x, st.y);
@@ -56,8 +67,9 @@ try {
   assert.ok(st.hit, 'şık animasyon sırasında da dokunulabilir');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'kayarken yatay taşma yok');
   assert.equal(t.length, 2); assert.equal(t[0][0], 'nx'); assert.equal(t[1][0], '0');
-  console.log(`Devam → şık tıklaması: ${(t[1][1] - t[0][1]).toFixed(1)} ms`);
-  assert.ok(t[1][1] - t[0][1] < 50, 'şık 50 ms içinde tıklandı');
+  const hazir = await page.evaluate(() => __hazir);
+  console.log(`Devam → şık dokunulabilir: ${hazir?.toFixed(1)} ms (Playwright ile tıklama arası ${(t[1][1] - t[0][1]).toFixed(1)} ms)`);
+  assert.ok(hazir !== null && hazir < 50, 'şık 50 ms içinde tıklanabilir');
   assert.equal(await page.getAttribute('.opt[data-i="0"]', 'aria-pressed'), 'true', 'tıklama işlendi');
   assert.equal(await page.isDisabled('#ok'), false);
   assert.deepEqual(await anim(page, 'main'), ['none']);
