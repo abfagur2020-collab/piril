@@ -21,6 +21,14 @@
 
   var CHANGELOG = [
     {
+      version: '2.6.0',
+      items: [
+        'Ana sayfada "Devam et" kartı: sıradaki dersin ünitesi ve adı, tek dokunuşla derse başla.',
+        'Ders yolu yenilendi: 3D disk pedler, bitmiş derste yeşil tik, kıvrımlı ince yol çizgisi.',
+        'Seri ve XP göstergesi kapsül görünümünde; ders ilerleme çubuğu kalınlaştı.'
+      ]
+    },
+    {
       version: '2.5.0',
       items: [
         'Kostüm ve aksesuarlar artık XP biriktirdikçe açılıyor (kostüm dolabı); yeni parça açılınca kutlama bildirimi geliyor.',

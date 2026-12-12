@@ -127,9 +127,23 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 @media (prefers-reduced-motion:reduce){nav .pill,nav button,nav.settle .pill,nav.drag.grab .pill{transition:none}nav.drag .pill{scale:1}nav button.hov{scale:1}}
 
 /* Durum şeridi */
-.stat{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;align-items:center}
+.stat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center}
 .stat span{display:flex;align-items:center;gap:8px;font-family:var(--disp);font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 .stat span+span{justify-content:flex-end}
+.stat>span{justify-self:start;min-width:0;padding:5px 14px 5px 10px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line),0 3px 0 var(--line)}
+.stat>span+span{justify-self:end}
+/* Devam et kartı: ünite rengiyle (--cm) çerçeve ve 3D düğme */
+.cont{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:14px 16px 16px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 2.5px color-mix(in oklch,var(--cm) 55%,var(--card)),0 5px 0 color-mix(in oklch,var(--cm) 55%,var(--card))}
+.cont .ck{margin:0;font:700 12px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.cont h2{margin:2px 0 0;font-size:19px}
+.cont small{font:600 14px var(--mono);color:var(--soft)}
+.cbtn{grid-column:1/-1;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:8px 16px;border-radius:999px;background:var(--cm);color:#fff;font:700 16px/1.2 var(--body);box-shadow:0 4px 0 var(--cm2);transition:transform .1s,box-shadow .1s;min-width:0}
+.cbtn svg{width:18px;height:18px;flex:none}
+.cbtn b{text-transform:uppercase;letter-spacing:.06em;flex:none}
+.cbtn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.9}
+.cbtn span::before{content:"· "}
+.cbtn:active:not([disabled]){transform:translateY(4px);box-shadow:0 0 0 var(--cm2)}
+.cbtn[disabled]{opacity:.5}
 .stat svg{width:22px;height:22px;flex:none}
 /* Seri alevi: sönükken gri ve hafif mavi (soğuk), yanınca titrer; günün ilk dersinden sonra bir kez tutuşur. */
 .stat .flame{width:26px;height:26px;transform-origin:50% 90%}
@@ -367,29 +381,32 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
    kutusunda kırpar, dışa taşan halka yarım görünür. Bu yüzden ped düğmenin içinde 12 px boşlukla başlar (yol çizimi de 12 px kayar). */
 .road{position:relative;padding-top:8px}
 .road>svg{position:absolute;left:12px;top:8px;width:150px;pointer-events:none}
-.node{display:flex;align-items:center;gap:14px;width:100%;height:96px;padding-left:12px;text-align:left;color:inherit;position:relative;border-radius:10px}
-.node:nth-of-type(even){padding-left:68px}
+.node{display:flex;align-items:center;gap:14px;width:100%;height:96px;padding-left:calc(12px + var(--o,0px));text-align:left;color:inherit;position:relative;border-radius:10px}
 .node:focus-visible{outline-color:#fff;outline-offset:-3px}
-.pad{width:64px;height:64px;border-radius:50%;background:var(--copper);display:grid;place-items:center;flex:none;transition:transform .1s ease-out,box-shadow .1s ease-out;box-shadow:0 4px 0 color-mix(in oklch,var(--copper) 60%,#000)}
-.node:active:not([disabled]) .pad{transform:translateY(4px);box-shadow:0 0 0 color-mix(in oklch,var(--copper) 60%,#000)}
+/* Ped: üstten bakılan 3D disk; üst yüz --p1→--p2, yan yüz --p3 (7 px). */
+.pad{--p1:color-mix(in oklch,var(--copper) 80%,#fff);--p2:var(--copper);--p3:color-mix(in oklch,var(--copper) 60%,#000);width:72px;height:56px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,var(--p1),var(--p2) 70%);display:grid;place-items:center;flex:none;transition:transform .1s ease-out,box-shadow .1s ease-out;box-shadow:0 7px 0 var(--p3)}
+.node:active:not([disabled]) .pad{transform:translateY(7px);box-shadow:0 0 0 var(--p3)}
 /* Dokununca pedin LED'i yanar, sonra ders açılır. */
 .node.zap .pad i{animation:zap .32s ease-out forwards}
 .node.zap .pad{animation:halo .32s ease-out forwards}
 @keyframes zap{40%{background:var(--led);color:var(--ledink);transform:scale(1.25)}100%{background:var(--led);color:var(--ledink);transform:scale(1.1)}}
 @keyframes halo{100%{box-shadow:0 0 0 6px color-mix(in oklch,var(--led) 55%,transparent),0 0 8px 4px color-mix(in oklch,var(--led) 45%,transparent)}}
-.pad i{width:34px;height:34px;border-radius:50%;background:var(--mask2);display:grid;place-items:center;font:700 16px var(--mono);color:var(--silk)}
-.node.done .pad{background:var(--tin)}
-.node.done .pad i{background:var(--led);color:var(--ledink)}
-.node.next .pad{box-shadow:0 0 0 5px var(--mask),0 0 0 8px var(--led)}
+.pad i{width:48px;height:32px;border-radius:50%;border:2px solid rgb(255 255 255/.5);display:grid;place-items:center;font:700 16px var(--mono);color:#fff;text-shadow:0 1px 0 rgb(0 0 0/.25)}
+.pad i svg{width:22px;height:22px;filter:drop-shadow(0 1px 0 rgb(0 0 0/.25))}
+.node.done .pad{--p1:#7ee36f;--p2:#43b649;--p3:#2a7d33}
+.node.next .pad{--p1:#fff;--p2:#e6eef0;--p3:#aebfc6;box-shadow:0 7px 0 var(--p3),0 0 0 5px var(--mask),0 0 0 8px var(--led)}
+.node.next .pad i{border-color:#b9cbd2;color:var(--mask);text-shadow:none}
 .node[disabled]{cursor:default;pointer-events:none} /* dokunuş .road'a düşer: kilit sesi ve titreme */
-.node[disabled] .pad{background:rgba(255,255,255,.3)}
+.node[disabled] .pad{--p1:color-mix(in oklch,var(--mask) 62%,#fff);--p2:color-mix(in oklch,var(--mask) 75%,#fff);--p3:color-mix(in oklch,var(--mask2) 75%,#000)}
+.node[disabled] .pad i{border-color:rgb(255 255 255/.25);color:rgb(255 255 255/.7)}
 .node em{font-style:normal;min-width:0}
 .node strong{display:block;font-size:17px;line-height:1.25}
 .node small{font-size:14px}
 
 /* Ders */
 .top{display:flex;align-items:center;gap:8px}
-.top .bar{flex:1}
+.top .bar{flex:1;height:14px;border-radius:7px}
+.top .bar i{border-radius:7px;box-shadow:inset 0 4px 0 -1px rgb(255 255 255/.35)}
 .top output{font:14px var(--mono);color:var(--soft)}
 .x{width:44px;height:44px;margin-left:-2px;display:grid;place-items:center;flex:none;border-radius:50%;--gl-shadow:0 4px 12px rgb(0 0 0/.12)}
 .x,.hsc{transition:transform .25s cubic-bezier(.34,1.56,.64,1),filter .2s}
@@ -2582,7 +2599,8 @@ const examReq = () => {
 const unlocked = l => { if (l.op) return examReq().ok; const j = +l.id.split('-')[1]; return j === 1 || `${l.unit + 1}-${j - 1}` in S.done; };
 
 // Pedler sırayla x = 32 ve 88'e, 96 px arayla dizilir.
-const roadPath = n => { let d = 'M32 48'; for (let k = 1; k < n; k++) d += `V${96 * k - 24}L${k % 2 ? 88 : 32} ${96 * k + 32}V${96 * k + 48}`; return d; };
+const ZIG = [0, 24, 48, 24], zx = k => 36 + ZIG[k % 4]; // ped kayması (px; en geniş 48: yazıya eski düzen kadar yer kalır) ve yoldaki merkezi: .node padding-left 12 + kayma, ped 72 px
+const roadPath = n => { let d = `M${zx(0)} 48`; for (let k = 1; k < n; k++) d += `C${zx(k - 1)} ${96 * k} ${zx(k)} ${96 * k} ${zx(k)} ${96 * k + 48}`; return d; };
 
 // Her ünite gerçek bir lehim maskesi renginde; yazılar beyaz kalır, hepsi en az 4.5:1 kontrast verir.
 const MASKS = ['#15564c', '#1d4f91', '#5b3a8c', '#8f2a2a', '#26292d', '#0e6372', '#85295a', '#283a7a', '#4d5a1e', '#3e3790', '#7a4a0e'];
@@ -2597,13 +2615,21 @@ const netBanner = (main = false) => {
   const off = !navigator.onLine, q = PirilOfflineSync.peekCount();
   return `<p class="netpill"${main ? ' id="netpill" aria-live="polite"' : ''}${off ? '' : ' hidden'}>${off ? `Çevrimdışı mod · Dersler yerel önbellekten çalışıyor${q ? ` (${q} değişiklik kuyrukta)` : ''}` : ''}</p>`;
 };
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// "Devam et" kartı: sıradaki dersin ünitesi ve adı; düğme yoldaki .node.next'e dokunur (kilit, ses, Hazır mısın? akışı aynı kalsın).
+function contCard(nx) {
+  if (!nx) return '';
+  const ls = LESSONS.filter(l => l.unit === nx.unit), m = MASKS[nx.unit % MASKS.length];
+  return `<section class="cont" style="--cm:${m};--cm2:${dark(m)}" aria-labelledby="conth"><div><p class="ck">Ünite ${nx.unit + 1} · Ders ${ls.indexOf(nx) + 1}/${ls.length}</p><h2 id="conth">${esc(UNITS[nx.unit].name)}</h2></div><small>${ls.filter(l => l.id in S.done).length}/${ls.length}</small>
+  <button class="cbtn" id="cont" type="button"${unlocked(nx) ? '' : ' disabled'}>${ZAP}<b>${S.xp ? 'Devam et' : 'Başla'}</b><span>${tx(nx.name)}</span></button></section>`;
+}
 function home() {
   const t = dayNum(), x = todayXp(S, t), st = liveStreak(S, t), nx = LESSONS.find(l => !(l.id in S.done)), G = S.goal, ign = x > 0 && flameDay !== t;
   if (x) flameDay = t;
   const [hi, sub] = !S.xp ? ['Akımlı’ya hoş geldin', 'İlk derste yükten başlıyoruz.'] : x >= G ? ['Bugünkü hedef tamam', 'İstersen bir ders daha çöz.']
     : st ? ['Devam edelim', `Hedefe ${G - x} XP kaldı.`] : ['Yeniden yakalım', 'Bir derslik 3 dakikan var mı?'];
   return `<main class="scr">${netBanner(true)}<div class="stat"><span class="sk">${flame(x > 0, ign)}${st} günlük seri<span class="sr">. ${x ? 'Seri yanıyor' : 'Bugün seri yanmadı'}</span></span><span>${ICON.xp}${S.xp} XP</span><div class="goal">${bar(x, G, 'Günlük hedef')}Bugün ${x} / ${G} XP</div></div>
-  ${pledgeCard(t)}${dxBadge('home')}${S.rpLost && S.rpDay === t ? `<section class="rp" aria-labelledby="rph">${IGNITE}<div><h2 id="rph">Serin bozuldu (${S.rpLost} gün).</h2><p>Bugün ${RP_N} ders bitirirsen geri gelsin. Onarma bir kaçırma hakkı sayılır, hak 7 gün sonra dolar.</p>${bar(S.rpN, RP_N, 'Seri onarma')}<small>${S.rpN} / ${RP_N} ders</small></div></section>` : ''}
+  ${contCard(nx)}${pledgeCard(t)}${dxBadge('home')}${S.rpLost && S.rpDay === t ? `<section class="rp" aria-labelledby="rph">${IGNITE}<div><h2 id="rph">Serin bozuldu (${S.rpLost} gün).</h2><p>Bugün ${RP_N} ders bitirirsen geri gelsin. Onarma bir kaçırma hakkı sayılır, hak 7 gün sonra dolar.</p>${bar(S.rpN, RP_N, 'Seri onarma')}<small>${S.rpN} / ${RP_N} ders</small></div></section>` : ''}
   ${questCard(t)}
   <div class="hello"><button class="pt" id="pt" type="button" aria-label="Pırıl'a dokun"><span class="ph"></span>${mascot(x >= G ? 'iyi' : 'normal', theme())}<span class="tfx" aria-hidden="true">${[...Array(8)].map((_, i) => `<i style="--a:${i * 45}deg"></i>`).join('')}</span><span class="tdz" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i></span></button><div><h1 tabindex="-1">${hi}</h1><p>${sub}</p></div><p class="pb" id="pb" aria-live="polite"></p></div>
   <button type="button" class="fqbtn" id="fqbtn" aria-label="Konu ve formül ara">${line24('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')}<span>Konu ve formül ara (Buck, Zener, Faz payı…)</span></button>
@@ -2617,10 +2643,10 @@ function home() {
     const m = MASKS[i % MASKS.length];
     const ex = u.open ? examReq() : null;
     return `<section class="pcb" style="--mask:${m};--mask2:${dark(m)}"><header><b aria-hidden="true">U${i + 1}</b><h2>${u.name}</h2><small>${ls.filter(l => l.id in S.done).length}/${ls.length}</small></header>${ex && !ex.ok ? `<p class="pcblock">Kilitli · Açmak için eğitimlerin en az %50’sini tamamla (${ex.done}/${ex.need} ders · %${ex.pct})</p>` : ''}
-    <div class="road"><svg viewBox="0 0 150 ${96 * ls.length}" height="${96 * ls.length}" aria-hidden="true"><path d="${roadPath(ls.length)}" fill="none" stroke="var(--copper)" stroke-width="7" stroke-linejoin="round"/></svg>
+    <div class="road"><svg viewBox="0 0 150 ${96 * ls.length}" height="${96 * ls.length}" aria-hidden="true"><path d="${roadPath(ls.length)}" fill="none" stroke="rgb(255 255 255/.4)" stroke-width="3" stroke-linecap="round"/></svg>
     ${ls.map((l, j) => {
       const done = l.id in S.done, open = unlocked(l);
-      return `<button class="node ${done ? 'done' : nx === l ? 'next' : ''}" data-go="${l.k ? 'konu' : 'ders'}-${l.id}" ${open ? '' : 'disabled'}><span class="pad"><i>${j + 1}</i></span><em><strong>${l.name}</strong><small>${done ? `En iyi ${S.done[l.id]}/${l.qs.length}` : open ? `${zTag(l.z)} · ${l.qs.length} soru` : l.op ? `${zTag(l.z)} · %50 eğitimle açılır` : `${zTag(l.z)} · önceki dersi bitir`}</small></em></button>`;
+      return `<button class="node ${done ? 'done' : nx === l ? 'next' : ''}" style="--o:${ZIG[j % 4]}px" data-go="${l.k ? 'konu' : 'ders'}-${l.id}" ${open ? '' : 'disabled'}><span class="pad"><i>${done ? CHECK : j + 1}</i></span><em><strong>${l.name}</strong><small>${done ? `En iyi ${S.done[l.id]}/${l.qs.length}` : open ? `${zTag(l.z)} · ${l.qs.length} soru` : l.op ? `${zTag(l.z)} · %50 eğitimle açılır` : `${zTag(l.z)} · önceki dersi bitir`}</small></em></button>`;
     }).join('')}</div></section>`;
   }).join('')}</main>${navBar('ana')}`;
 }
@@ -4240,6 +4266,7 @@ app.addEventListener('change', e => {
 const nav = h => history.state?.g ? (history.replaceState(null, '', '#' + h), route()) : '#' + h === location.hash ? route() : location.hash = h;
 app.addEventListener('click', e => {
   if (e.detail && e.target.closest('nav')) return; // dokunuş ve fare navInit'te; klavye (detail 0) burada
+  if (e.target.closest('#cont')) return $('.node.next')?.click(); // Devam et kartı: yoldaki pedle aynı akış
   const b = e.target.closest('[data-go]');
   if (!b) return lockTap(e);
   if (b.disabled) return;
