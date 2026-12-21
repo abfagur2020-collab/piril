@@ -151,8 +151,8 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .cbtn:active:not([disabled]){transform:translateY(4px) scale(.97);box-shadow:0 0 0 var(--cm2)}
 .cbtn[disabled]{opacity:.5}
 /* Günün Devresi: ana sayfa kartı ve sonuç; ampul: yanan dolu ve ışınlı, yanmayan çarpılı, bekleyen boş. */
-.gdc{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:12px 14px;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:var(--khl);text-align:left;transition:transform .1s}
-.gdc:active{transform:scale(.98)}
+.gdc{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:12px 14px;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:var(--khl);text-align:left;transition:transform var(--t-hizli) var(--e-out)}
+.gdc:active{transform:scale(.97)}
 .gdt{flex:1;min-width:0;display:grid;line-height:1.3}
 .gdt b{font:700 18px/1.2 var(--disp)}
 .gdt small{font-size:13.5px;color:var(--soft)}
