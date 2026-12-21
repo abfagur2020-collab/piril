@@ -1,5 +1,10 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8">
+<!-- CSP: derleme adımı yok, satır içi betik özeti (hash) eskirse uygulama beyaz ekran olur; bu yüzden 'unsafe-inline' + dar adres listesi.
+     script-src-attr 'none': innerHTML ile sızan onerror/onclick çalışmaz, kodda on…="" özniteliği KULLANMA. Yeni dış adres buraya da eklenir (tests/guvenlik.mjs). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com/firebasejs/ https://apis.google.com https://accounts.google.com/gsi/client; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://www.google.com/images/cleardot.gif; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://piril-be8a2.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>/* Tıklama hırsızlığı: başka sitenin çerçevesinde uygulama gizlenir (frame-ancestors meta ile çalışmaz). */(function(){try{if(top===self||top.location.origin===location.origin)return}catch(_){}document.documentElement.style.display='none'})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef3ee"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1c1a">
 <meta name="description" content="Günde 3 dakikalık elektronik dersleri">
@@ -1504,14 +1509,21 @@ const setNow = (s, k) => { if (k in SET) s.setAt[SET[k]] = Date.now(); else if (
 // Akıllı tekrar kutusu: box[id] = [seviye 0-3, vade günü], sr[id] = SM-2 metaverisi. Öncelik sıralaması PirilSR ile.
 const GAPS = PirilSR.GAPS, dueIds = (s, t) => PirilSR.prioritizeDue(s.box, s.sr, t, QUESTIONS);
 
+// Dışarıdan gelen sayaçların sınırı: [alan, en az, en çok]. GUN_MAX: 2069 yılı (gün numarası); saati ileri alınmış cihazın kaydı da kabul edilir.
+const GUN_MAX = 36500, SINIR = [['xp', 0, 1e7], ['dayXp', 0, 1e6], ['coins', 0, 1e7], ['perfect', 0, 1e6], ['fixed', 0, 1e6], ['goalDays', 0, GUN_MAX], ['streak', 0, GUN_MAX], ['bestStreak', 0, GUN_MAX], ['last', -1, GUN_MAX], ['day', -1, GUN_MAX], ['qd', -1, GUN_MAX], ['refill', 0, 7], ['rem', 0, 2]];
+
 function parseState(raw, validIds, today = dayNum()) {
   const s = fresh();
   let p;
   try { p = JSON.parse(raw); } catch { return s; }
   if (!p || typeof p !== 'object') return s;
   for (const k in s) if (typeof p[k] === typeof s[k] && Array.isArray(p[k]) === Array.isArray(s[k]) && p[k] !== null && (typeof p[k] !== 'number' || Number.isFinite(p[k]))) s[k] = p[k];
+  // Sayaçlar dışarıdan gelir: tam sayı ve makul sınırda değilse başlangıç değerine döner. (last/streak 1e12 olan bir bulut kaydı mergeState'teki
+  // döngüyü 10^12 kez döndürüp uygulamayı her açılışta donduruyordu; xp 1e308 her birleşmede kazanıp kalıcı oluyordu.)
+  const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi, f0 = fresh();
+  for (const [k, lo, hi] of SINIR) if (!int(s[k], lo, hi)) s[k] = f0[k];
   // box dışarıdan gelir (yedek, bulut): yalnız bilinen sorular, tam sayı seviye 0-3 ve tam sayı gün kalır.
-  s.box = Object.fromEntries(Object.entries(s.box).filter(([id, v]) => validIds.includes(id) && Array.isArray(v) && Number.isInteger(v[0]) && v[0] >= 0 && v[0] <= 3 && Number.isInteger(v[1])).map(([id, v]) => [id, [v[0], v[1]]]));
+  s.box = Object.fromEntries(Object.entries(s.box).filter(([id, v]) => validIds.includes(id) && Array.isArray(v) && int(v[0], 0, 3) && int(v[1], 0, GUN_MAX)).map(([id, v]) => [id, [v[0], v[1]]]));
   // sv: yalnız bilinen soru kimlikleri, birer kez. Eski kayıtta yoksa bitmiş derslerin kutuda olmayan soruları çözülmüş sayılır.
   s.sv = Array.isArray(p.sv) ? [...new Set(s.sv.filter(id => validIds.includes(id)))]
     : validIds.filter(id => id.replace(/-[^-]+$/, '') in (p.done && typeof p.done === 'object' ? p.done : {}) && !(id in s.box));
@@ -1519,15 +1531,13 @@ function parseState(raw, validIds, today = dayNum()) {
   // Yedek dosyası dışarıdan gelir ve done değerleri ekrana yazılır: yalnız bilinen dersler ve sayaç değerleri kalır.
   const lessons = new Set(validIds.map(id => id.replace(/-[^-]+$/, ''))), count = v => Number.isInteger(v) && v >= 0;
   s.done = Object.fromEntries(Object.entries(s.done).filter(([k, v]) => lessons.has(k) && count(v)));
-  s.ok = Object.fromEntries(Object.entries(s.ok).filter(([, v]) => count(v)));
-  if (!Number.isSafeInteger(s.coins) || s.coins < 0) s.coins = 0;
+  s.ok = Object.fromEntries(Object.entries(s.ok).filter(([k, v]) => /^(mc|num|kur|oku|sim|sira|ariza|z[123])$/.test(k) && count(v)));
   if (!Number.isInteger(s.qd) || s.qd < 0 || s.qp.length !== 3 || !s.qp.every(count)) { s.qd = -1; s.qp = [0, 0, 0]; }
   if (!GOALS.some(g => g[1] === s.goal)) s.goal = GOAL;
   if (!SOZLAR.some(x => x[0] === s.plen)) s.plen = SOZ;
   const pl = s.pledge; // söz: [başlangıç günü, tutulan gün, son sayılan gün, durum]; boş dizi: söz yok. Tutulan gün hedefi aşamaz.
-  if (pl.length && !(pl.length === 4 && pl.every(Number.isInteger) && pl[0] >= 0 && pl[1] >= 0 && pl[1] <= s.plen && pl[2] >= -1 && pl[3] >= 0 && pl[3] <= 3)) s.pledge = [];
+  if (pl.length && !(pl.length === 4 && pl.every(Number.isInteger) && pl[0] >= 0 && pl[0] <= GUN_MAX && pl[2] <= GUN_MAX && pl[1] >= 0 && pl[1] <= s.plen && pl[2] >= -1 && pl[3] >= 0 && pl[3] <= 3)) s.pledge = [];
   // Ödül ve seri onarma alanları: bilinmeyen kilometre taşı atılır, çift XP en çok 15 dk ileriye, günler bugünden ileri olamaz.
-  const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
   s.ms = [...new Set(s.ms.filter(d => MS.some(m => m[0] === d)))].sort((a, b) => a - b);
   s.dxEnd = Math.min(Math.max(0, s.dxEnd), Date.now() + DX_MS);
   if (!int(s.dxDay, -1, today)) s.dxDay = Number.isInteger(s.dxDay) && s.dxDay > today ? today : -1;
@@ -1549,7 +1559,7 @@ function parseState(raw, validIds, today = dayNum()) {
   s.ak = Array.isArray(p.ak) ? akFix(p.ak.filter(d => int(d, 0, today)))
     : int(s.last, 0, today) && int(s.streak, 1, 1e5) ? Array.from({ length: Math.min(s.streak, AK_N) }, (_, i) => s.last - i).reverse().filter(d => d >= 0) : [];
   if (!(s.hf.length === 2 && int(s.hf[0], 0, haftaNo(today)) && int(s.hf[1], 0, 1e6))) s.hf = [-1, 0];
-  if (!(s.gd.length === 3 && int(s.gd[0], 0, today) && /^[01]{0,3}$/.test(s.gd[1]) && int(s.gd[2], 0, 1e5))) s.gd = [-1, '', 0];
+  if (!(s.gd.length === 3 && int(s.gd[0], 0, today) && typeof s.gd[1] === 'string' && /^[01]{0,3}$/.test(s.gd[1]) && int(s.gd[2], 0, 1e5))) s.gd = [-1, '', 0];
   // Eski kayıtta acik yok: o ana dek açılanlar duyurulmuş sayılır (güncellemeden sonra bildirim yağmuru olmasın). En çok XP kadar.
   s.acik = typeof p.acik === 'number' && Number.isInteger(s.acik) && s.acik >= 0 ? Math.min(s.acik, s.xp) : s.xp;
   return s;
@@ -2813,6 +2823,7 @@ function bindBackup() {
   inp.onchange = async () => {
     const f = inp.files[0]; inp.value = '';
     if (!f) return;
+    if (f.size > 1e6) return note('Bu dosya bir Akımlı yedeği olamayacak kadar büyük. İlerlemen değişmedi.', true); // bulut kuralı kaydı 200 KB ile sınırlar; dev dosya belleği doldurmasın
     const raw = await f.text().catch(() => '');
     let p; try { p = JSON.parse(raw); } catch {}
     // parseState bozuk dosyada sıfır ilerleme döner; yedek olmayanı burada ayırırız.
@@ -3412,6 +3423,7 @@ function openInterviewSimView(selectedTrack = 'guc', selectedLang = 'tr') {
   if (cf) cf.onchange = async () => {
     const f = cf.files && cf.files[0];
     if (!f || typeof PirilCVInterview === 'undefined') return;
+    if (f.size > 1e7) { $('#cvres').innerHTML = '<p class="note err">Dosya çok büyük (en çok 10 MB). CV metnini aşağıya yapıştırabilirsin.</p>'; return; }
     const buf = await f.arrayBuffer();
     const res = PirilCVInterview.extractTextFromBuffer(buf, f.name);
     if (res.ok) { if (ct) ct.value = res.text; updateCvPreview(res.text); }

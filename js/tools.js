@@ -319,7 +319,7 @@
       var res = decodeSMD(val);
       qs('[data-pt-out="smd"]').innerHTML = res.ok
         ? '<div class="pt-out-main">' + res.formatted + '</div><div class="pt-out-sub">Biçim: ' + res.type + ' · Tam değer: ' + res.ohm + ' Ω</div>'
-        : '<div class="pt-err">' + res.error + '</div>';
+        : '<div class="pt-err">' + res.error.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</div>'; // hata, yazılan kodu geri basar
     }
 
     function updateLed() {

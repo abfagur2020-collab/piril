@@ -68,7 +68,8 @@
     while ((m = tjRe.exec(latin)) !== null) {
       chunks.push(m[1].replace(/\\([()\\])/g, '$1').replace(/\\n/g, '\n'));
     }
-    var arrRe = /\[((?:[^\[\]]|\((?:\\.|[^\\()])*\))*?)\]\s*TJ/g;
+    // Parantez yalnız dizgi seçeneğiyle eşleşir: iki yolla eşleşince kapanmayan "[(a)(a)…" üstel süre alıp sekmeyi donduruyordu.
+    var arrRe = /\[((?:[^\[\]()]|\((?:\\.|[^\\()])*\))*)\]\s*TJ/g;
     while ((m = arrRe.exec(latin)) !== null) {
       var inner = m[1], litRe = /\(((?:\\.|[^\\()])*)\)/g, lm, buf = '';
       while ((lm = litRe.exec(inner)) !== null) buf += lm[1].replace(/\\([()\\])/g, '$1');
