@@ -86,7 +86,7 @@
 
     <main>
       <h1>Gizlilik Politikası</h1>
-      <p class="meta">Son güncelleme: 7 Aralık 2026 &middot; Web (PWA) ve Android sürümleri için geçerlidir</p>
+      <p class="meta">Son güncelleme: 21 Aralık 2026 &middot; Web (PWA) ve Android sürümleri için geçerlidir</p>
 
       <p>
         <strong>Akımlı (Pırıl)</strong> elektronik öğrenme uygulamasını kullanırken gizliliğinizi korumaya özen gösteriyoruz.
@@ -110,6 +110,16 @@
         <code>users/{uid}</code> Cloud Firestore belgesinde saklanır. Çevrimdışı kullanımda bu bilgiler cihazınızın yerel depolama alanında (<code>localStorage</code>) tutulur.
       </p>
 
+      <h2>2a. Arkadaşlar (isteğe bağlı)</h2>
+      <p>Arkadaş eklemez ve davet oluşturmazsanız bu bölümdeki hiçbir veri oluşmaz. Davet oluşturduğunuzda ya da bir daveti kabul ettiğinizde şunlar Cloud Firestore'da saklanır:</p>
+      <ul>
+        <li><strong>Arkadaşlarınızın gördüğü özet</strong> (<code>pub/{uid}</code>): karakter adınız, lakabınız, seriniz, bu haftaki XP'niz, son çalıştığınız gün ve son 30 günde hangi günlerde çalıştığınız. Yalnız siz ve eklediğiniz arkadaşlar görür. E-postanız, dersleriniz ve cevaplarınız görünmez.</li>
+        <li><strong>Davet kodu</strong> (<code>davet/{kod}</code>): kullanıcı kimliğiniz, karakter adınız ve oluşturma zamanı. Kodu bilen ve uygulamada oturumu olan kişi görür. 30 gün geçerlidir; süresi dolan kayıt, kodu yenilediğinizde, birini çıkardığınızda ya da hesabınızı sildiğinizde silinir.</li>
+        <li><strong>Arkadaşlık</strong> (<code>dost/…</code>): iki tarafın kullanıcı kimliği, kullanılan kod ve tarih. İki taraf görür.</li>
+        <li><strong>Dürtme</strong> (<code>durt/…</code>): gönderen, alıcı, gün ve hazır mesajın numarası. Serbest metin gönderilemez. Her arkadaş için yalnız son dürtme tutulur, yenisi eskisinin yerine geçer.</li>
+      </ul>
+      <p>Bir arkadaşı çıkardığınızda arkadaşlık, aranızdaki dürtmeler ve davet kodunuz silinir; hiç arkadaşınız ve geçerli davetiniz kalmayınca özetiniz de silinir. Çevrimdışı görünüm için arkadaş listenizin bir kopyası cihazınızda tutulur, çıkış yapınca silinir.</p>
+
       <h2>3. Yerel Telemetri ve Çökme Raporları (PII İçermez)</h2>
       <p>Uygulama kararlılığını artırmak için ders başlatma/tamamlama sayıları ve teknik hata kayıtları cihazda yerel bir döngüsel tamponda (ring buffer) tutulur.</p>
       <ul>
@@ -120,12 +130,13 @@
       <h2>4. Bildirim İzinleri</h2>
       <p>
         Günlük çalışma hatırlatıcıları yalnızca açık onayınızla (Android <code>POST_NOTIFICATIONS</code> veya tarayıcı bildirim izni) etkinleştirilir.
-        Bildirim iznini dilediğiniz zaman cihaz ayarlarından veya uygulama içinden kapatabilirsiniz.
+        Hatırlatıcı açıksa web sürümünde bildirim aboneliğinizin teknik adresi <code>users/{uid}</code> belgesinde saklanır; günlük hatırlatma, arkadaş dürtmesi ve gece seri uyarısı bununla gönderilir.
+        Arkadaş dürtmesini ve gece uyarısını Ayarlar'dan ayrı ayrı kapatabilirsiniz. Bildirim iznini dilediğiniz zaman cihaz ayarlarından veya uygulama içinden kapatabilirsiniz.
       </p>
 
       <h2>5. Uygulama İçi Hesap ve Veri Silme Hakkı</h2>
       <ul>
-        <li><strong>Uygulama İçi Silme:</strong> <strong>Ayarlar &gt; Hesap &gt; Hesabı sil</strong> adımını izleyerek <code>users/{uid}</code> Firestore belgenizi ve Firebase Authentication hesabınızı kalıcı olarak silebilirsiniz.</li>
+        <li><strong>Uygulama İçi Silme:</strong> <strong>Ayarlar &gt; Hesap &gt; Hesabı sil</strong> adımını izleyerek <code>users/{uid}</code> Firestore belgenizi, arkadaş özetinizi, davetlerinizi, arkadaşlıklarınızı, dürtmelerinizi ve Firebase Authentication hesabınızı kalıcı olarak silebilirsiniz.</li>
         <li><strong>Yerel Veriler:</strong> Tarayıcı/uygulama verilerini temizleyerek cihazdaki yerel kayıtları silebilirsiniz.</li>
       </ul>
 
@@ -151,6 +162,12 @@
               <td>Öğrenme ilerlemesi (<code>users/{uid}</code>)</td>
               <td>Cihazlar arası ilerleme senkronizasyonu</td>
               <td>Paylaşılmaz / Satılmaz</td>
+              <td>HTTPS / TLS ile şifreli</td>
+            </tr>
+            <tr>
+              <td>Arkadaş özeti, davet, arkadaşlık ve dürtme kayıtları (isteğe bağlı)</td>
+              <td>Uygulama işlevselliği (arkadaşlar)</td>
+              <td>Yalnız eklediğiniz arkadaşlara gösterilir; satılmaz</td>
               <td>HTTPS / TLS ile şifreli</td>
             </tr>
             <tr>
