@@ -29,6 +29,8 @@ const FILES = [
   './js/cv-interview.js',
   './js/interview-video.js',
   './js/ui-kit.js',
+  './js/arkadas.js',
+  './js/gunluk.js',
   './audio/tr/piril_intro.mp3',
   './audio/tr/piril_guc_1.mp3',
   './audio/tr/piril_motor_1.mp3',

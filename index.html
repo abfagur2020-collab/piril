@@ -1424,6 +1424,8 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 <script src="js/scope-sim.js"></script>
 <script src="js/cv-interview.js"></script>
 <script src="js/interview-video.js"></script>
+<script src="js/arkadas.js"></script>
+<script src="js/gunluk.js"></script>
 <script>
 // Soru kimliği konumdan gelir (ünite-ders-soru). Yeni soruyu dersin sonuna ekle, yoksa kayıtlı tekrarlar kayar.
 
@@ -1486,15 +1488,18 @@ const profOk = p => !profMissing(p).length;
 // Yerel takvim günü; UTC ile sayılır ki yaz saati geçişi günü kaydırmasın.
 const dayNum = PirilStreak.dayNum;
 
-const fresh = () => ({ xp: 0, done: {}, box: {}, ok: {}, perfect: 0, fixed: 0, last: -1, streak: 0, bestStreak: 0, freeze: true, freezeStock: 0, refill: 0, lastActiveTs: 0, day: -1, dayXp: 0, goalDays: 0, rem: 0, remTime: PirilReminders.DEFAULT_TIME, coins: 0, qd: -1, qp: [0, 0, 0], goal: GOAL, pledge: [], snd: true, haptic: true, ms: [], dxEnd: 0, dxDay: -1, rpFor: -1, rpDay: -1, rpLost: 0, rpN: 0, goalDay: -1, setAt: [0, 0, 0], setAt2: [0, 0], plen: SOZ, pcta: true, sv: [], sr: {}, tel: PirilTelemetry.emptySummary(), prof: profFix({}), acik: 0 });
+const fresh = () => ({ xp: 0, done: {}, box: {}, ok: {}, perfect: 0, fixed: 0, last: -1, streak: 0, bestStreak: 0, freeze: true, freezeStock: 0, refill: 0, lastActiveTs: 0, day: -1, dayXp: 0, goalDays: 0, rem: 0, remTime: PirilReminders.DEFAULT_TIME, coins: 0, qd: -1, qp: [0, 0, 0], goal: GOAL, pledge: [], snd: true, haptic: true, ms: [], dxEnd: 0, dxDay: -1, rpFor: -1, rpDay: -1, rpLost: 0, rpN: 0, goalDay: -1, setAt: [0, 0, 0], setAt2: [0, 0, 0, 0], plen: SOZ, pcta: true, sv: [], sr: {}, tel: PirilTelemetry.emptySummary(), prof: profFix({}), acik: 0, ak: [], hf: [-1, 0], dd: true, gece: true, gd: [-1, '', 0] });
+// ak: etkin günler (son AK_N, artan); hf: [hafta, o haftanın XP'si]; dd: arkadaş dürtmesi bildirimi; gece: gece yarısı seri uyarısı; gd: Günün Devresi [gün, '101' gibi sonuç, toplam].
+const AK_N = 120, haftaNo = d => Math.floor((d + 3) / 7); // hafta Pazartesi başlar
+const akFix = a => [...new Set(a)].sort((x, y) => x - y).slice(-AK_N);
 // acik: kostüm dolabında açılışı duyurulmuş XP düzeyi; S.xp bunu geçip yeni bir eşiği aşınca bir kez "Yeni aksesuar açıldı" denir.
 // plen: seri hedefinin gün sayısı; pcta: söz yokken ana sayfada "Seri hedefi koy" önerisi (kapatılınca false, yeni söz verince yine true).
 // prof: karakter (profFix); at: son düzenleme anı, cihazlar birleşirken yeni olan kalır.
 // sv: doğru çözülmüş soru kimlikleri; bir soru XP'yi bir kez verir (Tekrar'da vadesi gelince yine verir).
 // setAt: kullanıcının hedef, ses ve hatırlatıcıyı son değiştirdiği an (ms); cihazlar birleşirken yeni olan ayar kalır.
 // setAt2: dokunsal titreşim ve hatırlatma saatinin son değiştirildiği an (ms).
-const SET = { goal: 0, snd: 1, rem: 2 }, SET2 = { haptic: 0, remTime: 1 };
-const setNow = (s, k) => { if (k in SET) s.setAt[SET[k]] = Date.now(); else if (k in SET2) (s.setAt2 ||= [0, 0])[SET2[k]] = Date.now(); };
+const SET = { goal: 0, snd: 1, rem: 2 }, SET2 = { haptic: 0, remTime: 1, dd: 2, gece: 3 };
+const setNow = (s, k) => { if (k in SET) s.setAt[SET[k]] = Date.now(); else if (k in SET2) (s.setAt2 ||= [0, 0, 0, 0])[SET2[k]] = Date.now(); };
 
 // Akıllı tekrar kutusu: box[id] = [seviye 0-3, vade günü], sr[id] = SM-2 metaverisi. Öncelik sıralaması PirilSR ile.
 const GAPS = PirilSR.GAPS, dueIds = (s, t) => PirilSR.prioritizeDue(s.box, s.sr, t, QUESTIONS);
@@ -1532,7 +1537,7 @@ function parseState(raw, validIds, today = dayNum()) {
   if (!int(p.goalDay, -1, today)) s.goalDay = int(s.day, 0, today) && s.dayXp >= s.goal ? s.day : -1;
   // Ayar zamanları: sayı, negatif değil, saatten en çok 10 dk ileride; değilse 0 (öteki cihazın ayarı geçer).
   s.setAt = [0, 1, 2].map(i => { const v = s.setAt[i]; return typeof v === 'number' && v >= 0 && v <= Date.now() + 6e5 ? v : 0; });
-  s.setAt2 = [0, 1].map(i => { const v = Array.isArray(s.setAt2) ? s.setAt2[i] : 0; return typeof v === 'number' && v >= 0 && v <= Date.now() + 6e5 ? v : 0; });
+  s.setAt2 = [0, 1, 2, 3].map(i => { const v = Array.isArray(s.setAt2) ? s.setAt2[i] : 0; return typeof v === 'number' && v >= 0 && v <= Date.now() + 6e5 ? v : 0; });
   if (!Number.isInteger(s.freezeStock) || s.freezeStock < 0 || s.freezeStock > PirilStreak.FREEZE_MAX_TOTAL) s.freezeStock = 0;
   PirilStreak.normalizeFreezeStock(s);
   if (typeof s.lastActiveTs !== 'number' || s.lastActiveTs < 0 || s.lastActiveTs > Date.now() + 6e5) s.lastActiveTs = 0;
@@ -1540,6 +1545,11 @@ function parseState(raw, validIds, today = dayNum()) {
   s.sr = PirilSR.normalizeMap(p.sr, s.box, validIds, today);
   s.tel = PirilTelemetry.normalizeSummary(p.tel);
   s.prof = profFix(s.prof);
+  // Eski kayıtta ak yok: süren seri günleri etkin sayılır (kaçırma hakkıyla geçen gün bilinemez).
+  s.ak = Array.isArray(p.ak) ? akFix(p.ak.filter(d => int(d, 0, today)))
+    : int(s.last, 0, today) && int(s.streak, 1, 1e5) ? Array.from({ length: Math.min(s.streak, AK_N) }, (_, i) => s.last - i).reverse().filter(d => d >= 0) : [];
+  if (!(s.hf.length === 2 && int(s.hf[0], 0, haftaNo(today)) && int(s.hf[1], 0, 1e6))) s.hf = [-1, 0];
+  if (!(s.gd.length === 3 && int(s.gd[0], 0, today) && /^[01]{0,3}$/.test(s.gd[1]) && int(s.gd[2], 0, 1e5))) s.gd = [-1, '', 0];
   // Eski kayıtta acik yok: o ana dek açılanlar duyurulmuş sayılır (güncellemeden sonra bildirim yağmuru olmasın). En çok XP kadar.
   s.acik = typeof p.acik === 'number' && Number.isInteger(s.acik) && s.acik >= 0 ? Math.min(s.acik, s.xp) : s.xp;
   return s;
@@ -1575,6 +1585,8 @@ function pledgeTick(s, t) {
 function addXp(s, n, today) {
   touchStreak(s, today);
   if (s.day !== today) { s.day = today; s.dayXp = 0; }
+  if (s.ak.at(-1) !== today) s.ak = akFix([...s.ak, today]);
+  const h = haftaNo(today); s.hf = [h, (s.hf[0] === h ? s.hf[1] : 0) + n];
   s.dayXp += n; s.xp += n; goalTick(s, today);
 }
 // Günlük hedef günde bir kez sayılır; hedef gün içinde değişirse de (düşürülünce hemen, yükseltilince ikinci kez değil).
@@ -2147,14 +2159,17 @@ function mergeState(a, b) {
   m.goalDays = Math.max(a.goalDays, b.goalDays); m.goalDay = Math.max(a.goalDay, b.goalDay);
   // Ayarlar (hedef, ses, hatırlatıcı, haptic, hatırlatma saati): her biri en son değiştirildiği cihazdan; zaman yoksa ya da eşitse XP'si yüksek olan.
   for (const [k, i] of Object.entries(SET)) { const w = a.setAt[i] !== b.setAt[i] ? (a.setAt[i] > b.setAt[i] ? a : b) : hi; m[k] = w[k]; m.setAt[i] = w.setAt[i]; }
-  const sa2 = a.setAt2 || [0, 0], sb2 = b.setAt2 || [0, 0];
-  m.setAt2 = [0, 0];
-  for (const [k, i] of Object.entries(SET2)) { const w = sa2[i] !== sb2[i] ? (sa2[i] > sb2[i] ? a : b) : hi; m[k] = w[k]; m.setAt2[i] = (w.setAt2 || [0, 0])[i]; }
+  const Z4 = [0, 0, 0, 0], sa2 = a.setAt2 || Z4, sb2 = b.setAt2 || Z4;
+  m.setAt2 = [...Z4];
+  for (const [k, i] of Object.entries(SET2)) { const w = sa2[i] !== sb2[i] ? (sa2[i] > sb2[i] ? a : b) : hi; m[k] = w[k]; m.setAt2[i] = (w.setAt2 || Z4)[i]; }
   m.ms = [...new Set([...a.ms, ...b.ms])].sort((x, y) => x - y); m.dxEnd = Math.max(a.dxEnd, b.dxEnd); m.dxDay = Math.max(a.dxDay, b.dxDay); m.rpFor = Math.max(a.rpFor, b.rpFor);
   // Onarma: yeni günün önerisi geçer; aynı günse büyük ilerleme, bir cihazda tamamlandıysa öneri kapanır (iki kez geri getirilemez).
   if (a.rpDay !== b.rpDay) [m.rpDay, m.rpN, m.rpLost] = a.rpDay > b.rpDay ? [a.rpDay, a.rpN, a.rpLost] : [b.rpDay, b.rpN, b.rpLost];
   else { m.rpN = Math.max(a.rpN, b.rpN); m.rpLost = m.rpN >= RP_N || !a.rpLost || !b.rpLost ? 0 : Math.max(a.rpLost, b.rpLost); }
   if (m.rpLost && m.rpFor >= 0 && m.last - m.streak + 1 <= m.rpFor) m.rpLost = 0; // birleşen seri kopan günü kapsıyor: onarılacak bir şey yok
+  m.ak = akFix([...(a.ak || []), ...(b.ak || [])]);
+  { const x = a.hf || [-1, 0], y = b.hf || [-1, 0]; m.hf = [...(x[0] !== y[0] ? (x[0] > y[0] ? x : y) : x[1] >= y[1] ? x : y)]; }
+  { const x = a.gd || [-1, '', 0], y = b.gd || [-1, '', 0], w = x[0] !== y[0] ? (x[0] > y[0] ? x : y) : x[1].length >= y[1].length ? x : y; m.gd = [w[0], w[1], Math.max(x[2], y[2])]; }
   // Karakter: tamamlanmış olan, ikisi de öyleyse en son düzenlenen; eşitse XP'si yüksek olan.
   const [ka, kb] = [profOk(a.prof), profOk(b.prof)];
   m.prof = JSON.parse(JSON.stringify(ka !== kb ? (ka ? a : b).prof : a.prof.at !== b.prof.at ? (a.prof.at > b.prof.at ? a : b).prof : hi.prof));
