@@ -144,6 +144,46 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .cbtn span::before{content:"· "}
 .cbtn:active:not([disabled]){transform:translateY(4px);box-shadow:0 0 0 var(--cm2)}
 .cbtn[disabled]{opacity:.5}
+/* Günün Devresi: ana sayfa kartı ve sonuç; ampul: yanan dolu ve ışınlı, yanmayan çarpılı, bekleyen boş. */
+.gdc{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:12px 14px;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:var(--khl);text-align:left;transition:transform .1s}
+.gdc:active{transform:scale(.98)}
+.gdt{flex:1;min-width:0;display:grid;line-height:1.3}
+.gdt b{font:700 18px/1.2 var(--disp)}
+.gdt small{font-size:13.5px;color:var(--soft)}
+.gdc .isn{display:none}
+.gdg{flex:none;padding:8px 14px;border-radius:999px;background:var(--led);color:var(--ledink);font-weight:700;font-size:14px}
+.gdg.bit{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+@media (max-width:374px){.gdg{display:none}} /* dar ekranda kartın tamamı düğme */
+.gdl{display:flex;flex:none}
+.gdl i{width:21px;color:var(--soft)}
+.gdl svg{display:block;width:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gdl .on{color:var(--ink)}
+.gdl .on .cam{fill:var(--led)}
+.gds{gap:14px}
+.gds .gdl{gap:14px;margin-block:8px}
+.gds .gdl i{width:64px}
+.gdp{display:grid;gap:4px}
+.gdp b{font:800 30px/1.1 var(--disp)}
+.gdo{display:flex;align-items:center;gap:6px;font-weight:700}
+.gdo .coin{width:22px;height:22px}
+#gdpt{width:100%;resize:none;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px/1.4 var(--body)}
+#gdpt[hidden],#gdpn:empty{display:none}
+/* Seri takvimi: çalışılan gün dolu, art arda günler aynı satırda birleşir; bugün çerçeveli. */
+.tkh{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.tkh p{font-weight:600;text-align:center}
+.tkh button{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:999px}
+.tkh button svg{width:22px;height:22px}
+.tkh button[disabled]{opacity:.3;cursor:default}
+.tkv table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0 4px;text-align:center;font-variant-numeric:tabular-nums}
+.tkv th{font:600 12px var(--mono);color:var(--soft);padding:0 0 4px}
+.tkv td{position:relative;height:36px;padding:0;color:var(--soft)}
+.tkv td b{position:relative;display:grid;place-items:center;width:36px;max-width:100%;height:36px;margin:auto;border-radius:999px;font-weight:400;font-size:15px}
+.tkv .on b{background:var(--led);color:var(--ledink);font-weight:700}
+.tkv .on::before{content:"";position:absolute;inset:0 50%;background:var(--led)}
+.tkv .sol::before{left:0}
+.tkv .sag::before{right:0}
+.tkv [aria-current] b{box-shadow:inset 0 0 0 2px var(--card),0 0 0 2px var(--ink);font-weight:700}
+.tkv [aria-current]:not(.on) b{color:var(--ink)}
 .stat svg{width:22px;height:22px;flex:none}
 /* Seri alevi: sönükken gri ve hafif mavi (soğuk), yanınca titrer; günün ilk dersinden sonra bir kez tutuşur. */
 .stat .flame{width:26px;height:26px;transform-origin:50% 90%}
@@ -1549,7 +1589,8 @@ function parseState(raw, validIds, today = dayNum()) {
   s.ak = Array.isArray(p.ak) ? akFix(p.ak.filter(d => int(d, 0, today)))
     : int(s.last, 0, today) && int(s.streak, 1, 1e5) ? Array.from({ length: Math.min(s.streak, AK_N) }, (_, i) => s.last - i).reverse().filter(d => d >= 0) : [];
   if (!(s.hf.length === 2 && int(s.hf[0], 0, haftaNo(today)) && int(s.hf[1], 0, 1e6))) s.hf = [-1, 0];
-  if (!(s.gd.length === 3 && int(s.gd[0], 0, today) && /^[01]{0,3}$/.test(s.gd[1]) && int(s.gd[2], 0, 1e5))) s.gd = [-1, '', 0];
+  if (!(s.gd.length === 3 && int(s.gd[0], 0, today + 1) && /^[01]{0,3}$/.test(s.gd[1]) && int(s.gd[2], 0, 1e5))) s.gd = [-1, '', 0];
+  // gd en çok yarın olabilir: batıya yolculukta gün geri gelir, devre yeniden oynanmaz ve toplam silinmez (gdGun).
   // Eski kayıtta acik yok: o ana dek açılanlar duyurulmuş sayılır (güncellemeden sonra bildirim yağmuru olmasın). En çok XP kadar.
   s.acik = typeof p.acik === 'number' && Number.isInteger(s.acik) && s.acik >= 0 ? Math.min(s.acik, s.xp) : s.xp;
   return s;
@@ -2644,7 +2685,7 @@ function home() {
   const [hi, sub] = !S.xp ? ['Akımlı’ya hoş geldin', 'İlk derste yükten başlıyoruz.'] : x >= G ? ['Bugünkü hedef tamam', 'İstersen bir ders daha çöz.']
     : st ? ['Devam edelim', `Hedefe ${G - x} XP kaldı.`] : ['Yeniden yakalım', 'Bir derslik 3 dakikan var mı?'];
   return `<main class="scr">${netBanner(true)}<div class="stat"><span class="sk">${flame(x > 0, ign)}${st} günlük seri<span class="sr">. ${x ? 'Seri yanıyor' : 'Bugün seri yanmadı'}</span></span><span>${ICON.xp}${S.xp} XP</span><div class="goal">${bar(x, G, 'Günlük hedef')}Bugün ${x} / ${G} XP</div></div>
-  ${contCard(nx)}${pledgeCard(t)}${dxBadge('home')}${S.rpLost && S.rpDay === t ? `<section class="rp" aria-labelledby="rph">${IGNITE}<div><h2 id="rph">Serin bozuldu (${S.rpLost} gün).</h2><p>Bugün ${RP_N} ders bitirirsen geri gelsin. Onarma bir kaçırma hakkı sayılır, hak 7 gün sonra dolar.</p>${bar(S.rpN, RP_N, 'Seri onarma')}<small>${S.rpN} / ${RP_N} ders</small></div></section>` : ''}
+  ${contCard(nx)}${gdKart()}${pledgeCard(t)}${dxBadge('home')}${S.rpLost && S.rpDay === t ? `<section class="rp" aria-labelledby="rph">${IGNITE}<div><h2 id="rph">Serin bozuldu (${S.rpLost} gün).</h2><p>Bugün ${RP_N} ders bitirirsen geri gelsin. Onarma bir kaçırma hakkı sayılır, hak 7 gün sonra dolar.</p>${bar(S.rpN, RP_N, 'Seri onarma')}<small>${S.rpN} / ${RP_N} ders</small></div></section>` : ''}
   ${questCard(t)}
   <div class="hello"><button class="pt" id="pt" type="button" aria-label="Pırıl'a dokun"><span class="ph"></span>${mascot(x >= G ? 'iyi' : 'normal', theme())}<span class="tfx" aria-hidden="true">${[...Array(8)].map((_, i) => `<i style="--a:${i * 45}deg"></i>`).join('')}</span><span class="tdz" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i></span></button><div><h1 tabindex="-1">${hi}</h1><p>${sub}</p></div><p class="pb" id="pb" aria-live="polite"></p></div>
   <button type="button" class="fqbtn" id="fqbtn" aria-label="Konu ve formül ara">${line24('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')}<span>Konu ve formül ara (Buck, Zener, Faz payı…)</span></button>
@@ -2721,6 +2762,7 @@ function profile() {
   <section class="sec" aria-labelledby="h-ist"><h2 id="h-ist">İstatistikler</h2><dl class="tbl"><dt>Toplam XP</dt><dd>${S.xp}</dd><dt>Bugün</dt><dd id="bugun">${todayXp(S, t)} / ${S.goal} XP</dd><dt>Seri</dt><dd>${liveStreak(S, t)} gün</dd><dt>En uzun seri</dt><dd>${S.bestStreak} gün</dd>
   <dt>Kaçırma hakkı</dt><dd id="fzdd">${fzTotal ? `Var (${fzTotal}/${PirilStreak.FREEZE_MAX_TOTAL})` : `${S.refill} gün sonra`}</dd><dt>Biten ders</dt><dd>${Object.keys(S.done).length} / ${LESSONS.length}</dd></dl>
   <div class="fzbox"><button class="btn alt" id="buyfreeze"${fzChk.ok ? '' : ' disabled'}>${COIN}${fzLabel}</button><p class="note" id="fzst" aria-live="polite">Bir gün kaçırırsan serin bozulmaz. Hakkın 7 günlük seriyle dolar ya da jetonla en çok ${PirilStreak.FREEZE_MAX_TOTAL} hak stoklayabilirsin.</p></div></section>
+  ${tkKart()}
   ${(() => {
     const weak = PirilSR.weakTopics({ sr: S.sr, box: S.box, lessons: LESSONS, units: UNITS, today: t, limit: 3, maxPractice: 5 });
     return `<section class="sec" aria-labelledby="h-zk"><div class="zkh"><h2 id="h-zk">En çok takıldığın 3 konu</h2><span class="rvtag">Zayıf Konu Radarı</span></div>${
@@ -2948,9 +2990,66 @@ function fqClose(back = true) {
 /* ---------- Soru oturumu ---------- */
 let C = null; // etkin oturum; lid yoksa Tekrar
 const KIND = { mc: 'Çoktan seçmeli', num: 'Hesapla', oku: 'Renk kodu', kur: 'Renk kodu', ariza: 'Arızayı bul', sira: 'Sırala', sim: 'Simülasyon' };
-function start(ids, lid, practice, back = '') {
+/* ---------- Günün Devresi: herkese aynı 3 soru, soru başına tek hak. Oturum motoru aynı (start/question/check); C.gd: devrenin günü. ---------- */
+const GD_JETON = 5, GD_URL = 'https://abfagur2020-collab.github.io/piril/';
+const gdGun = () => Math.max(dayNum(), S.gd[0]); // batıya yolculukta gün geri gelse de aynı devre
+const gdIsaret = () => S.gd[0] === gdGun() ? S.gd[1] : '';
+const gdSoru = gun => PirilGunluk.sec([1, 2, 3].map(z => byZ(z).filter(id => !LESSONS.find(l => id.startsWith(l.id + '-')).op)), gun); // kilitli sınav soruları çıkmaz
+const gdSure = () => { const k = PirilGunluk.kalan(S.gd[0]); return k ? `Yenisi ${k} sonra` : 'Yeni devre hazır'; };
+setInterval(() => document.querySelectorAll('.gdz').forEach(e => e.textContent = gdSure()), 2e4);
+const gdAmpul = m => `<span class="gdl" role="img" aria-label="${escA([...m].map((x, i) => `${i + 1}. soru ${x === '1' ? 'doğru' : 'yanlış'}`).join(', ') || 'Henüz cevap yok')}">${[0, 1, 2].map(i => `<i class="${m[i] === '1' ? 'on' : m[i] ? 'off' : ''}"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path class="cam" d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>${m[i] === '1' ? '<path class="isn" d="M12 .8V0M4 4l-.8-.8M20 4l.8-.8M2.600 10H1.500M21.400 10h1.100"/>' : m[i] ? '<path d="M10 7l4 4M14 7l-4 4"/>' : ''}</svg></i>`).join('')}</span>`;
+function gdKart() {
+  if (!S.xp) return ''; // ilk ders önce
+  const m = gdIsaret(), n = m.length, son = n === PirilGunluk.N;
+  return `<button type="button" class="gdc" data-go="gunluk">${gdAmpul(m)}<span class="gdt"><b>Günün Devresi</b><small>${son ? `<span class="sr">${PirilGunluk.puan(S.gd)}/3 doğru. </span><span class="gdz">${gdSure()}</span>` : n ? `${3 - n} soru kaldı` : 'Herkese aynı 3 soru'}</small></span><span class="gdg${son ? ' bit' : ''}">${son ? 'Sonuç' : n ? 'Sürdür' : 'Başla'}</span></button>`;
+}
+function gdSonuc(gain = null, rozet = []) { // gain: oturum yeni bittiyse kazanılan XP; adresle açılışta yok
+  const n = PirilGunluk.puan(S.gd), yeni = !PirilGunluk.kalan(S.gd[0]);
+  app.innerHTML = `<main class="scr"><div class="end gds"><p class="kind">${PirilGunluk.gunAd(S.gd[0])}</p><h1 tabindex="-1">Günün Devresi</h1>${gdAmpul(S.gd[1])}
+  <p class="gdp"><b>${n}/3 doğru</b>${['Bugün zorluydu. Yarın yeni üç soru var.', 'Bir ampul yandı. Yarın yeni üç soru var.', 'Güzel, iki ampul yandı.', 'Hatasız: üç ampul de yandı!'][n]}</p>
+  ${C?.gdOd ? `<p class="gdo">${COIN}+${GD_JETON} jeton<span class="sr">, devreyi bitirdiğin için</span></p>` : ''}
+  <dl class="tbl">${gain === null ? '' : `<dt>Kazanılan</dt><dd>${gain} XP</dd>`}<dt>Biten devre</dt><dd>${S.gd[2]}</dd><dt>Seri</dt><dd>${liveStreak(S, dayNum())} gün</dd>${rozet.map(b => `<dt>Yeni rozet</dt><dd>${b[0]}</dd>`).join('')}</dl>
+  <p class="note gdz">${gdSure()}</p><textarea id="gdpt" readonly rows="3" aria-label="Paylaşım metni" hidden></textarea><p class="note" id="gdpn" role="status"></p></div></main>
+  <div class="foot">${yeni ? '<button class="btn" data-go="gunluk">Yeni devreyi çöz</button>' : ''}<div class="row"><button class="btn${yeni ? ' alt' : ''}" id="gdpay">Paylaş</button><button class="btn alt" data-go="ana">Derslere dön</button></div></div>`;
+  $('#gdpay').onclick = gdPaylas;
+  focusTop();
+}
+async function gdPaylas() {
+  const web = /^https?:$/.test(location.protocol) && !PirilReminders.isNative(), t = PirilGunluk.metin(S.gd, web ? location.origin + location.pathname : GD_URL), not = $('#gdpn'), kutu = $('#gdpt');
+  if (navigator.share) try { return await navigator.share({ text: t }); } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(t); not.textContent = 'Sonucun kopyalandı. İstediğin yere yapıştır.'; }
+  catch { kutu.value = t; kutu.hidden = false; kutu.focus(); kutu.select(); not.textContent = 'Metni seçip kopyalayabilirsin.'; }
+}
+/* ---------- Seri takvimi (Profil): S.ak günleri, ay ay. tkGeri: bugünün ayından kaç ay geride. ---------- */
+let tkGeri = 0;
+function tkVeri() {
+  const t = dayNum(), bu = PirilGunluk.ayNo(t), en = Math.max(0, bu - PirilGunluk.ayNo(S.ak[0] ?? t) - (S.ak.length >= AK_N)); // kayıt doluysa en eski ay eksik olabilir: yanlış sayı gösterilmez
+  tkGeri = Math.min(Math.max(0, tkGeri), en);
+  return { ...PirilGunluk.takvim(S.ak, bu - tkGeri, t), en };
+}
+const tkOzet = v => `${v.ad}: ${v.say ? `${v.say} gün çalıştın` : 'henüz çalıştığın gün yok'}`;
+function tkTablo(v) {
+  const h = [...Array(v.bos).fill('<td></td>'), ...v.gunler.map(g => `<td class="${[g.on && 'on', g.sol && 'sol', g.sag && 'sag'].filter(Boolean).join(' ')}"${g.bugun ? ' aria-current="date"' : ''}><b>${g.n}</b>${g.on ? '<span class="sr"> çalıştın</span>' : ''}</td>`)];
+  while (h.length % 7) h.push('<td></td>');
+  return h.map((c, i) => i % 7 ? c : (i ? '</tr><tr>' : '<tr>') + c).join('') + '</tr>';
+}
+function tkKart() {
+  const v = tkVeri(), ok = (y, ad, kapali, d) => `<button type="button" data-tk="${y}" aria-label="${ad}"${kapali ? ' disabled' : ''}>${line24(`<path d="${d}"/>`)}</button>`;
+  return `<section class="sec tkv" aria-labelledby="h-tk"><h2 id="h-tk">Seri takvimi</h2><div class="tkh">${ok(-1, 'Önceki ay', tkGeri >= v.en, 'M15 5l-7 7 7 7')}<p id="tkoz" aria-live="polite">${tkOzet(v)}</p>${ok(1, 'Sonraki ay', !tkGeri, 'M9 5l7 7-7 7')}</div>
+  <table aria-labelledby="tkoz"><thead><tr>${[['Pt', 'Pazartesi'], ['Sa', 'Salı'], ['Ça', 'Çarşamba'], ['Pe', 'Perşembe'], ['Cu', 'Cuma'], ['Ct', 'Cumartesi'], ['Pz', 'Pazar']].map(([k, u]) => `<th scope="col" abbr="${u}">${k}</th>`).join('')}</tr></thead><tbody id="tktb">${tkTablo(v)}</tbody></table></section>`;
+}
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-tk]'); if (!b) return;
+  tkGeri -= +b.dataset.tk; const v = tkVeri(), [o, s] = $$('[data-tk]');
+  $('#tkoz').textContent = tkOzet(v); $('#tktb').innerHTML = tkTablo(v);
+  o.disabled = tkGeri >= v.en; s.disabled = !tkGeri; buzz(8);
+  if (b.disabled) (b === o ? s : o).focus({ preventScroll: true }); // sınırda odak kaybolmasın
+});
+
+function start(ids, lid, practice, back = '', gd = 0) { // gd: Günün Devresi'nin günü; yarıda kaldıysa kalan sorulardan sürer
   const t = dayNum();
   C = { queue: [...ids], total: ids.length, n: 0, right: 0, lid, practice, back, first: !!lid && !(lid in S.done), replay: !!lid && lid in S.done, xp0: S.xp, had: BADGES.map(b => b[2](S)), t0: t, x0: todayXp(S, t), last0: S.last, rp0: S.rpLost };
+  if (gd) { C.gd = gd; C.total = PirilGunluk.N; C.n = C.total - ids.length; }
   PirilTelemetry.track(lid ? 'lesson_start' : practice ? 'practice_start' : 'review_start', { lid: lid || '', total: ids.length }, S.tel);
   question();
 }
@@ -3118,8 +3217,8 @@ function easier(lid, z) {
 
 const QHELPERS = { loop, par, opInv, opNon, opDiff, bjtFixed, buck, COLORS };
 function question(go) {
-  const qid = C.queue[0], q = C.q = PirilQGen.buildQuestion(qid, QUESTIONS[qid], QHELPERS), warm = qid === C.wq, help = C.nudge, nh = help && hints(q).length; C.ans = null; C.nudge = false; C.checked = false; C.hint = 0; C.fl = q.c ? 'fl' in q ? q.fl : q.t !== 'ariza' && flowOf(q.c) : null; if (!C.fl?.length) C.fl = null; // fl: null akışı kapatır
-  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="${C.lid ? 'ana' : C.back || 'tekrar'}" aria-label="Çık">${ICON.x}</button>${bar(C.n, C.total, 'İlerleme')}<output>${C.lid ? warm ? 'Isınma' : `${C.n + 1}/${C.total}` : `${C.queue.length} kaldı`}</output>${dxBadge()}</div>
+  const qid = C.queue[0], q = C.q = C.gd ? PirilQGen.buildVariantAt(qid, QUESTIONS[qid], C.gd, QHELPERS) : PirilQGen.buildQuestion(qid, QUESTIONS[qid], QHELPERS), /* Günün Devresi: sayılar da herkese aynı */ warm = qid === C.wq, help = C.nudge, nh = help && hints(q).length; C.ans = null; C.nudge = false; C.checked = false; C.hint = 0; C.fl = q.c ? 'fl' in q ? q.fl : q.t !== 'ariza' && flowOf(q.c) : null; if (!C.fl?.length) C.fl = null; // fl: null akışı kapatır
+  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="${C.lid ? 'ana' : C.back || 'tekrar'}" aria-label="Çık">${ICON.x}</button>${bar(C.n, C.total, 'İlerleme')}<output>${C.lid || C.gd ? warm ? 'Isınma' : `${C.n + 1}/${C.total}` : `${C.queue.length} kaldı`}</output>${dxBadge()}</div>
   ${help ? `<div class="nudge" role="status">${mascot('iyi')}<p>İki soru üst üste zorladı, olur böyle. ${warm ? 'Önce kısa bir ısınma sorusu çözelim; sayılmaz, XP’si yine gelir.' : 'Acele yok, adım adım gidelim.'}${nh ? ' Takılırsan ipucu alabilirsin.' : ''}</p>${nh ? `<button class="ipb" id="nhint">${BULB}<span>İpucu al <small>−${XP_HINT(q.z, 0) - XP_HINT(q.z, 1)} XP</small></span></button>` : ''}</div>` : ''}
   <div><p class="kind">${warm ? '<span class="isin">Isınma sorusu</span> · ' : ''}${zTag(q.z)} · ${KIND[q.t]}</p><h1 class="q" tabindex="-1">${tx(q.q)}</h1>${hintBox(q)}</div>${VIEW[q.t](q)}</main><div class="foot" aria-live="polite"><button class="btn" id="ok" disabled>Kontrol et</button></div>`;
   BIND[q.t](q);
@@ -3147,10 +3246,13 @@ function check() {
   const got = record(S, id, q.t, ok, dayNum(), q.z, xp, C.replay, C.hint); // kazanılan XP (çift XP dahil); çözülmüş soruda ve yeniden çözülen derste 0
   PirilTelemetry.track('answer_submit', { t: q.t, z: q.z, ok, hint: C.hint, mode: C.lid ? 'lesson' : C.practice ? 'practice' : 'review' }, S.tel);
   if (ok && !warm) C.right++;
+  if (C.gd) { // her cevap hemen işlenir: yenileyince aynı soru gelmez; ödül yalnız üçüncü işaretle, bir kez. Hepsi yanlış olsa da gün sayılır.
+    const g = PirilGunluk.isle(S.gd, C.gd, C.n, ok); if (g[2] > S.gd[2]) { C.gdOd = true; S.coins += GD_JETON; addXp(S, 0, dayNum()); } S.gd = g;
+  }
   C.combo = ok ? (C.combo || 0) + 1 : 0;
   if (ok) { if (C.combo % 3 === 0) party(C.combo); else cheer(); }
   snd(ok ? 'dogru' : 'yanlis');
-  if (!warm) { if (ok || C.lid) C.n++; else C.queue.push(id); } // Tekrar'da yanlış soru kuyruğun sonuna döner
+  if (!warm) { if (ok || C.lid || C.gd) C.n++; else C.queue.push(id); } // Tekrar'da yanlış soru kuyruğun sonuna döner
   // İlk cevaptan sonra aynı adreste bir geçmiş kaydı: Android geri tuşu onu tüketir ve çıkış onayı sorulur (popstate).
   C.dn = (C.dn || 0) + 1; if (C.queue.length && !C.gh) { C.gh = location.hash; if (!history.state?.g) try { history.pushState({ g: 1 }, ''); } catch {} }
   C.wr = ok ? 0 : (C.wr || 0) + 1;
@@ -3239,6 +3341,7 @@ function finish() {
   if (!C.lid) {
     PirilTelemetry.track(C.practice ? 'practice_complete' : 'review_complete', { xpGain: gain }, S.tel);
     save();
+    if (C.gd) return gdSonuc(gain, fresh);
     app.innerHTML = `<main class="scr"><div class="end">${mascot('iyi')}<h1 tabindex="-1">${title}</h1>
   <dl class="tbl"><dt>Kazanılan</dt><dd>${gain} XP</dd><dt>Bugün</dt><dd>${todayXp(S, t)} / ${S.goal} XP</dd><dt>Seri</dt><dd>${st} gün</dd>${fresh.map(b => `<dt>Yeni rozet</dt><dd>${b[0]}</dd>`).join('')}</dl></div></main>
   <div class="foot"><button class="btn" data-go="ana">Derslere dön</button></div>`;
@@ -3905,6 +4008,10 @@ function route() {
   if (h === 'tekrar-coz' && due.length) return start(due, null);
   const pz = /^pratik-([123])$/.exec(h);
   if (pz) { const ids = byZ(+pz[1]), p = shuffle(ids.length).slice(0, 8); return start(p.map(i => ids[i]), null, true); }
+  if (h === 'gunluk' && S.xp) {
+    const g = gdGun(), n = gdIsaret().length; if (n < PirilGunluk.N) return start(gdSoru(g).slice(n), null, true, 'ana', g);
+    C = null; return gdSonuc();
+  }
   C = null;
   if (h === 'sozluk') {
     if (window.openSubPage) {
@@ -4310,12 +4417,12 @@ function quitAsk() {
   if (document.getElementById('qd')) return true;
   const back = document.activeElement, lid = C.lid;
   app.insertAdjacentHTML('beforeend', `<div class="qd" id="qd"><div class="qdb"></div><section class="qds" role="dialog" aria-modal="true" aria-labelledby="qdh" aria-describedby="qdp">${mascot('kotu').replace('</svg>', TEARS + '</svg>')}
-  <h2 id="qdh">Gidiyor musun?</h2><p id="qdp">${lid ? 'Bu dersteki ilerlemen kaybolacak.' : 'Kalan tekrarlar sonra da seni bekler.'}</p><button class="btn big" id="qdk">Devam et</button><button class="qdc" id="qdc">Çık</button></section></div>`);
+  <h2 id="qdh">Gidiyor musun?</h2><p id="qdp">${lid ? 'Bu dersteki ilerlemen kaybolacak.' : C.gd ? 'Cevapların kayıtlı. Gün bitmeden kaldığın sorudan sürdürebilirsin.' : 'Kalan tekrarlar sonra da seni bekler.'}</p><button class="btn big" id="qdk">Devam et</button><button class="qdc" id="qdc">Çık</button></section></div>`);
   const qd = $('#qd'), rest = [...app.children].filter(e => e !== qd);
   rest.forEach(e => e.inert = true);
   qdClose = () => { qd.remove(); rest.forEach(e => e.inert = false); qdClose = null; back?.isConnected && back.focus({ preventScroll: true }); };
   $('#qdk').onclick = $('.qdb', qd).onclick = () => qdClose();
-  $('#qdc').onclick = () => { PirilTelemetry.track(lid ? 'lesson_quit' : 'review_quit', { lid: lid || '', answered: C?.dn || 0 }, S.tel); save(); qdClose(); buzz(8); nav(lid ? 'ana' : 'tekrar'); };
+  $('#qdc').onclick = () => { PirilTelemetry.track(lid ? 'lesson_quit' : 'review_quit', { lid: lid || '', answered: C?.dn || 0 }, S.tel); save(); qdClose(); buzz(8); nav(lid || C?.gd ? 'ana' : 'tekrar'); };
   buzz(15); $('#qdk').focus();
   return true;
 }
