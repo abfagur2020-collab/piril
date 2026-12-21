@@ -746,7 +746,8 @@
   function loadBadgeTimes() {
     try {
       var raw = root.localStorage && root.localStorage.getItem(BADGE_TIME_KEY);
-      return raw ? JSON.parse(raw) : {};
+      var map = raw ? JSON.parse(raw) : null;
+      return map && typeof map === 'object' ? map : {}; // bozuk kayıt (null, sayı) Rozetler sayfasını düşürmesin
     } catch (_) { return {}; }
   }
 
