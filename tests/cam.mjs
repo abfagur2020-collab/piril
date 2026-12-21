@@ -42,12 +42,12 @@ try {
   await page.evaluate(t => t === null ? delete document.documentElement.dataset.theme : document.documentElement.dataset.theme = t, th0);
   // Ana kartlar 26 px, üst ışık çizgisi, opak
   for (const k of ['.sec']) { assert.match(await page.evaluate(k => document.getElementById('sqcss').textContent.match(new RegExp(k.replace('.', '\\.') + '\\{[^}]*\\}'))?.[0] || '', k), /41\.6px/); assert.match(await cs(k, 'boxShadow'), /rgba\(255, 255, 255, 0\.12\) 0px 1px 0px 0px inset/); }
-  // Ayar düğmeleri hap, aralarında 10 px; basınca UI Kit düğmesi gibi büyür ve parlar (.ak-btn:active scale 1.10)
+  // Ayar düğmeleri hap, aralarında 10 px; basınca hafifçe küçülür ve parlar (hareket kuralı: basılı düğme .97)
   assert.equal(await cs('#ydown', 'borderTopLeftRadius'), '9999px'); // UI Kit .ak-btn hap (v2.4.3)
   const [d1, d2] = [await page.locator('#ydown').boundingBox(), await page.locator('#yup').boundingBox()];
   assert.equal(Math.round(d2.y - d1.y - d1.height), 10);
   await page.hover('#ydown'); await page.mouse.down(); await page.waitForTimeout(350);
-  assert.equal(await cs('#ydown', 'transform'), 'matrix(1.1, 0, 0, 1.1, 0, 0)'); assert.match(await cs('#ydown', 'filter'), /brightness\(1\.18\)/); await page.mouse.up();
+  assert.equal(await cs('#ydown', 'transform'), 'matrix(0.97, 0, 0, 0.97, 0, 0)'); assert.match(await cs('#ydown', 'filter'), /brightness\(1\.18\)/); await page.mouse.up();
   await page.mouse.move(5, 5);
   // Sayfa durum çubuğunun altından başlar (testte inset 0 → 18 px); sekmeler yatay rayda, açık sekmenin <main>'i
   assert.equal(await cs('[data-spane=ayarlar]>.scr', 'paddingTop'), '18px');

@@ -299,7 +299,7 @@
       '<div class="ak-morph-menu" role="listbox" tabindex="-1" style="left:16px;top:16px">',
       opts.map(function (op, i) {
         var sel = String(op.value) === String(selectEl.value);
-        // --i: sıralı giriş gecikmesi (35 ms × sıra, CSS)
+        // --i: sıralı giriş gecikmesi (45 ms × sıra, CSS)
         return '<button type="button" class="ak-morph-opt' + (sel ? ' is-selected' : '') + '" role="option" aria-selected="' + sel + '" data-val="' + esc(op.value) + '" style="--i:' + i + '"><span class="ak-morph-ck" aria-hidden="true">' + (sel ? '✓' : '') + '</span><span>' + esc(op.textContent) + '</span></button>';
       }).join(''),
       '</div>'
@@ -817,24 +817,29 @@
     ].join('');
   }
 
+  // Sayı değişince rakamlar kendi sütununda yuvarlanır (birler basamağından başlayarak 70 ms arayla). Metin hemen son değerdir:
+  // ekran okuyucu ve textContent hep doğru sayıyı görür. Yuvarlanan katman aria-hidden, rakamları CSS içeriğinden gelir.
   function rollNumber(el, from, to, suffix) {
     if (!el) return;
-    var f = Number(from) || 0, t = Number(to) || 0, sfx = suffix || '';
-    el.setAttribute('aria-label', t + sfx);
+    var f = Math.max(0, Math.round(Number(from) || 0)), t = Math.max(0, Math.round(Number(to) || 0)), sfx = suffix || '';
+    clearTimeout(el._akRoll);
+    el.classList.remove('ak-rolling');
     el.classList.add('ak-tabular');
-    var reduce = win && win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || f === t) { el.textContent = t + sfx; return; }
-    var start = Date.now(), dur = 420;
-    function tick() {
-      var p = Math.min(1, (Date.now() - start) / dur);
-      var eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(f + (t - f) * eased) + sfx;
-      if (p < 1) requestAnimationFrame(tick);
-      else el.textContent = t + sfx;
-    }
+    el.textContent = t + sfx; // eski katmanı da kaldırır
+    if (f === t || barReduce() || !el.animate) return;
+    var a = String(f), b = String(t), n = b.length, lay = doc.createElement('span');
+    lay.className = 'ak-roll'; lay.setAttribute('aria-hidden', 'true'); lay.setAttribute('data-s', sfx);
+    lay.style.color = win.getComputedStyle(el).color;
+    el.appendChild(lay);
     el.classList.add('ak-rolling');
-    requestAnimationFrame(tick);
-    setTimeout(function () { el.classList.remove('ak-rolling'); }, dur + 30);
+    for (var i = 0; i < n; i++) {
+      var col = doc.createElement('i'), s = doc.createElement('b'), o = a.charAt(a.length - n + i); // eski sayı kısaysa sütun boştan başlar
+      var y0 = 'translateY(' + -(o === '' ? 0 : +o + 1) * 1.2 + 'em)', y1 = 'translateY(' + -(+b.charAt(i) + 1) * 1.2 + 'em)';
+      s.style.transform = y1;
+      col.appendChild(s); lay.appendChild(col);
+      s.animate([{ transform: y0 }, { transform: y1 }], { duration: 520, delay: (n - 1 - i) * 70, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' });
+    }
+    el._akRoll = setTimeout(function () { lay.remove(); el.classList.remove('ak-rolling'); }, 540 + n * 70);
   }
 
   // v2.5: BÜTÜN ilerleme çubukları yumuşak dolar (yalnız görünüm; aria-* ve satır içi style.width hep son değerdir).
