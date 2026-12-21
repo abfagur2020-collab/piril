@@ -30,6 +30,7 @@ const MOCK = {
   firestore: `const db = () => JSON.parse(localStorage.__fbdb || '{}'), put = d => localStorage.__fbdb = JSON.stringify(d);
     const deny = () => { const e = new Error('permission-denied'); e.code = 'permission-denied'; return e; };
     export const getFirestore = () => ({}); export const doc = (d, c, id) => c + '/' + id;
+    export const collection = (d, c) => c, where = () => 0, query = c => c, getDocs = async () => ({ docs: [] }), serverTimestamp = () => Date.now(); // arkadaşlar: tests/arkadas.mjs
     export async function getDoc(p) { const d = db()[p]; return { exists: () => !!d, data: () => d }; }
     export async function setDoc(p, v, o) {
       const ok = window.__oldRules ? ['s', 't', 'xp', 'p', 'ps'] : ['s', 't', 'xp', 'ad', 'lakap', 'p', 'ps'];

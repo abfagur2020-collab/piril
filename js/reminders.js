@@ -7,8 +7,8 @@
   'use strict';
 
   const DEFAULT_TIME = '20:00';
-  const CAP_ID = 1001;
-  let webTimer = 0;
+  const CAP_ID = 1001, GECE_ID = 1002, GECE_SAAT = 22;
+  let webTimer = 0, geceSon = '';
 
   function parseTime(str) {
     if (typeof str === 'string') {
@@ -48,7 +48,8 @@
     clearWebTimer();
     const ln = getCapacitorLocalNotifications();
     if (ln && typeof ln.cancel === 'function') {
-      try { await ln.cancel({ notifications: [{ id: CAP_ID }] }); } catch {}
+      geceSon = '';
+      try { await ln.cancel({ notifications: [{ id: CAP_ID }, { id: GECE_ID }] }); } catch {}
     }
     return true;
   }
@@ -94,6 +95,26 @@
     return next;
   }
 
+  /* Gece seri uyarısı (yalnız Android uygulaması; web'de sunucu gönderir): tek seferlik, 22.00. Bugün çalışılmadıysa bugüne,
+     çalışıldıysa yarına kurulur. Her kayıtta çağrılır, durum değişmediyse hiçbir şey yapmaz. streak: canlı seri,
+     freeze: hak var ve dün çalışıldı, yani seri bu gece bitmez (metin sunucudakiyle aynı: .github/hatirlat/gonder.mjs). */
+  async function geceKur({ rem, gece, streak, freeze, active, now = new Date() }) {
+    const ln = getCapacitorLocalNotifications();
+    if (!ln || typeof ln.schedule !== 'function') return null;
+    const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (active ? 1 : 0), GECE_SAAT);
+    const kur = !!rem && !!gece && streak >= 2 && at > now, key = kur ? [+at, streak, !!freeze].join() : 'yok';
+    if (key === geceSon) return null;
+    if (kur && typeof ln.checkPermissions === 'function' && (await ln.checkPermissions())?.display !== 'granted') return null;
+    geceSon = key;
+    try {
+      await ln.cancel({ notifications: [{ id: GECE_ID }] });
+      if (!kur) return null;
+      const body = freeze ? `Bugün boş geçerse ${streak} günlük serin dondurma hakkını harcar. Tek kısa ders yeter.` : `${streak} günlük serin gece yarısı bitiyor. Tek kısa ders yeter.`;
+      await ln.schedule({ notifications: [{ id: GECE_ID, title: 'Akımlı', body, schedule: { at, allowWhileIdle: true } }] });
+      return at;
+    } catch { geceSon = ''; return null; }
+  }
+
   async function syncSchedule(opts = {}) {
     if (!opts.rem) {
       await cancel();
@@ -113,6 +134,8 @@
   return {
     DEFAULT_TIME,
     CAP_ID,
+    GECE_ID,
+    geceKur,
     parseTime,
     isValidTime,
     nextTriggerAt,

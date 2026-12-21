@@ -1397,6 +1397,41 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 .ak-swipe-track.is-dragging{transition:none}
 .ak-swipe-pane{width:25%;height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 .ak-swipe-pane>.scr{max-width:520px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}
+/* Arkadaşlar (js/arkadas.js): boş kutu akışta yer kaplamaz (gap iki kez sayılmasın). */
+.ark:empty{display:none}
+.scr>.ark:empty,.ark-ust:has(.ark-msj:empty):has(.ark:empty){display:block;position:absolute}
+.ark-ust{display:grid;gap:10px}
+.ark-msj{margin:0;font-size:14px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+.ark-msj:empty{position:absolute}
+.ark-msj:not(:empty){padding:10px 14px;border-radius:16px;background:var(--hi2)}
+#ark-sec>.ark{display:grid;gap:12px}
+.ark-gelen{position:relative;padding:14px 16px;border-radius:26px;background:var(--sel);border:1px solid var(--line);box-shadow:var(--khl)}
+.ark-gelen h2{font-size:18px;padding-right:44px;overflow-wrap:anywhere}
+.ark-gelen p{margin:4px 0 12px}
+.ark-gelen .x{position:absolute;top:6px;right:6px}
+.ark-iki{display:flex;flex-wrap:wrap;gap:8px}
+.ark-bas{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-6px 0}
+.ark-tum{min-height:44px;padding:0 4px;border:0;background:none;color:var(--term);font:700 14px var(--disp);text-decoration:underline;text-underline-offset:3px}
+.ark-l{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ark-l li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.ark-l strong,.ark-l em{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ark-l em{font-size:13px;color:var(--soft)}
+.ark-l small{display:block;font-size:13px;line-height:1.35;color:var(--soft)}
+.ark-l small b{color:var(--good)}
+.ark-yuz{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--mask);color:#fff;font-weight:700}
+.ark-s{gap:0}
+.ark-s li{grid-template-columns:22px minmax(0,1fr) auto;padding:10px 0;border-bottom:1px solid var(--line)}
+.ark-s .ben{margin:0 -10px;padding-inline:10px;border-radius:14px;background:color-mix(in srgb,var(--led) 16%,transparent);border-color:transparent}
+.ark-no,.ark-s output{font:700 15px var(--mono);font-variant-numeric:tabular-nums}
+.ark-s .ark-iki{grid-column:2/-1;margin-top:4px}
+.ark-davet{display:grid;gap:2px;width:100%;min-height:52px;padding:10px 16px;text-align:left;border:1px dashed var(--copper);border-radius:18px;background:none;color:var(--ink);font:inherit}
+.ark-davet span{font-size:13px;color:var(--soft)}
+.ark-kod{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--soft)}
+.ark-kod b{display:block;font:700 18px var(--mono);color:var(--ink);letter-spacing:.06em;user-select:all;-webkit-user-select:all}
+.ark-gir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.ark-gir input{width:100%;font-family:var(--mono);text-transform:uppercase}
+.ark-ayar{display:grid;gap:12px}
+.ark-ayar[hidden]{display:none}
 #ak-fixed-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;pointer-events:none}
 #ak-fixed-nav>nav{pointer-events:auto}
 
@@ -1488,7 +1523,8 @@ const profOk = p => !profMissing(p).length;
 // Yerel takvim günü; UTC ile sayılır ki yaz saati geçişi günü kaydırmasın.
 const dayNum = PirilStreak.dayNum;
 
-const fresh = () => ({ xp: 0, done: {}, box: {}, ok: {}, perfect: 0, fixed: 0, last: -1, streak: 0, bestStreak: 0, freeze: true, freezeStock: 0, refill: 0, lastActiveTs: 0, day: -1, dayXp: 0, goalDays: 0, rem: 0, remTime: PirilReminders.DEFAULT_TIME, coins: 0, qd: -1, qp: [0, 0, 0], goal: GOAL, pledge: [], snd: true, haptic: true, ms: [], dxEnd: 0, dxDay: -1, rpFor: -1, rpDay: -1, rpLost: 0, rpN: 0, goalDay: -1, setAt: [0, 0, 0], setAt2: [0, 0, 0, 0], plen: SOZ, pcta: true, sv: [], sr: {}, tel: PirilTelemetry.emptySummary(), prof: profFix({}), acik: 0, ak: [], hf: [-1, 0], dd: true, gece: true, gd: [-1, '', 0] });
+const fresh = () => ({ xp: 0, done: {}, box: {}, ok: {}, perfect: 0, fixed: 0, last: -1, streak: 0, bestStreak: 0, freeze: true, freezeStock: 0, refill: 0, lastActiveTs: 0, day: -1, dayXp: 0, goalDays: 0, rem: 0, remTime: PirilReminders.DEFAULT_TIME, coins: 0, qd: -1, qp: [0, 0, 0], goal: GOAL, pledge: [], snd: true, haptic: true, ms: [], dxEnd: 0, dxDay: -1, rpFor: -1, rpDay: -1, rpLost: 0, rpN: 0, goalDay: -1, setAt: [0, 0, 0], setAt2: [0, 0, 0, 0], plen: SOZ, pcta: true, sv: [], sr: {}, tel: PirilTelemetry.emptySummary(), prof: profFix({}), acik: 0, ak: [], hf: [-1, 0], dd: true, gece: true, gd: [-1, '', 0], dk: [] });
+// dk: kendi davet kodlarım [kod, ms] (davet belgeleri listelenemez; silerken buradan bulunur).
 // ak: etkin günler (son AK_N, artan); hf: [hafta, o haftanın XP'si]; dd: arkadaş dürtmesi bildirimi; gece: gece yarısı seri uyarısı; gd: Günün Devresi [gün, '101' gibi sonuç, toplam].
 const AK_N = 120, haftaNo = d => Math.floor((d + 3) / 7); // hafta Pazartesi başlar
 const akFix = a => [...new Set(a)].sort((x, y) => x - y).slice(-AK_N);
@@ -1550,6 +1586,7 @@ function parseState(raw, validIds, today = dayNum()) {
     : int(s.last, 0, today) && int(s.streak, 1, 1e5) ? Array.from({ length: Math.min(s.streak, AK_N) }, (_, i) => s.last - i).reverse().filter(d => d >= 0) : [];
   if (!(s.hf.length === 2 && int(s.hf[0], 0, haftaNo(today)) && int(s.hf[1], 0, 1e6))) s.hf = [-1, 0];
   if (!(s.gd.length === 3 && int(s.gd[0], 0, today) && /^[01]{0,3}$/.test(s.gd[1]) && int(s.gd[2], 0, 1e5))) s.gd = [-1, '', 0];
+  s.dk = s.dk.filter(x => Array.isArray(x) && x.length === 2 && x[0] === PirilArkadas.kodCoz(x[0]) && x[0] && int(x[1], 0, 9e15)).slice(-10);
   // Eski kayıtta acik yok: o ana dek açılanlar duyurulmuş sayılır (güncellemeden sonra bildirim yağmuru olmasın). En çok XP kadar.
   s.acik = typeof p.acik === 'number' && Number.isInteger(s.acik) && s.acik >= 0 ? Math.min(s.acik, s.xp) : s.xp;
   return s;
@@ -2113,6 +2150,7 @@ const save = () => {
 // Hizmet çalışanı localStorage okuyamaz; hatırlatıcının ihtiyacı olan özeti önbelleğe yazarız.
 function shareState() {
   const d = { rem: S.rem, remTime: S.remTime, day: S.day, dayXp: S.dayXp, goal: S.goal, last: S.last, streak: S.streak, freeze: S.freeze, wrong: dueIds(S, dayNum()).length }; // wrong: bugün vadesi gelen soru sayısı
+  PirilReminders.geceKur({ rem: S.rem, gece: S.gece, streak: liveStreak(S, dayNum()), freeze: S.freeze && S.last >= dayNum() - 1, active: S.last >= dayNum() });
   try { caches.open('akimli-durum').then(c => c.put('durum', new Response(JSON.stringify(d)))).catch(() => {}); } catch {}
 }
 /* ---------- Bulut yedeği: Google ile giriş (Firebase). FB null iken bölüm görünmez, uygulama eskisi gibi yalnız cihazda çalışır. ---------- */
@@ -2170,6 +2208,7 @@ function mergeState(a, b) {
   m.ak = akFix([...(a.ak || []), ...(b.ak || [])]);
   { const x = a.hf || [-1, 0], y = b.hf || [-1, 0]; m.hf = [...(x[0] !== y[0] ? (x[0] > y[0] ? x : y) : x[1] >= y[1] ? x : y)]; }
   { const x = a.gd || [-1, '', 0], y = b.gd || [-1, '', 0], w = x[0] !== y[0] ? (x[0] > y[0] ? x : y) : x[1].length >= y[1].length ? x : y; m.gd = [w[0], w[1], Math.max(x[2], y[2])]; }
+  m.dk = [...new Map([...(a.dk || []), ...(b.dk || [])].sort((x, y) => x[1] - y[1]))].slice(-10);
   // Karakter: tamamlanmış olan, ikisi de öyleyse en son düzenlenen; eşitse XP'si yüksek olan.
   const [ka, kb] = [profOk(a.prof), profOk(b.prof)];
   m.prof = JSON.parse(JSON.stringify(ka !== kb ? (ka ? a : b).prof : a.prof.at !== b.prof.at ? (a.prof.at > b.prof.at ? a : b).prof : hi.prof));
@@ -2196,7 +2235,7 @@ async function cloudInit() {
   cloud = { au, fs, auth, db: fs.getFirestore(a) };
   await new Promise(res => au.onAuthStateChanged(auth, u => {
     const was = cloudUser?.uid; cloudUser = u; res();
-    if (u && u.uid !== was) cloudPull().then(() => S.rem && self.Notification?.permission === 'granted' && swReg().then(r => r && !r.periodicSync && pushArm(r))).catch(() => {});
+    if (u && u.uid !== was) cloudPull().then(() => (PirilArkadas.yukle(true), S.rem && self.Notification?.permission === 'granted' && swReg().then(pushSessiz))).catch(() => {});
     cloudUI();
   }));
   return cloud;
@@ -2231,6 +2270,7 @@ async function cloudPush1() {
   if (cloudUser !== u) return; // yazım sürerken çıkış/silme yapıldı: çıkışın meta kaydı (cikis) ezilmesin
   if (targetRev) { PirilOfflineSync.ackUpTo(targetRev); PirilTelemetry.track('sync_flushed', { count: pending.length }, S.tel); }
   setMeta({ uid: u.uid, t, g: !u.isAnonymous }); cloudMsg = `Son yedek ${hhmm(t)}`; updateNetUI(); cloudUI();
+  PirilArkadas.yayinla(); // arkadaşların gördüğü özet; arkadaş ya da açık davet yoksa hiçbir şey yazmaz
 }
 // Girişte, açılışta ve "Şimdi eşitle"de: durum ekranda görünerek eşitlenir.
 async function cloudPull() {
@@ -2274,6 +2314,8 @@ async function gisCred(r) {
       } catch (e) {
         if (e.code !== 'auth/credential-already-in-use' && e.code !== 'auth/email-already-in-use') throw e;
         // Bu Google hesabı daha önce kullanılmış: anonim kayıt silinir, Google hesabına girilir; ilerlemeler birleşir (mergeState).
+        // Arkadaşlıklar uid'ye bağlı olduğundan taşınamaz: sahipsiz kalmasın diye silinir ve kullanıcıya söylenir.
+        if (await PirilArkadas.sil(an)) PirilArkadas.duyur('Google hesabına geçtin. Bu cihazdaki arkadaşlarını yeni davetle yeniden ekle.');
         goneUids.add(an.uid); await cloudPushP.catch(() => {});
         await fs.deleteDoc(fs.doc(db, 'users', an.uid)).catch(() => {});
         await au.deleteUser(an).catch(() => {});
@@ -2304,12 +2346,12 @@ function gisButton(el, text, done) {
     g.accounts.id.renderButton(el, { type: 'standard', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'filled_black' : 'outline', size: 'large', text, shape: 'pill', logo_alignment: 'center', width: Math.min(340, el.clientWidth || 340), locale: 'tr' });
   });
 }
-async function cloudSignOut() { clearTimeout(cloudTimer); cloudTimer = 0; await cloudPush().catch(() => {}); await cloud.au.signOut(cloud.auth); setMeta({ cikis: 1 }); cloudMsg = ''; }
+async function cloudSignOut() { clearTimeout(cloudTimer); cloudTimer = 0; await cloudPush().catch(() => {}); await cloud.au.signOut(cloud.auth); setMeta({ cikis: 1 }); PirilArkadas.temizle(); cloudMsg = ''; }
 // Hesap silme (Google ya da anonim): bulut kaydı ve hesap silinir; bu cihazdaki ilerleme kalır, bir daha anonim kayıt açılmaz.
 async function cloudDelete() {
   clearTimeout(cloudTimer); cloudTimer = 0; goneUids.add(cloudUser.uid); await cloudPushP.catch(() => {});
   const { au, fs, auth } = cloud, u = cloudUser;
-  await fs.deleteDoc(cloudRef()).catch(e => { goneUids.delete(u.uid); throw e; }); // belge silinemediyse yedek sürsün
+  await PirilArkadas.sil(u).then(() => fs.deleteDoc(cloudRef())).catch(e => { goneUids.delete(u.uid); throw e; }); // belge silinemediyse yedek sürsün
   try { await au.deleteUser(u); }
   catch (e) { if (e.code !== 'auth/requires-recent-login' || u.isAnonymous) throw e; await au.reauthenticateWithPopup(u, new au.GoogleAuthProvider()); await au.deleteUser(u); }
   clearTimeout(cloudTimer); cloudTimer = 0; setMeta({ cikis: 1 }); cloudMsg = u.isAnonymous ? 'Buluttaki kaydın silindi. Bu cihazdaki ilerlemen duruyor.' : 'Hesabın ve bulut yedeğin silindi. Bu cihazdaki ilerlemen duruyor.';
@@ -2348,13 +2390,25 @@ function cloudUI() {
   };
   const del = document.getElementById('cdel');
   if (del) del.onclick = async () => {
-    const msg = isGoogle(cloudUser) ? 'Hesabın ve buluttaki yedeğin kalıcı olarak silinsin mi? Bu geri alınamaz. Bu cihazdaki ilerlemen silinmez.' : 'Buluttaki kaydın (ad, lakap, ilerleme) kalıcı olarak silinsin mi? Bu cihazdaki ilerlemen silinmez.';
+    const msg = isGoogle(cloudUser) ? 'Hesabın, buluttaki yedeğin ve arkadaşların kalıcı olarak silinsin mi? Bu geri alınamaz. Bu cihazdaki ilerlemen silinmez.' : 'Buluttaki kaydın (ad, lakap, ilerleme, arkadaşlar) kalıcı olarak silinsin mi? Bu cihazdaki ilerlemen silinmez.';
     const ok = window.AkUI ? await AkUI.openSheet({ title: 'Hesabı sil', message: msg, confirmLabel: 'Hesabı sil', confirmClass: 'ak-btn--danger', cancelLabel: 'Vazgeç' }) : false;
     if (!ok) return;
     del.disabled = true;
     cloudDelete().catch(() => { cloudMsg = 'Silinemedi, bir daha dene.'; }).then(cloudUI);
   };
 }
+// Arkadaşlar (js/arkadas.js) uygulamaya buradan bağlanır.
+async function arkHesap() { // girişli kullanıcı, yoksa anonim giriş dener; olmazsa null
+  await cloudLoad(); if (!cloudUser) await anonStart();
+  for (let i = 0; i < 40 && !cloudUser && cloud.auth.currentUser; i++) await new Promise(r => setTimeout(r, 50));
+  return cloudUser;
+}
+PirilArkadas.kur({
+  S: () => S, user: () => cloudUser, uid: () => cloudUser?.uid || syncMeta().uid, cloud: () => cloud, hazir: arkHesap, gun: () => dayNum(), save: () => save(), esc: s => esc(s), escA: s => escA(s), UI: () => AkUI, buzz: n => buzz(n),
+  adres: () => /^https?:$/.test(location.protocol) && location.hostname !== 'localhost' ? location.origin + location.pathname : 'https://abfagur2020-collab.github.io/piril/', // Android uygulaması localhost'ta çalışır
+  basla: () => { const n = $('.node.next'); n && !n.disabled ? n.click() : nav('tekrar'); },
+  git: () => { window.akSwipeGo?.(2); const p = $('[data-spane=profil]'), b = document.getElementById('ark-sec'); if (p && b) p.scrollTop += b.getBoundingClientRect().top - 70; }
+});
 // Daha önce giriş yapıldıysa açılışta arka planda bağlan; internet yoksa sessizce geç.
 if (FB && syncMeta().uid) cloudLoad().catch(() => { cloudMsg = 'Buluta bağlanılamadı.'; });
 anonStart();
@@ -2385,6 +2439,7 @@ async function armReminder(ask) {
   try {
     if ((await navigator.permissions.query({ name: 'periodic-background-sync' })).state !== 'granted') return pushArm(reg);
     await reg.periodicSync.register('hatirlat', { minInterval: 3600e3 }); // tarayıcı en sık 12 saatte bir çalıştırır
+    pushSessiz(reg);
     return 'tamam';
   } catch { return pushArm(reg); }
 }
@@ -2392,6 +2447,7 @@ async function armReminder(ask) {
    abonelik Firestore'daki kullanıcı belgesine (p) yazılır; GitHub zamanlayıcısı her akşam hedefi tutmayanlara gönderir
    (.github/hatirlat/gonder.mjs). Bu yüzden Google ile giriş gerekir. */
 const VAPID = 'BKhMK4-LOyEZK-9Y0-pHLIJrYddHFeZ-dgVJR4iSBxDeZl7KrIvUQ5ltNvBeLPnUokFIC79OheKat5sNbR_cqEI';
+let pushUid = ''; // aboneliği bu oturumda yazılan hesap
 async function pushArm(reg) {
   if (!FB || !reg?.pushManager) return 'arka';
   if (!cloudUser && syncMeta().uid) await cloudLoad().catch(() => {});
@@ -2400,10 +2456,14 @@ async function pushArm(reg) {
     const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(VAPID.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) });
     await cloudPush(); // belge yoksa önce oluşsun (kurallar s, t, xp ister)
     await cloud.fs.setDoc(cloudRef(), { p: JSON.stringify(sub) }, { merge: true });
+    pushUid = cloudUser.uid;
     return 'sunucu';
   } catch { return 'hata'; }
 }
+// Android Chrome günlük hatırlatmayı kendi yapar ama arkadaş dürtmesi ve gece uyarısı yalnız sunucudan gelir: girişliyse abonelik yine de yazılır (oturumda bir kez).
+const pushSessiz = reg => reg && cloudUser && pushUid !== cloudUser.uid ? pushArm(reg).catch(() => {}) : null;
 async function pushOff() {
+  pushUid = '';
   PirilReminders.cancel().catch(() => {});
   const sub = await (await swReg())?.pushManager?.getSubscription().catch(() => null);
   await sub?.unsubscribe().catch(() => {});
@@ -2418,7 +2478,7 @@ const REM_NOTE = {
   sunucu: 'Açık. Günlük hedefini tamamlamadığın günlerde akşam 20.00 civarı sunucu bildirimi, uygulama açıkken de seçtiğin saatte hatırlatma gelir.',
   hata: 'Bildirim aboneliği kurulamadı. İnternetini kontrol edip seçimi yeniden yap.',
   capacitor: 'Açık. Seçtiğin saatte yerel hatırlatma bildirimi gelir.',
-  tamam: 'Açık. O gün hedefini tamamlamadıysan seçtiğin saatten sonra hatırlatırım; 22.00 ile 09.00 arası bildirim gelmez.'
+  tamam: 'Açık. O gün hedefini tamamlamadıysan seçtiğin saatten sonra hatırlatırım; bu hatırlatma 22.00 ile 09.00 arası gelmez.'
 };
 const pct = (a, b) => Math.min(100, Math.round(a / b * 100));
 function shuffle(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -2644,8 +2704,11 @@ function home() {
   const [hi, sub] = !S.xp ? ['Akımlı’ya hoş geldin', 'İlk derste yükten başlıyoruz.'] : x >= G ? ['Bugünkü hedef tamam', 'İstersen bir ders daha çöz.']
     : st ? ['Devam edelim', `Hedefe ${G - x} XP kaldı.`] : ['Yeniden yakalım', 'Bir derslik 3 dakikan var mı?'];
   return `<main class="scr">${netBanner(true)}<div class="stat"><span class="sk">${flame(x > 0, ign)}${st} günlük seri<span class="sr">. ${x ? 'Seri yanıyor' : 'Bugün seri yanmadı'}</span></span><span>${ICON.xp}${S.xp} XP</span><div class="goal">${bar(x, G, 'Günlük hedef')}Bugün ${x} / ${G} XP</div></div>
-  ${contCard(nx)}${pledgeCard(t)}${dxBadge('home')}${S.rpLost && S.rpDay === t ? `<section class="rp" aria-labelledby="rph">${IGNITE}<div><h2 id="rph">Serin bozuldu (${S.rpLost} gün).</h2><p>Bugün ${RP_N} ders bitirirsen geri gelsin. Onarma bir kaçırma hakkı sayılır, hak 7 gün sonra dolar.</p>${bar(S.rpN, RP_N, 'Seri onarma')}<small>${S.rpN} / ${RP_N} ders</small></div></section>` : ''}
+  ${contCard(nx)}
+  ${PirilArkadas.html.gelen()}
+  ${pledgeCard(t)}${dxBadge('home')}${S.rpLost && S.rpDay === t ? `<section class="rp" aria-labelledby="rph">${IGNITE}<div><h2 id="rph">Serin bozuldu (${S.rpLost} gün).</h2><p>Bugün ${RP_N} ders bitirirsen geri gelsin. Onarma bir kaçırma hakkı sayılır, hak 7 gün sonra dolar.</p>${bar(S.rpN, RP_N, 'Seri onarma')}<small>${S.rpN} / ${RP_N} ders</small></div></section>` : ''}
   ${questCard(t)}
+  ${PirilArkadas.html.ana()}
   <div class="hello"><button class="pt" id="pt" type="button" aria-label="Pırıl'a dokun"><span class="ph"></span>${mascot(x >= G ? 'iyi' : 'normal', theme())}<span class="tfx" aria-hidden="true">${[...Array(8)].map((_, i) => `<i style="--a:${i * 45}deg"></i>`).join('')}</span><span class="tdz" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i></span></button><div><h1 tabindex="-1">${hi}</h1><p>${sub}</p></div><p class="pb" id="pb" aria-live="polite"></p></div>
   <button type="button" class="fqbtn" id="fqbtn" aria-label="Konu ve formül ara">${line24('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')}<span>Konu ve formül ara (Buck, Zener, Faz payı…)</span></button>
   <div class="qbar" role="navigation" aria-label="Hızlı araçlar">
@@ -2718,6 +2781,7 @@ function profile() {
       : `Seri dondurma al · ${fzChk.cost} jeton`;
   return `<main class="scr">${netBanner()}<h1 tabindex="-1">Profil</h1>
   <section class="sec kme" aria-labelledby="h-kr"><div class="kmini">${avatar(pr, profLabel(pr))}</div><div class="kmt"><h2 id="h-kr">${esc(pr.ad)}</h2><p class="note">“${esc(pr.lakap)}”</p><p class="note">${esc(kostAd(pr.kost))}${pr.aks !== 'yok' ? ' · ' + esc(aksAd(pr.aks)) : ''}</p><p class="note kdolp">${dolapOzet().replace(/ XP topladıkça.*$/, '')}</p><button class="btn alt" data-go="karakter">Karakteri düzenle</button></div></section>
+  ${PirilArkadas.html.profil()}
   <section class="sec" aria-labelledby="h-ist"><h2 id="h-ist">İstatistikler</h2><dl class="tbl"><dt>Toplam XP</dt><dd>${S.xp}</dd><dt>Bugün</dt><dd id="bugun">${todayXp(S, t)} / ${S.goal} XP</dd><dt>Seri</dt><dd>${liveStreak(S, t)} gün</dd><dt>En uzun seri</dt><dd>${S.bestStreak} gün</dd>
   <dt>Kaçırma hakkı</dt><dd id="fzdd">${fzTotal ? `Var (${fzTotal}/${PirilStreak.FREEZE_MAX_TOTAL})` : `${S.refill} gün sonra`}</dd><dt>Biten ders</dt><dd>${Object.keys(S.done).length} / ${LESSONS.length}</dd></dl>
   <div class="fzbox"><button class="btn alt" id="buyfreeze"${fzChk.ok ? '' : ' disabled'}>${COIN}${fzLabel}</button><p class="note" id="fzst" aria-live="polite">Bir gün kaçırırsan serin bozulmaz. Hakkın 7 günlük seriyle dolar ya da jetonla en çok ${PirilStreak.FREEZE_MAX_TOTAL} hak stoklayabilirsin.</p></div></section>
@@ -2750,6 +2814,9 @@ function settings() {
   <p class="note">Doğru, yanlış, seri ve görev anlarında kısa sesler ve dokunsal titreşim. iPhone sessiz moddaysa ses duyulmaz.</p></section>
   <section class="sec" aria-labelledby="h-hat"><h2 id="h-hat">Hatırlatıcı</h2><label class="sel"><span>Bildirim sıklığı</span><select id="rem">${['Kapalı', 'Her gün', '2 günde bir'].map((n, i) => `<option value="${i}" ${S.rem === i ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
   <label class="sel" id="remtimewrap"${S.rem ? '' : ' hidden'}><span>Hatırlatma saati</span><input type="time" id="remtime" class="timein" value="${escA(S.remTime)}"></label>
+  <div id="remek" class="ark-ayar"${S.rem ? '' : ' hidden'}><label class="sel"><span>Arkadaş dürtmeleri</span><input type="checkbox" role="switch" class="sw" id="dd"${S.dd ? ' checked' : ''}></label>
+  <label class="sel"><span>Gece seri uyarısı</span><input type="checkbox" role="switch" class="sw" id="gece"${S.gece ? ' checked' : ''}></label>
+  <p class="note">${PirilReminders.isNative() ? 'Arkadaşın dürtünce kartı uygulamayı açınca görürsün. Gece uyarısı saat 22.00’de gelir' : 'Arkadaşın dürtünce 09.00–23.00 arasında, günde en çok 3 bildirim gelir. Gece uyarısı 21.00 ile gece yarısı arasında gelir'}: yalnız serin 2 gün ya da uzunsa ve o gün çalışmadıysan.${PirilReminders.isNative() ? '' : ' İkisi de internet ve hesap ister.'}</p></div>
   <p class="note" id="remst" aria-live="polite"></p><div class="bts"><button class="btn" id="remizin" hidden>Bildirimlere izin ver</button><button class="btn alt" id="remtest" hidden>Deneme bildirimi gönder</button></div></section>
   ${FB ? '<section class="sec" aria-labelledby="h-hs"><h2 id="h-hs">Hesap</h2><div id="hesap"></div></section>' : ''}
   <section class="sec" aria-labelledby="h-nk"><h2 id="h-nk">Uygulama nasıl kullanılır?</h2><p class="note">Akımlı’nın ne olduğunu ve nasıl çalıştığını anlatan kısa tanıtım.</p><button class="btn alt" data-go="tanitim">Tanıtımı yeniden izle</button></section>
@@ -2771,7 +2838,7 @@ function bindReminder() {
     test.hidden = !S.rem || ['sor', 'red', 'yok', 'giris'].includes(r);
   };
   sel.onchange = async () => {
-    S.rem = +sel.value;
+    S.rem = +sel.value; $('#remek').hidden = !S.rem;
     setNow(S, 'rem');
     save();
     if (!S.rem) pushOff();
@@ -3764,6 +3831,7 @@ function mountSwipeTabsV241(activeKey) {
     }
     const h = '#' + keys[curIdx];
     if (location.hash !== h) history.replaceState(null, '', h);
+    if (changed) PirilArkadas.goster(shown);
     // v2.4.2: girilen sekmedeki ilerleme çubukları her girişte %0'dan yeniden dolar
     if (changed && window.AkUI && AkUI.replayProgressBars) AkUI.replayProgressBars(track.children[curIdx]);
   }
@@ -3890,6 +3958,8 @@ function route() {
   chestLeft();
   if (repairCheck(S, dayNum())) save();
   shown = null; termClose(false); hsClose(false); gselClose(false); if (document.getElementById('szo')) szClose(); if (document.getElementById('fqo')) fqClose(false);
+  // Davet bağlantısı: kod oturumda bekler (karakter ve hoş geldin bitince sorulur), adres temizlenir ki yenileyince yinelenmesin.
+  if (h.startsWith('davet=')) { PirilArkadas.davetGeldi(h.slice(6)); history.replaceState(null, '', location.pathname + location.search); return route(); }
   if (!h && needHos()) return welcome();
   if (needTanit() && h !== 'tanitim') return tanit(0, 'eski'); // daha önce kullananlara da bir kez: uygulama nedir, nasıl kullanılır
   if (h === 'tanitim') return tanit(0, 'tekrar');
@@ -3923,7 +3993,8 @@ function route() {
   if (h === 'mulakat-sim') return openInterviewSimView();
   shown = h === 'profil' || h === 'ayarlar' ? h : h.startsWith('tekrar') ? 'tekrar' : 'ana';
   if (shown === 'ana' && pledgeTick(S, dayNum())) save(); // seri koptuysa söz biter
-  return mountSwipeTabsV241(shown);
+  mountSwipeTabsV241(shown);
+  return PirilArkadas.goster(shown, true);
   navInit(); gselAll(app);
   if (shown === 'ayarlar') {
     bindReminder(); bindBackup(); cloudUI(); $('#hedef').onchange = e => setGoal(+e.target.value);
@@ -4275,6 +4346,7 @@ function unlock() {
 UNLOCK.forEach(e => addEventListener(e, unlock, true));
 app.addEventListener('change', e => {
   if (e.target.id === 'snd') { S.snd = e.target.checked; setNow(S, 'snd'); save(); snd('dogru'); }
+  else if (e.target.id === 'dd' || e.target.id === 'gece') { S[e.target.id] = e.target.checked; setNow(S, e.target.id); save(); }
   else if (e.target.id === 'hap') { S.haptic = e.target.checked; setNow(S, 'haptic'); save(); buzz(null, 'select'); }
 });
 // Uygulama içi geçiş. Üstteki kayıt dersin geri tuşu koruması ise (history.state.g) yerine yazılır: geçmişte ölü kayıt kalmaz.
