@@ -21,6 +21,17 @@
 
   var CHANGELOG = [
     {
+      version: '2.7.0',
+      items: [
+        'Arkadaşlar: davet bağlantısı gönder, haftalık XP sıralamasını ve ortak serini gör, bugün çalışmayan arkadaşını dürt.',
+        'Gece seri uyarısı: hatırlatıcın açıksa serin bozulmadan önce haber gelir. Ayarlar’dan kapatabilirsin.',
+        'Günün Devresi: her gün herkese aynı 3 soru, tek hak. Sonucunu cevapları göstermeden paylaş.',
+        'Profilde seri takvimi: hangi günler çalıştığını ay ay gör.',
+        'Hareketler hızlandı: düğmeler basınca küçülür, sayılar yuvarlanır, XP hedefe yay çizerek uçar.',
+        'Güvenlik: bulut kuralları, bildirim sunucusu ve yedek yükleme sıkılaştırıldı.'
+      ]
+    },
+    {
       version: '2.6.0',
       items: [
         'Ana sayfada "Devam et" kartı: sıradaki dersin ünitesi ve adı, tek dokunuşla derse başla.',
