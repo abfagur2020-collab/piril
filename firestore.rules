@@ -1,20 +1,83 @@
 rules_version = '2';
-// Her kullanıcı yalnız kendi belgesini (users/{uid}) okuyup yazabilir ve silebilir.
-// Google ile ya da anonim (Firebase Anonymous Authentication) giriş yapan herkes kendi belgesine yazar.
-// Belge: { s: ilerleme JSON metni, t: yazma zamanı (ms), xp: toplam XP, ad: karakter adı, lakap: karakter lakabı,
-//          p: bildirim aboneliği JSON (boş = kapalı), ps: son hatırlatma günü (yalnız sunucu yazar) }.
+// Giriş yapan herkes (Google ya da Firebase Anonymous Authentication) yalnız kendi belgelerini yazar; tanımlı olmayan her yol kapalıdır.
+// users/{uid}: { s: ilerleme JSON metni, t: yazma zamanı (ms), xp: toplam XP, ad: karakter adı, lakap: karakter lakabı,
+//   p: bildirim aboneliği JSON (boş = kapalı), ps: son hatırlatma günü, pn: [gün, dürtme bildirimi sayısı, gece uyarısı 0/1] }.
+//   ps ve pn'yi yalnız sunucu yazar: istemci ekleyemez, değiştiremez, bütün belgeyi yazarak düşüremez.
+// pub/{uid}: arkadaşların gördüğü kart. davet/{kod}: 30 günlük davet. dost/{küçük_büyük}: arkadaşlık. durt/{gönderen_alıcı}: günde bir dürtme.
+// Saldırı denemesi: tests/kurallar-saldiri.mjs (yerel emülatör).
 service cloud.firestore {
   match /databases/{database}/documents {
+    function ben(uid) { return request.auth != null && request.auth.uid == uid; }
+    function yeni() { return request.resource.data; }
+    function metin(v, n) { return v is string && v.size() <= n; }
+    function sayi(v, az, cok) { return v is int && v >= az && v <= cok; }
+    // Cihaz saati biraz ileri olabilir: 2 gün pay.
+    function zaman(v) { return sayi(v, 0, request.time.toMillis() + 172800000); }
+    // Türkiye gün numarası (UTC+3, yaz saati yok).
+    function trGun() { return (request.time.toMillis() + 10800000) / 86400000; }
+    function cift(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+    function dostlar(a, b) { return exists(/databases/$(database)/documents/dost/$(cift(a, b))); }
+
     match /users/{uid} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['s', 't', 'xp', 'ad', 'lakap', 'p', 'ps'])
-        && (!('p' in request.resource.data) || (request.resource.data.p is string && request.resource.data.p.size() < 4000))
-        && (!('ps' in request.resource.data) || request.resource.data.ps == resource.data.ps)
-        && (!('ad' in request.resource.data) || (request.resource.data.ad is string && request.resource.data.ad.size() <= 20))
-        && (!('lakap' in request.resource.data) || (request.resource.data.lakap is string && request.resource.data.lakap.size() <= 16))
-        && request.resource.data.s is string && request.resource.data.s.size() < 200000
-        && request.resource.data.t is int && request.resource.data.xp is int;
+      allow read, delete: if ben(uid);
+      allow create: if ben(uid) && kayit() && !yeni().keys().hasAny(['ps', 'pn']);
+      allow update: if ben(uid) && kayit() && !yeni().diff(resource.data).affectedKeys().hasAny(['ps', 'pn']);
+      function kayit() {
+        return yeni().keys().hasOnly(['s', 't', 'xp', 'ad', 'lakap', 'p', 'ps', 'pn'])
+          && (!('p' in yeni()) || (yeni().p is string && yeni().p.size() < 4000))
+          && (!('ad' in yeni()) || metin(yeni().ad, 20))
+          && (!('lakap' in yeni()) || metin(yeni().lakap, 16))
+          && yeni().s is string && yeni().s.size() < 200000
+          && zaman(yeni().t) && yeni().xp is int && yeni().xp >= 0;
+      }
+    }
+
+    match /pub/{uid} {
+      allow get: if ben(uid) || (request.auth != null && dostlar(request.auth.uid, uid));
+      allow delete: if ben(uid);
+      allow create, update: if ben(uid)
+        && yeni().keys().hasOnly(['ad', 'lakap', 'seri', 'gun', 'mask', 'hafta', 'hx', 't'])
+        && metin(yeni().ad, 20) && metin(yeni().lakap, 16)
+        && sayi(yeni().seri, 0, 5000) && sayi(yeni().gun, -1, trGun() + 1) && sayi(yeni().mask, 0, 1073741823)
+        && sayi(yeni().hafta, -1, (trGun() + 4) / 7) && sayi(yeni().hx, 0, 20000) && zaman(yeni().t);
+    }
+
+    match /davet/{kod} {
+      allow get: if request.auth != null;
+      allow create: if kod.matches('^[A-HJ-NP-Z2-9]{10}$') && ben(yeni().uid)
+        && yeni().keys().hasOnly(['uid', 'ad', 't']) && metin(yeni().ad, 20) && yeni().t == request.time;
+      allow delete: if ben(resource.data.uid);
+    }
+
+    match /dost/{id} {
+      allow get, list: if request.auth != null && request.auth.uid in resource.data.u;
+      allow delete: if request.auth != null && request.auth.uid in resource.data.u;
+      // Kodu karşı taraf vermiş olmalı: kodun sahibi u'daki öteki kişidir.
+      allow create: if request.auth != null && yeni().keys().hasOnly(['u', 'kod', 't'])
+        && yeni().u is list && yeni().u.size() == 2 && request.auth.uid in yeni().u
+        && yeni().u[0] < yeni().u[1] && id == yeni().u[0] + '_' + yeni().u[1]
+        && yeni().t == request.time
+        && yeni().kod is string && yeni().kod.matches('^[A-HJ-NP-Z2-9]{10}$')
+        && davetGecerli(get(/databases/$(database)/documents/davet/$(yeni().kod)).data);
+      function davetGecerli(d) {
+        return d.uid != request.auth.uid && d.uid in yeni().u && d.t > request.time - duration.value(30, 'd');
+      }
+    }
+
+    match /durt/{id} {
+      // Sorguda çalışsın diye == ile yazılır ('in [f, k]' listelemeyi reddeder).
+      allow get, list: if ben(resource.data.f) || ben(resource.data.k);
+      allow create: if durtme();
+      allow update: if durtme() && yeni().gun > resource.data.gun;
+      // Arkadaşken silinemez: silip aynı gün yeniden dürtme olmasın.
+      allow delete: if (ben(resource.data.f) || ben(resource.data.k))
+        && !dostlar(resource.data.f, resource.data.k);
+      function durtme() {
+        return ben(yeni().f) && yeni().keys().hasOnly(['f', 'k', 'gun', 'm', 'gon'])
+          && yeni().k is string && id == yeni().f + '_' + yeni().k
+          && yeni().gun == trGun() && sayi(yeni().m, 0, 4) && yeni().gon == false
+          && dostlar(yeni().f, yeni().k);
+      }
     }
   }
 }

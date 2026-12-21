@@ -235,7 +235,7 @@ try {
 
   // 7. Sunucu hatırlatması (gonder.mjs) kayıttaki hedefi kullanır
   {
-    const now = new Date('2026-11-26T16:47:00Z'), { today } = trNow(now), sub = JSON.stringify({ endpoint: 'https://push.example/1', keys: { p256dh: 'a', auth: 'b' } }), sent = [];
+    const now = new Date('2026-11-26T16:47:00Z'), { today } = trNow(now), sub = JSON.stringify({ endpoint: 'https://fcm.googleapis.com/fcm/send/1', keys: { p256dh: 'a', auth: 'b' } }), sent = [];
     const s = o => JSON.stringify({ rem: 1, day: today, dayXp: 40, last: today, streak: 1, freeze: true, box: {}, ...o });
     const out = await run({ docs: [{ id: 'a', s: s({ goal: 60 }), p: sub }, { id: 'b', s: s({}), p: sub }, { id: 'c', s: s({ goal: 999 }), p: sub }, { id: 'd', s: s({ goal: 20, dayXp: 12 }), p: sub }],
       now, rnd: () => 0, send: async (x, pl) => sent.push(JSON.parse(pl).body), update: async () => {} });

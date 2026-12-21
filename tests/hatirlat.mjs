@@ -5,7 +5,7 @@ import { run, trNow, GOAL } from '../.github/hatirlat/gonder.mjs';
 const now = new Date('2026-11-26T16:47:00Z'), { today, hour } = trNow(now);
 assert.equal(hour, 19, 'Türkiye saati 19');
 const st = o => JSON.stringify({ rem: 1, day: today, dayXp: 0, last: today - 1, streak: 5, freeze: true, box: {}, ...o });
-const sub = JSON.stringify({ endpoint: 'https://push.example/1', keys: { p256dh: 'a', auth: 'b' } });
+const sub = JSON.stringify({ endpoint: 'https://fcm.googleapis.com/fcm/send/1', keys: { p256dh: 'a', auth: 'b' } });
 const docs = [
   { id: 'seri', s: st({ day: today - 1, dayXp: 40 }), p: sub },            // dün çalıştı, bugün yok: seri uyarısı
   { id: 'tamam', s: st({ dayXp: GOAL, last: today }), p: sub },            // hedef tamam: gönderme

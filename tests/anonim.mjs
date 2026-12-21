@@ -180,7 +180,7 @@ try {
   }
 
   // 14. Kural dosyası uygulamanın yazdığı alanlarla ve sınırlarla uyumlu
-  ok(/hasOnly\(\['s', 't', 'xp', 'ad', 'lakap', 'p', 'ps'\]\)/.test(rules) && /ad\.size\(\) <= 20/.test(rules) && /lakap\.size\(\) <= 16/.test(rules), 'firestore.rules: ad (≤20) ve lakap (≤16) alanları izinli');
+  ok(/hasOnly\(\['s', 't', 'xp', 'ad', 'lakap', 'p', 'ps', 'pn'\]\)/.test(rules) && /metin\(yeni\(\)\.ad, 20\)/.test(rules) && /metin\(yeni\(\)\.lakap, 16\)/.test(rules), 'firestore.rules: ad (≤20) ve lakap (≤16) alanları izinli');
 } catch (e) { fail++; console.log('BAŞARISIZ:', e.message); }
 ok(!errs.length, 'konsol hatası yok' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
 await browser.close();

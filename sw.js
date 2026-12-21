@@ -120,12 +120,22 @@ self.addEventListener('sync', e => {
     for (const w of ws) w.postMessage({ type: 'AKIMLI_SYNC_REQUEST' });
   }));
 });
-// Sunucudan gelen hatırlatma (iPhone ve bilgisayar): her push bir bildirim göstermek zorunda (userVisibleOnly).
+// Sunucudan gelen bildirim (hatırlatma, dürtme, gece uyarısı): her push bir bildirim göstermek zorunda (userVisibleOnly).
 self.addEventListener('push', e => {
-  let d = {}; try { d = e.data.json(); } catch {}
-  e.waitUntil(self.registration.showNotification(d.title || 'Akımlı', { body: d.body || 'Bugünkü dersin seni bekliyor.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'hatirlat' }));
+  let d; try { d = e.data.json(); } catch {}
+  d = d || {};
+  const tag = d.tag === 'durt' || d.tag === 'gece' ? d.tag : 'hatirlat';
+  const goster = self.registration.showNotification(d.title || 'Akımlı', { body: d.body || 'Bugünkü dersin seni bekliyor.', icon: 'icon-192.png', badge: 'icon-192.png', tag, data: { url: d.url } });
+  // Günlük hatırlatma sunucudan geldiyse remind() aynı gün ikincisini göstermesin.
+  const now = new Date(), kaydet = tag === 'hatirlat' && caches.open('akimli-durum').then(c => c.put('gonderildi', new Response(String(Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5))))).catch(() => {});
+  e.waitUntil(Promise.all([goster, kaydet]));
 });
+// Yalnız uygulamanın kendi adresi açılır; yükteki başka adres yok sayılır. Açık pencere varsa süren ders bozulmasın diye yalnız öne gelir.
+function guvenliAdres(url) {
+  const kok = self.registration.scope;
+  try { const u = new URL(url || './', kok).href; return u.startsWith(kok) ? u : kok; } catch { return kok; }
+}
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  e.waitUntil(clients.matchAll({ type: 'window' }).then(w => w.length ? w[0].focus() : clients.openWindow('./')));
+  e.waitUntil(clients.matchAll({ type: 'window' }).then(w => w.length ? w[0].focus() : clients.openWindow(guvenliAdres(e.notification.data?.url))));
 });
