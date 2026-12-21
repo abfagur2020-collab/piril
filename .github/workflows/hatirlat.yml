@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-      - run: npm install --prefix .github --ignore-scripts --no-save --no-package-lock --no-audit --no-fund firebase-admin@13.0.2 web-push@3.6.7
+      - run: npm install --prefix .github --ignore-scripts --no-save --no-package-lock --no-audit --no-fund firebase-admin@14.7.0 web-push@3.6.7
       - run: node .github/hatirlat/gonder.mjs
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}

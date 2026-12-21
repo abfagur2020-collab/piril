@@ -13,11 +13,11 @@ const st = o => JSON.stringify({ rem: 1, day: today - 1, dayXp: 0, last: today -
 function dunya(v, hata = {}) {
   const giden = [], okunan = [];
   const oku = async y => { okunan.push(y); if (y.split('/').length !== 2) throw new Error('yol'); return v[y] || null; };
-  const yaz = async (y, f) => { if (!v[y] || hata.yaz === y) throw new Error('NOT_FOUND'); Object.assign(v[y], f); };
+  const yaz = async (y, f) => { if (y.startsWith('sunucu/')) { v[y] = f; return; } if (!v[y] || hata.yaz === y) throw new Error('NOT_FOUND'); Object.assign(v[y], f); };
   const send = async (s, pl, ttl) => { const id = s.endpoint.split('/').pop(); if (hata[id]) return hata[id](); giden.push([id, JSON.parse(pl), ttl]); };
-  const kol = (k, f = () => true) => ({ where: (a, op, d) => kol(k, x => f(x) && (op === '==' ? x[a] === d : op === '>' ? x[a] > d : x[a].includes(d))), limit: () => kol(k, f),
+  const kol = (k, f = () => true) => ({ where: (a, op, d) => kol(k, x => f(x) && (op === '==' ? x[a] === d : op === '>' ? x[a] > d : op === '<' ? x[a] < d : x[a].includes(d))), limit: () => kol(k, f),
     get: async () => ({ docs: Object.entries(v).filter(([y, x]) => y.startsWith(k + '/') && f(x)).map(([y, x]) => ({ id: y.split('/')[1], data: () => x })) }) });
-  const db = { doc: y => ({ get: async () => ({ data: () => v[y] }), update: f => yaz(y, f) }), collection: k => { okunan.push(k); return kol(k); } };
+  const db = { doc: y => ({ get: async () => ({ data: () => v[y] }), update: async f => { if (!v[y]) throw new Error('NOT_FOUND'); Object.assign(v[y], f); }, set: async f => { v[y] = f; }, delete: async () => { delete v[y]; } }), collection: k => { okunan.push(k); return kol(k); } };
   return { v, giden, okunan, oku, yaz, send, db, metin: () => giden.map(x => x[0] + ': ' + x[1].body) };
 }
 
@@ -46,6 +46,7 @@ ok('ad: yön/görünmez/satır karakteri yok, en çok 20');
 { const m = createRequire(import.meta.url)('../js/arkadas.js').MESAJ; if (m) { assert.deepEqual([...m], MESAJ); ok('mesaj listesi istemciyle aynı'); } else console.log('ATLANDI mesaj listesi karşılaştırması: js/arkadas.js henüz MESAJ vermiyor'); }
 const D = (f, k, o) => ({ ['durt/' + f + '_' + k]: { f, k, gun: today, m: 0, gon: false, ...o } }), F = (a, b) => ({ ['dost/' + [a, b].sort().join('_')]: { u: [a, b].sort() } });
 const U = (id, o, x) => ({ ['users/' + id]: { s: st(o), p: p(id), ...x } }), A = (id, o) => ({ ['pub/' + id]: { ad: id, gun: today, mask: 1, ...o } });
+const N = (durt, gece) => ({ gun: today, durt, gece });
 const durtler = w => Object.entries(w.v).filter(([y]) => y.startsWith('durt/')).map(([y, x]) => ({ ...x, id: y.slice(5) }));
 const dene = (w, now = saat(14)) => durtme({ durt: durtler(w), now, bekle: 50, ...w });
 {
@@ -53,7 +54,7 @@ const dene = (w, now = saat(14)) => durtme({ durt: durtler(w), now, bekle: 50, .
   const out = await dene(w);
   assert.deepEqual(w.metin(), ['ali: Ayşe seni dürttü: Hadi bugünü de yap!', 'can: Ayşe ve 2 arkadaşın seni dürttü. Hadi bugünü de yap!']);
   assert.equal(w.giden[0][1].tag, 'durt'); assert.equal(out.sent, 2);
-  assert.deepEqual(w.v['users/ali'].pn, [today, 1, 0]); assert.ok(durtler(w).every(d => d.gon));
+  assert.deepEqual(w.v['sunucu/ali'], N(1, 0)); assert.ok(!('pn' in w.v['users/ali']), 'users belgesine sayaç yazılmaz'); assert.ok(durtler(w).every(d => d.gon));
   await dene(w); assert.equal(w.giden.length, 2); ok('dürtme: tek ve toplu metin, ikinci çalışmada tekrar yok');
 }
 {
@@ -64,12 +65,12 @@ const dene = (w, now = saat(14)) => durtme({ durt: durtler(w), now, bekle: 50, .
   assert.equal((await bir(U('ali', {}, { p: '' })))[0], 0, 'abonelik yok'); assert.equal((await bir({}))[0], 0, 'hesap yok');
   assert.equal((await bir(U('ali'), undefined, {}))[0], 0, 'arkadaşlık bitmiş');
   assert.equal((await bir(U('ali'), D('Ayşe', 'ali', { gun: today - 1 })))[0], 0, 'dünkü dürtme');
-  assert.equal((await bir(U('ali', {}, { pn: [today, 3, 0] })))[0], 0, 'günde en çok 3');
-  { const [n, w] = await bir(U('ali', {}, { pn: [today - 1, 3, 1] })); assert.equal(n, 1); assert.deepEqual(w.v['users/ali'].pn, [today, 1, 0], 'yeni gün sayacı sıfırlar'); }
+  assert.equal((await bir({ ...U('ali'), 'sunucu/ali': N(3, 0) }))[0], 0, 'günde en çok 3');
+  { const [n, w] = await bir({ ...U('ali'), 'sunucu/ali': { ...N(3, 1), gun: today - 1 } }); assert.equal(n, 1); assert.deepEqual(w.v['sunucu/ali'], N(1, 0), 'yeni gün sayacı sıfırlar'); }
   assert.equal((await bir(U('ali'), undefined, undefined, saat(8)))[0], 0, '08.37'); assert.equal((await bir(U('ali'), undefined, undefined, saat(24)))[0], 0, '00.37');
   assert.equal((await bir(U('ali'), undefined, undefined, saat(23)))[0], 1, '23.37'); assert.equal((await bir(U('ali', { rem: 0 })))[0], 1, 'günlük hatırlatma kapalıyken de');
   { const [, w] = await bir(U('ali'), D('Ayşe', 'ali', { m: 99 })); assert.ok(w.metin()[0].endsWith(MESAJ[0]), 'bilinmeyen mesaj numarası'); }
-  { const [, w] = await bir(U('ali'), undefined, undefined, undefined, { ali: () => { throw { statusCode: 503 }; } }); assert.equal(w.v['durt/Ayşe_ali'].gon, false); assert.equal(w.v['users/ali'].pn, undefined); }
+  { const [, w] = await bir(U('ali'), undefined, undefined, undefined, { ali: () => { throw { statusCode: 503 }; } }); assert.equal(w.v['durt/Ayşe_ali'].gon, false); assert.equal(w.v['sunucu/ali'], undefined); }
   { const [, w, o] = await bir(U('ali'), undefined, undefined, undefined, { ali: () => { throw { statusCode: 410 }; } }); assert.equal(w.v['users/ali'].p, ''); assert.equal(o.gone, 1); }
   { const [n, w] = await bir({ ...U('ali'), ...U('kotu', {}, { s: 'null' }), 'durt/a': { f: 'x', k: 'y/z/q', gun: today, gon: false } }, { ...D('Ayşe', 'kotu'), ...D('x', 'y/z'), ...D('Ayşe', 'ali') }); assert.equal(n, 1, 'bozuk dürtme'); assert.equal(w.giden[0][0], 'ali'); }
   ok('dürtme: dd, etkinlik, dostluk, gün, günde 3, saat, geçici hata, 410, bozuk kayıt');
@@ -79,13 +80,14 @@ const dene = (w, now = saat(14)) => durtme({ durt: durtler(w), now, bekle: 50, .
 {
   const G = async (kisi, o = {}, h = 22, ekle = {}) => { const w = dunya({ ...U('ali', kisi, o), ...ekle }); const docs = [{ id: 'ali', ...w.v['users/ali'] }];
     await gece({ docs, now: saat(h), dostlar: async () => Object.keys(ekle).filter(y => y.startsWith('pub/')).map(y => y.slice(4)), ...w }); return [w.giden[0]?.[1].body, w]; };
-  const [b, w] = await G({}); assert.equal(b, '12 günlük serin gece yarısı bitiyor. Tek kısa ders yeter.'); assert.deepEqual(w.v['users/ali'].pn, [today, 0, 1]); assert.equal(w.giden[0][2], 82 * 60 + 60, 'gece yarısından sonra teslim edilmez');
+  const [b, w] = await G({}); assert.equal(b, '12 günlük serin gece yarısı bitiyor. Tek kısa ders yeter.'); assert.deepEqual(w.v['sunucu/ali'], N(0, 1)); assert.equal(w.giden[0][2], 82 * 60 + 60, 'gece yarısından sonra teslim edilmez');
   assert.equal((await G({}, {}, 22, { ...A('Bora', { gun: today - 1 }), ...A('Ece', { mask: 2 }), ...A('Ayşe') }))[0], 'Ayşe bugünü tamamladı. 12 günlük serin gece yarısı bitiyor.');
   assert.equal((await G({ freeze: true }))[0], 'Bugün boş geçerse 12 günlük serin dondurma hakkını harcar. Tek kısa ders yeter.');
   assert.equal((await G({ freeze: true, last: today - 2 }))[0], '12 günlük serin gece yarısı bitiyor. Tek kısa ders yeter.');
   for (const [k, o, h, ad] of [[{ rem: 0 }, , , 'rem kapalı'], [{ gece: false }, , , 'gece kapalı'], [{ last: today }, , , 'etkin'], [{ ak: [today] }, , , 'etkin (ak)'], [{ streak: 1 }, , , 'seri 1'], [{ last: today - 2 }, , , 'seri bitmiş'], [{ last: -1 }, , , 'hiç başlamamış'],
-    [{ streak: 'x<b>' }, , , 'metin seri'], [{}, { pn: [today, 0, 1] }, , 'bugün gitti'], [{}, , 20, 'saat 20'], [{}, , 24, 'gece yarısından sonra'], [{}, { s: 'null' }, , 'bozuk s']]) assert.equal((await G(k, o, h))[0], undefined, ad);
-  assert.ok((await G({}, { pn: [today, 2, 0] }))[1].v['users/ali'].pn.join() === `${today},2,1`, 'dürtme sayacı korunur');
+    [{ streak: 'x<b>' }, , , 'metin seri'], [{}, , 20, 'saat 20'], [{}, , 24, 'gece yarısından sonra'], [{}, { s: 'null' }, , 'bozuk s']]) assert.equal((await G(k, o, h))[0], undefined, ad);
+  assert.equal((await G({}, {}, 22, { 'sunucu/ali': N(0, 1) }))[0], undefined, 'bugün gitti');
+  assert.deepEqual((await G({}, {}, 22, { 'sunucu/ali': N(2, 0) }))[1].v['sunucu/ali'], N(2, 1), 'dürtme sayacı korunur');
   ok('gece uyarısı: metinler, dondurma hakkı, günde bir, koşullar');
 }
 
@@ -97,6 +99,12 @@ const dene = (w, now = saat(14)) => durtme({ durt: durtler(w), now, bekle: 50, .
   w = kur(); for (const h of [19, 20, 21, 22, 23, 24]) await calis(w, h);
   assert.deepEqual(w.giden.map(x => x[0] + ' ' + x[1].tag), ['ali durt', 'can hatirlat', 'ali hatirlat', 'can gece', 'ali gece'], 'gün boyu her tür bir kez, aynı anda iki bildirim yok');
   w = kur(); assert.equal(await saatlik({ db: { ...w.db, collection: k => { if (k === 'durt') throw new Error('kota'); return w.db.collection(k); } }, send: w.send, now: aksam, log: () => {} }), 1); assert.equal(w.giden.length, 2, 'dürtme adımı düşse de hatırlatma gider');
+  // Günlük hatırlatmayı kendisi yapan telefon (yerel): sunucudan ikincisi gitmez, dürtme ve gece uyarısı gider
+  w = kur(); for (const id of ['ali', 'can']) w.v['users/' + id].p = JSON.stringify({ ...JSON.parse(p(id)), yerel: 1 });
+  for (const h of [19, 20, 21, 22]) await calis(w, h); assert.deepEqual(w.giden.map(x => x[0] + ' ' + x[1].tag).sort(), ['ali durt', 'ali gece', 'can gece'], 'yerel abonelik');
+  w = kur(); w.v['sunucu/eski'] = { ...N(1, 1), gun: today - 1 }; w.v['sunucu/ali'] = N(1, 0); await calis(w, 14); assert.deepEqual(Object.keys(w.v).filter(y => y.startsWith('sunucu/')), ['sunucu/ali'], 'dünkü sayaç silinir, bugünkü durur');
+  // Kalıcı hatalı tek abonelik her saat kırmızı yapmaz; çok hata ve hiç gönderim yoksa yapar
+  { const n = async k => { const w = dunya(Object.assign({}, ...Array.from({ length: k }, (_, i) => U('u' + i)))); return saatlik({ db: w.db, send: async () => { throw { statusCode: 403 }; }, now: aksam, log: () => {} }); }; assert.deepEqual([await n(1), await n(5)], [0, 1], 'çıkış kodu'); }
   ok('saatlik: tarama saatleri, tekrar yok, gece yarısından sonra hiçbir şey, adımlar bağımsız');
 }
 

@@ -68,7 +68,7 @@ Konsolda elle iş yoktur: `firestore.rules` main'e gelince `kurulum.yml` kuralla
 - `pub` yalnız arkadaşı ya da geçerli daveti olan kullanıcı için yazılır, değişmediyse yeniden yazılmaz, ikisi de kalmayınca silinir.
 - Kullanıcı kendi kodlarını `users/{uid}.s` içindeki `dk` alanında tutar (davetler listelenemez); silme ve yenileme bunları kullanır.
 - Birini çıkarmak eski kodu da siler: çıkarılan kişi aynı bağlantıyla geri giremez.
-- Sunucunun yazdığı alanlar (istemci değiştiremez): `users.ps` son günlük hatırlatma günü; `users.pn` = `[gün, o gün giden dürtme bildirimi, gece uyarısı 0/1]`;
+- Sunucunun yazdığı alanlar (istemci değiştiremez): `users.ps` son günlük hatırlatma günü; `sunucu/{uid}` = `{ gun, durt, gece }` o gün giden dürtme sayısı ve gece uyarısı (kurallarda tanımsız, istemciye kapalı; ertesi gün silinir);
   `durt.gon` = sunucu bu dürtmeyi ele aldı (bildirim gitti ya da gerekmedi; "bildirildi" anlamına gelmez).
 - Dürtme bildirimi: saatlik iş, bugünün `gon == false` belgelerini TR 09–23 arasında, günde en çok 3 bildirim olarak gönderir. Alıcının
   Hatırlatıcı'sı ve "Arkadaş dürtmeleri" anahtarı açık olmalı; değilse dürtmeyi uygulamayı açınca ana ekrandaki kartta görür.

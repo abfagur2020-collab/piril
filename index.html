@@ -1654,11 +1654,11 @@ function parseState(raw, validIds, today = dayNum()) {
   s.tel = PirilTelemetry.normalizeSummary(p.tel);
   s.prof = profFix(s.prof);
   // Eski kayıtta ak yok: süren seri günleri etkin sayılır (kaçırma hakkıyla geçen gün bilinemez).
-  s.ak = Array.isArray(p.ak) ? akFix(p.ak.filter(d => int(d, 0, today)))
+  s.ak = Array.isArray(p.ak) ? akFix(p.ak.filter(d => int(d, 0, today + 1)))
     : int(s.last, 0, today) && int(s.streak, 1, 1e5) ? Array.from({ length: Math.min(s.streak, AK_N) }, (_, i) => s.last - i).reverse().filter(d => d >= 0) : [];
-  if (!(s.hf.length === 2 && int(s.hf[0], 0, haftaNo(today)) && int(s.hf[1], 0, 1e6))) s.hf = [-1, 0];
+  if (!(s.hf.length === 2 && int(s.hf[0], 0, haftaNo(today + 1)) && int(s.hf[1], 0, 1e6))) s.hf = [-1, 0];
   if (!(s.gd.length === 3 && int(s.gd[0], 0, today + 1) && typeof s.gd[1] === 'string' && /^[01]{0,3}$/.test(s.gd[1]) && int(s.gd[2], 0, 1e5))) s.gd = [-1, '', 0];
-  // gd en çok yarın olabilir: batıya yolculukta gün geri gelir, devre yeniden oynanmaz ve toplam silinmez (gdGun).
+  // ak, hf ve gd en çok yarın olabilir: batıya yolculukta gün geri gelir; gün ve haftalık XP silinmez, devre yeniden oynanmaz (gdGun).
   s.dk = s.dk.filter(x => Array.isArray(x) && x.length === 2 && x[0] === PirilArkadas.kodCoz(x[0]) && x[0] && int(x[1], 0, 9e15)).slice(-10);
   // Eski kayıtta acik yok: o ana dek açılanlar duyurulmuş sayılır (güncellemeden sonra bildirim yağmuru olmasın). En çok XP kadar.
   s.acik = typeof p.acik === 'number' && Number.isInteger(s.acik) && s.acik >= 0 ? Math.min(s.acik, s.xp) : s.xp;
@@ -1696,7 +1696,7 @@ function addXp(s, n, today) {
   touchStreak(s, today);
   if (s.day !== today) { s.day = today; s.dayXp = 0; }
   if (s.ak.at(-1) !== today) s.ak = akFix([...s.ak, today]);
-  const h = haftaNo(today); s.hf = [h, (s.hf[0] === h ? s.hf[1] : 0) + n];
+  const h = Math.max(haftaNo(today), s.hf[0]); s.hf = [h, (s.hf[0] === h ? s.hf[1] : 0) + n];
   s.dayXp += n; s.xp += n; goalTick(s, today);
 }
 // Günlük hedef günde bir kez sayılır; hedef gün içinde değişirse de (düşürülünce hemen, yükseltilince ikinci kez değil).
@@ -2308,7 +2308,7 @@ async function cloudInit() {
   cloud = { au, fs, auth, db: fs.getFirestore(a) };
   await new Promise(res => au.onAuthStateChanged(auth, u => {
     const was = cloudUser?.uid; cloudUser = u; res();
-    if (u && u.uid !== was) cloudPull().then(() => (PirilArkadas.yukle(true), S.rem && self.Notification?.permission === 'granted' && swReg().then(pushSessiz))).catch(() => {});
+    if (u && u.uid !== was) cloudPull().then(() => (PirilArkadas.yukle(true), PirilArkadas.davetYine(), S.rem && self.Notification?.permission === 'granted' && swReg().then(pushSessiz))).catch(() => {});
     cloudUI();
   }));
   return cloud;
@@ -2345,17 +2345,19 @@ async function cloudPush1() {
   setMeta({ uid: u.uid, t, g: !u.isAnonymous }); cloudMsg = `Son yedek ${hhmm(t)}`; updateNetUI(); cloudUI();
   PirilArkadas.yayinla(); // arkadaşların gördüğü özet; arkadaş ya da açık davet yoksa hiçbir şey yazmaz
 }
+// Kurallar 2 günden ileri saatli kaydı reddeder: internet suçlanmasın.
+const cloudHata = (e, m) => e?.code === 'permission-denied' ? 'Yedek reddedildi. Cihazının tarih ve saatini kontrol et.' : m;
 // Girişte, açılışta ve "Şimdi eşitle"de: durum ekranda görünerek eşitlenir.
 async function cloudPull() {
   cloudBusy = true; cloudMsg = 'Eşitleniyor…'; cloudUI();
-  try { await cloudPush(); } catch { cloudMsg = 'Bulutla eşitlenemedi. İnternet gelince yeniden denenecek.'; }
+  try { await cloudPush(); } catch (e) { cloudMsg = cloudHata(e, 'Bulutla eşitlenemedi. İnternet gelince yeniden denenecek.'); }
   cloudBusy = false; updateNetUI(); cloudUI();
 }
 // save() her kayıtta çağırır; arka arkaya cevaplar tek yazmada toplanır.
 function cloudQueue() {
   if (!cloudUser) return;
   clearTimeout(cloudTimer);
-  cloudTimer = setTimeout(() => (cloudTimer = 0, cloudPush()).catch(() => { cloudMsg = 'Yedeklenemedi, internet gelince denenecek.'; updateNetUI(); cloudUI(); }), 3000);
+  cloudTimer = setTimeout(() => (cloudTimer = 0, cloudPush()).catch(e => { cloudMsg = cloudHata(e, 'Yedeklenemedi, internet gelince denenecek.'); updateNetUI(); cloudUI(); }), 3000);
 }
 addEventListener('visibilitychange', () => { if (document.hidden && cloudTimer && cloudUser) { clearTimeout(cloudTimer); cloudTimer = 0; cloudPush().catch(() => {}); } });
 addEventListener('online', () => { updateNetUI(); cloudUser ? cloudPull() : anonStart(); });
@@ -2419,7 +2421,7 @@ function gisButton(el, text, done) {
     g.accounts.id.renderButton(el, { type: 'standard', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'filled_black' : 'outline', size: 'large', text, shape: 'pill', logo_alignment: 'center', width: Math.min(340, el.clientWidth || 340), locale: 'tr' });
   });
 }
-async function cloudSignOut() { clearTimeout(cloudTimer); cloudTimer = 0; await cloudPush().catch(() => {}); await cloud.au.signOut(cloud.auth); setMeta({ cikis: 1 }); PirilArkadas.temizle(); cloudMsg = ''; }
+async function cloudSignOut() { clearTimeout(cloudTimer); cloudTimer = 0; await cloudPush().catch(() => {}); await pushBirak(); await cloud.au.signOut(cloud.auth); setMeta({ cikis: 1 }); PirilArkadas.temizle(); cloudMsg = ''; }
 // Hesap silme (Google ya da anonim): bulut kaydı ve hesap silinir; bu cihazdaki ilerleme kalır, bir daha anonim kayıt açılmaz.
 async function cloudDelete() {
   clearTimeout(cloudTimer); cloudTimer = 0; goneUids.add(cloudUser.uid); await cloudPushP.catch(() => {});
@@ -2521,20 +2523,36 @@ async function armReminder(ask) {
    (.github/hatirlat/gonder.mjs). Bu yüzden Google ile giriş gerekir. */
 const VAPID = 'BKhMK4-LOyEZK-9Y0-pHLIJrYddHFeZ-dgVJR4iSBxDeZl7KrIvUQ5ltNvBeLPnUokFIC79OheKat5sNbR_cqEI';
 let pushUid = ''; // aboneliği bu oturumda yazılan hesap
-async function pushArm(reg) {
+async function pushArm(reg, sessiz) {
   if (!FB || !reg?.pushManager) return 'arka';
   if (!cloudUser && syncMeta().uid) await cloudLoad().catch(() => {});
   if (!cloudUser) return 'giris';
   try {
     const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(VAPID.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) });
     await cloudPush(); // belge yoksa önce oluşsun (kurallar s, t, xp ister)
-    await cloud.fs.setDoc(cloudRef(), { p: JSON.stringify(sub) }, { merge: true });
+    // yerel: günlük hatırlatmayı telefon kendisi yapıyor; sunucu (gonder.mjs run) ikincisini göndermez, dürtme ve gece uyarısı gider.
+    const yerel = !!sessiz && !!(await reg.periodicSync?.getTags().catch(() => []))?.includes('hatirlat'), o = sub.toJSON();
+    if (yerel) { // hesabın sunucudan hatırlatılan başka cihazı varsa (iPhone, bilgisayar) onun aboneliği ezilmez
+      const eski = await pushKayit();
+      if (eski?.endpoint && eski.endpoint !== o.endpoint && !eski.yerel) { pushUid = cloudUser.uid; return 'tamam'; }
+    }
+    await cloud.fs.setDoc(cloudRef(), { p: JSON.stringify(yerel ? { ...o, yerel: 1 } : o) }, { merge: true });
     pushUid = cloudUser.uid;
     return 'sunucu';
   } catch { return 'hata'; }
 }
 // Android Chrome günlük hatırlatmayı kendi yapar ama arkadaş dürtmesi ve gece uyarısı yalnız sunucudan gelir: girişliyse abonelik yine de yazılır (oturumda bir kez).
-const pushSessiz = reg => reg && cloudUser && pushUid !== cloudUser.uid ? pushArm(reg).catch(() => {}) : null;
+const pushSessiz = reg => reg && cloudUser && pushUid !== cloudUser.uid ? pushArm(reg, true).catch(() => {}) : null;
+const pushKayit = async () => { try { return JSON.parse((await cloud.fs.getDoc(cloudRef())).data().p); } catch { return null; } }; // hesapta yazılı abonelik
+// Çıkışta bu cihaz hesabın bildirimlerini almayı bırakır; kayıtlı abonelik başka cihazınsa dokunulmaz. Yanıt gelmezse çıkış beklemez.
+async function pushBirak() {
+  pushUid = '';
+  if (!S.rem || !cloudUser || !navigator.onLine || self.Notification?.permission !== 'granted') return;
+  await Promise.race([new Promise(r => setTimeout(r, 4000)), (async () => {
+    const sub = await (await swReg())?.pushManager?.getSubscription();
+    if (sub && (await pushKayit())?.endpoint === sub.toJSON().endpoint) await cloud.fs.setDoc(cloudRef(), { p: '' }, { merge: true });
+  })().catch(() => {})]);
+}
 async function pushOff() {
   pushUid = '';
   PirilReminders.cancel().catch(() => {});
@@ -2938,7 +2956,7 @@ function bindReminder() {
 function bindBackup() {
   const st = $('#yst'), inp = $('#yfile'), note = (t, err) => { st.textContent = t; st.classList.toggle('err', err); };
   $('#ydown').onclick = async () => {
-    const name = `akimli-yedek-${new Date(dayNum() * 864e5).toISOString().slice(0, 10)}.json`, file = new File([JSON.stringify(S)], name, { type: 'application/json' });
+    const name = `akimli-yedek-${new Date(dayNum() * 864e5).toISOString().slice(0, 10)}.json`, file = new File([JSON.stringify({ ...S, dk: undefined })], name, { type: 'application/json' });
     // iPhone ana ekran uygulamasında <a download> çalışmaz; paylaşım menüsü Dosyalar'a kaydetmeyi sunar.
     if (navigator.standalone && navigator.canShare?.({ files: [file] })) {
       try { await navigator.share({ files: [file] }); note('Yedek paylaşıldı. Dosyayı güvenli bir yere koy.', false); }
@@ -2962,6 +2980,7 @@ function bindBackup() {
     const n = parseState(raw, Object.keys(QUESTIONS));
     if (!confirm(`Şu anki ilerlemen (${S.xp} XP, ${Object.keys(S.done).length} ders) silinip yedektekiyle (${n.xp} XP, ${Object.keys(n.done).length} ders) değiştirilsin mi?`)) return note('Yükleme iptal edildi.', false);
     if (!profOk(n.prof) && profOk(S.prof)) n.prof = S.prof; // karaktersiz (eski) yedek: bu cihazdaki karakter kalır
+    n.dk = S.dk; // davet kodları yedeğe yazılmaz: bu cihazdakiler durur ki yenileyince ve hesap silinince bulunsun
     S = n; save(); route(); setTimeout(() => $('#yst').textContent = 'Yedek yüklendi.', 100); // route ekranı yeniden çizer; yeni canlı bölge önce yerleşmeli ki okunsun
   };
 }

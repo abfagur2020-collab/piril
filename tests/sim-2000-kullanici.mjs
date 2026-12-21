@@ -301,7 +301,7 @@ function auditUX() {
   return [
     { name: 'Dokunma gecikmesi yok (touch-action:manipulation)', ok: /button,input\{[^}]*touch-action:manipulation/.test(html) },
     { name: 'Soru şıkları hızlı tepki (.opt <= 90ms, tap-highlight yok)', ok: /\.opt\{[^}]*-webkit-tap-highlight-color:transparent[^}]*transition:transform \.09s/.test(html) },
-    { name: 'Cam buton basış hızı 100ms', ok: /transition:transform 100ms ease-out,filter 100ms ease-out/.test(html) },
+    { name: 'Cam buton basış hızı 100ms', ok: /\.ak-btn:not\(:disabled\)\.is-pressed\{[^}]*transition:transform 100ms var\(--e-out\)/.test(html) },
     { name: 'Glass alt bar boşluğu >= 112px', ok: /padding-bottom:calc\(env\(safe-area-inset-bottom,0px\) \+ 112px\)/.test(html) },
     { name: 'Yatay sekme kilidi (|dx|>14 ve |dx|>|dy|*1.45)', ok: /Math\.abs\(dx\) > 14 && Math\.abs\(dx\) > Math\.abs\(dy\) \* 1\.45/.test(html) },
     { name: 'Nazik sesli geçiş eşiği (>=55) & sesli geri bildirim (>=70 / >=45)', ok: /ev\.score >= 55/.test(html) && /fbScore >= 70 \? 'fb_good' : \(fbScore >= 45/.test(html) },

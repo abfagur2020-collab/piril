@@ -101,7 +101,7 @@
   const metin = (e, yedek) => e?.ark || (root.navigator.onLine ? yedek : HATA.cevrimdisi);
   async function kullanici() {
     if (!root.navigator.onLine) throw hata('cevrimdisi');
-    const u = c.user() || await c.hazir().catch(() => null);
+    const u = c.user() || await c.hazir(); // sunucuya ulaşılamazsa hata: "hesap gerekiyor" denmez
     if (!u) throw hata(root.navigator.onLine ? 'giris' : 'cevrimdisi');
     return u;
   }
@@ -194,22 +194,27 @@
     await yukle(true); // özetim de burada yayımlanır
     return `${ad} artık arkadaşın. Bugün çalışmadıysa onu dürtebilirsin.`;
   }
-  async function davetSor(kod) {
+  // Kesin sonuçta true; geçici sorunda (internet, hesap) 'sonra': bağlantıdan gelen kod silinmez.
+  const olmadi = (e, yedek) => { duyur(metin(e, yedek)); return !e.ark || e.ark === HATA.cevrimdisi || e.ark === HATA.giris ? 'sonra' : true; };
+  async function davetSor(kod, linkten) {
     let b;
-    try { b = await davetBak(kod); } catch (e) { duyur(metin(e, 'Davet açılamadı. Biraz sonra yeniden dene.')); return true; }
+    try { b = await davetBak(kod); } catch (e) { return olmadi(e, 'Davet açılamadı. Biraz sonra yeniden dene.'); }
     const n = cizim, ev = await c.UI().openSheet({ title: `${b.ad} seninle arkadaş olmak istiyor`, confirmLabel: 'Arkadaş ol', confirmClass: 'ak-btn--primary', cancelLabel: 'Şimdi değil',
-      message: 'Kabul edersen birbirinizin adını, lakabını, serisini, haftalık XP’sini ve son 30 günde çalıştığı günleri görürsünüz; birbirinizi dürtebilirsiniz. İstediğin an çıkarabilirsin.' });
+      message: 'Kabul edersen birbirinizin adını, lakabını, serisini, haftalık XP’sini ve son 30 günde çalıştığı günleri görürsünüz; birbirinizi dürtebilirsiniz. İstediğin an çıkarabilirsin.' + (linkten && tarayicida() ? ` Akımlı’yı ana ekrandan kullanıyorsan burada kabul etme; bu kodu orada Profil › Arkadaşlar’a gir: ${kod.slice(0, 5)} ${kod.slice(5)}` : '') });
     if (!ev) return n === cizim; // ekran yeniden kurulduğu için kapandıysa (bulut birleşmesi) yeniden sorulur
-    try { duyur(await kabul(b)); } catch (e) { duyur(metin(e, 'Eklenemedi. Biraz sonra yeniden dene.')); }
-    return true;
+    try { duyur(await kabul(b)); return true; } catch (e) { return olmadi(e, 'Eklenemedi. Biraz sonra yeniden dene.'); }
   }
   // Adresteki davet (#davet=KOD) karakter ve hoş geldin adımları bitene kadar oturumda bekler; sorulunca silinir.
   const bekleyen = v => { try { if (v === undefined) return sessionStorage.getItem(BEKLEYEN); v ? sessionStorage.setItem(BEKLEYEN, v) : sessionStorage.removeItem(BEKLEYEN); } catch {} return null; };
-  const davetGeldi = ham => bekleyen(kodCoz(ham) || 'bozuk');
+  const davetGeldi = ham => { askida = false; bekleyen(kodCoz(ham) || 'bozuk'); };
+  // Bağlantı kurulu uygulamada değil tarayıcıda açıldıysa kayıt ayrıdır (iPhone): arkadaşlık yanlış yere eklenmesin.
+  const tarayicida = () => !root.navigator.standalone && !root.matchMedia('(display-mode: standalone)').matches && !root.Capacitor?.isNativePlatform?.();
+  let askida = false; // geçici sorun: her sekmede değil, bağlantı ya da giriş gelince (davetYine) yeniden denenir
   function davetAc() {
     const k = bekleyen();
-    if (k && !sorP) sorP = davetSor(k).catch(() => true).then(bitti => { sorP = null; if (bitti) bekleyen(''); else davetAc(); });
+    if (k && !sorP && !askida) sorP = davetSor(k, true).catch(() => 'sonra').then(bitti => { sorP = null; if (bitti === 'sonra') askida = true; else if (bitti) bekleyen(''); else davetAc(); });
   }
+  function davetYine() { if (askida) { askida = false; if (document.querySelector('.ark-ust')) davetAc(); } } // ders ortasında sorulmaz: sekmeye dönünce sorulur
 
   /* ---------- Dürtme, çıkarma, silme ---------- */
   async function durt(id, m) {
@@ -232,7 +237,7 @@
   async function cikar(id) {
     const u = await kullanici(), l = (await durtler(u.uid)).filter(d => d.f === id || d.k === id);
     await kodSil(u.uid);
-    await sure(c.cloud().fs.deleteDoc(yol('dost', cift(u.uid, id))));
+    await sure(c.cloud().fs.deleteDoc(yol('dost', cift(u.uid, id)))).catch(e => { if (!izinsiz(e)) throw e; }); // karşı taraf önce çıkardıysa belge yok: listeden yine düşer
     const v = veri(); v.ark = v.ark.filter(f => f.id !== id); v.gelen = v.gelen.filter(x => x.f !== id); v.giden = v.giden.filter(x => x !== id); yaz(); ciz();
     await durtSil(l); await yayinla();
   }
@@ -289,7 +294,7 @@
       <div class="bts"><button type="button" class="ak-btn ak-btn--md ak-btn--primary" data-ark="davet">Davet bağlantısı gönder</button></div>
       ${canli ? `<div class="ark-kod"><span>Davet kodun<b>${v.kod.slice(0, 5)} ${v.kod.slice(5)}</b></span><button type="button" class="ak-btn ak-btn--sm" data-ark="yenile">Kodu yenile</button></div>` : ''}
       <form class="ark-gir" data-ark="ekle"><label class="kin"><span>Arkadaşının kodu</span><input id="arkkod" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" maxlength="120" placeholder="ABCDE FGHJK"></label><button type="submit" class="ak-btn ak-btn--md">Ekle</button></form>
-      <p class="note">Yalnız eklediğin arkadaşlar şunları görür: karakter adın, lakabın, serin, bu haftaki XP’n ve son 30 günde çalıştığın günler. Davetini açan kişi adını görür. Derslerin, cevapların ve e-postan görünmez.</p>`;
+      <p class="note">Yalnız eklediğin arkadaşlar şunları görür: karakter adın, lakabın, serin, bu haftaki XP’n ve son 30 günde çalıştığın günler. Davet bağlantını ya da kodunu alan herkes 30 gün boyunca adını görür ve arkadaşın olabilir; istemediğini çıkar ya da kodu yenile. Derslerin, cevapların ve e-postan görünmez.</p>`;
   }
   const mesajP = canli => `<p class="ark-msj"${canli ? ' role="status" aria-live="polite"' : ''}>${c.esc(msj)}</p>`;
   const kutu = (id, ic) => `<div class="ark" data-ark-kutu="${id}">${ic}</div>`;
@@ -349,8 +354,8 @@
       const b = f.querySelector('button'); b.disabled = true; duyur('Davet aranıyor…');
       davetSor(k).then(() => { if (msj === 'Davet aranıyor…') duyur(''); const y = document.getElementById('arkkod'); if (y?.value === ham) y.value = ''; }).finally(() => { b.disabled = false; });
     });
-    root.addEventListener('online', () => setTimeout(yukle, 1500));
+    root.addEventListener('online', () => setTimeout(() => { yukle(); davetYine(); }, 1500));
   }
 
-  return { MESAJ, kodUret, kodCoz, cift, trGun, haftaNo, pub, pubOku, canliSeri, ortakSeri, sirala, sahipAdi, bos, oku, kur, html, goster, yukle, yayinla, davetGeldi, sil, temizle, duyur, veri: () => veri() };
+  return { MESAJ, kodUret, kodCoz, cift, trGun, haftaNo, pub, pubOku, canliSeri, ortakSeri, sirala, sahipAdi, bos, oku, kur, html, goster, yukle, yayinla, davetGeldi, davetYine, sil, temizle, duyur, veri: () => veri() };
 });

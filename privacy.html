@@ -117,7 +117,7 @@
       <p>Arkadaş eklemez ve davet oluşturmazsanız bu bölümdeki hiçbir veri oluşmaz. Davet oluşturduğunuzda ya da bir daveti kabul ettiğinizde şunlar Cloud Firestore'da saklanır:</p>
       <ul>
         <li><strong>Arkadaşlarınızın gördüğü özet</strong> (<code>pub/{uid}</code>): karakter adınız, lakabınız, seriniz, bu haftaki XP'niz, son çalıştığınız gün ve son 30 günde hangi günlerde çalıştığınız. Yalnız siz ve eklediğiniz arkadaşlar görür. E-postanız, dersleriniz ve cevaplarınız görünmez.</li>
-        <li><strong>Davet kodu</strong> (<code>davet/{kod}</code>): kullanıcı kimliğiniz, karakter adınız ve oluşturma zamanı. Kodu bilen ve uygulamada oturumu olan kişi görür. 30 gün geçerlidir; süresi dolan kayıt, kodu yenilediğinizde, birini çıkardığınızda ya da hesabınızı sildiğinizde silinir.</li>
+        <li><strong>Davet kodu</strong> (<code>davet/{kod}</code>): kullanıcı kimliğiniz, karakter adınız ve oluşturma zamanı. Bağlantıyı ya da kodu alan ve uygulamada oturumu olan herkes görür ve bununla arkadaşınız olabilir; kod birden çok kişide çalışır. 30 gün geçerlidir; süresi dolan kayıt, kodu yenilediğinizde, birini çıkardığınızda ya da hesabınızı sildiğinizde silinir.</li>
         <li><strong>Arkadaşlık</strong> (<code>dost/…</code>): iki tarafın kullanıcı kimliği, kullanılan kod ve tarih. İki taraf görür.</li>
         <li><strong>Dürtme</strong> (<code>durt/…</code>): gönderen, alıcı, gün ve hazır mesajın numarası. Serbest metin gönderilemez. Her arkadaş için yalnız son dürtme tutulur, yenisi eskisinin yerine geçer.</li>
       </ul>

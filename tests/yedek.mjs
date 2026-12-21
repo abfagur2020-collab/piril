@@ -41,13 +41,14 @@ try {
   ok(/^akimli-yedek-\d{4}-\d{2}-\d{2}\.json$/.test(dl.suggestedFilename()), `dosya adı: ${dl.suggestedFilename()}`);
   const backup = await readFile(await dl.path(), 'utf8');
   const b = JSON.parse(backup);
-  ok(b.xp === 123 && b.done['1-1'] === 3, 'indirilen yedekte xp 123');
+  ok(b.xp === 123 && b.done['1-1'] === 3 && !('dk' in b), 'indirilen yedekte xp 123, davet kodu yok');
 
-  await setState({ xp: 0, done: {} });
+  await setState({ xp: 0, done: {}, dk: [['ABCDEFGHJK', 5]] });
   ok((await stored()).xp === 0, 'durum sıfırlandı');
   await upload('yedek.json', backup);
   ok(dialogs === 1, 'onay soruldu');
   ok(await page.evaluate(() => S.xp) === 123 && (await stored()).xp === 123, 'yedek yüklendi: S ve localStorage xp 123');
+  ok((await stored()).dk.join() === 'ABCDEFGHJK,5', 'bu cihazdaki davet kodu yedek yüklenince kaybolmaz');
   ok(await page.textContent('#yst') === 'Yedek yüklendi.', 'başarı notu görünüyor');
   await page.evaluate(() => location.hash = 'profil'); await page.waitForSelector('dl.tbl');
   ok(await page.textContent('dl.tbl dd') === '123', 'profil yeni ilerlemeyi gösteriyor');

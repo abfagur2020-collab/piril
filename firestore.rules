@@ -1,8 +1,9 @@
 rules_version = '2';
 // Giriş yapan herkes (Google ya da Firebase Anonymous Authentication) yalnız kendi belgelerini yazar; tanımlı olmayan her yol kapalıdır.
 // users/{uid}: { s: ilerleme JSON metni, t: yazma zamanı (ms), xp: toplam XP, ad: karakter adı, lakap: karakter lakabı,
-//   p: bildirim aboneliği JSON (boş = kapalı), ps: son hatırlatma günü, pn: [gün, dürtme bildirimi sayısı, gece uyarısı 0/1] }.
-//   ps ve pn'yi yalnız sunucu yazar: istemci ekleyemez, değiştiremez, bütün belgeyi yazarak düşüremez.
+//   p: bildirim aboneliği JSON (boş = kapalı), ps: son hatırlatma günü }.
+//   ps'yi yalnız sunucu yazar: istemci ekleyemez, değiştiremez, bütün belgeyi yazarak düşüremez.
+// sunucu/{uid}: günlük bildirim sayacı; tanımsız yol olduğu için istemciye kapalı.
 // pub/{uid}: arkadaşların gördüğü kart. davet/{kod}: 30 günlük davet. dost/{küçük_büyük}: arkadaşlık. durt/{gönderen_alıcı}: günde bir dürtme.
 // Saldırı denemesi: tests/kurallar-saldiri.mjs (yerel emülatör).
 service cloud.firestore {
@@ -20,10 +21,10 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read, delete: if ben(uid);
-      allow create: if ben(uid) && kayit() && !yeni().keys().hasAny(['ps', 'pn']);
-      allow update: if ben(uid) && kayit() && !yeni().diff(resource.data).affectedKeys().hasAny(['ps', 'pn']);
+      allow create: if ben(uid) && kayit() && !('ps' in yeni());
+      allow update: if ben(uid) && kayit() && !yeni().diff(resource.data).affectedKeys().hasAny(['ps']);
       function kayit() {
-        return yeni().keys().hasOnly(['s', 't', 'xp', 'ad', 'lakap', 'p', 'ps', 'pn'])
+        return yeni().keys().hasOnly(['s', 't', 'xp', 'ad', 'lakap', 'p', 'ps'])
           && (!('p' in yeni()) || (yeni().p is string && yeni().p.size() < 4000))
           && (!('ad' in yeni()) || metin(yeni().ad, 20))
           && (!('lakap' in yeni()) || metin(yeni().lakap, 16))

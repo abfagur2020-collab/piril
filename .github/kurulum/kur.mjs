@@ -45,8 +45,8 @@ return bad;
 if (import.meta.url === `file://${process.argv[1]}`) {
   const sa = JSON.parse(process.env.FIREBASE_SA || 'null');
   if (!sa?.project_id) { console.log('::error::FIREBASE_SA gizli değeri yok ya da bozuk'); process.exit(1); }
-  const { default: admin } = await import('firebase-admin');
-  const { access_token } = await admin.credential.cert(sa).getAccessToken();
+  const { cert } = await import('firebase-admin/app');
+  const { access_token } = await cert(sa).getAccessToken();
   const rules = fs.readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
   process.exit(await kur({ P: sa.project_id, token: access_token, rules }) ? 1 : 0);
 }

@@ -57,27 +57,29 @@ const kayit = { s: '{"xp":5}', t: now, xp: 5, ad: 'Ayşe', lakap: 'Volt' };
 await izin(yaz(A, `users/${A}`, kayit, true), 'users: ilk kayıt (merge)');
 await izin(yaz(A, `users/${A}`, { p: '{"endpoint":"https://fcm.googleapis.com/x"}' }, true), 'users: yalnız p (merge)');
 await izin(yaz(A, `users/${A}`, { s: '{}', t: now, xp: 6 }, true), 'users: ad/lakapsız yedek (merge)');
-await izin(yaz(A, `users/${A}`, kayit), 'users: ps/pn yokken bütün belgeyi yazma');
+await izin(yaz(A, `users/${A}`, kayit), 'users: ps yokken bütün belgeyi yazma');
 await izin(oku(A, `users/${A}`), 'users: kendi belgesini okuma');
 await red(oku(X, `users/${A}`), 'users: başkasının belgesini okuma');
 await red(oku(null, `users/${A}`), 'users: girişsiz okuma');
 await red(liste(A, 'users'), 'users: bütün kullanıcıları listeleme');
 await red(yaz(X, `users/${A}`, kayit, true), 'users: başkasının belgesine yazma');
 await red(sil(X, `users/${A}`), 'users: başkasının belgesini silme');
-for (const [k, v] of [['ps', 99999], ['pn', [gun, 0, 0]], ['ps', null], ['pn', null]]) {
+for (const [k, v] of [['ps', 99999], ['pn', [gun, 0, 0]], ['ps', null]]) {
   await red(yaz(X, `users/${X}`, { ...kayit, [k]: v }), `users: ilk kayıtta ${k}=${JSON.stringify(v)} uydurma`);
   await red(yaz(A, `users/${A}`, { [k]: v }, true), `users: var olan belgeye ${k}=${JSON.stringify(v)} ekleme (merge)`);
 }
-await izin(yaz(X, `users/${X}`, kayit), 'users: aynı ilk kayıt ps/pn olmadan');
-await yaz(SUNUCU, `users/${A}`, { ps: gun, pn: [gun, 3, 1] }, true);
-await izin(yaz(A, `users/${A}`, { ...kayit, xp: 7 }, true), 'users: sunucu ps/pn yazdıktan sonra yedek (merge)');
-await izin(yaz(A, `users/${A}`, { p: '' }, true), 'users: sunucu ps/pn yazdıktan sonra p (merge)');
-await red(yaz(A, `users/${A}`, kayit), 'users: bütün belgeyi yazıp ps ve pn düşürme');
-await red(yaz(A, `users/${A}`, { ...kayit, ps: gun }), 'users: bütün belgeyi yazıp yalnız pn düşürme');
-await red(yaz(A, `users/${A}`, { ...kayit, pn: [gun, 3, 1] }), 'users: bütün belgeyi yazıp yalnız ps düşürme');
+await izin(yaz(X, `users/${X}`, kayit), 'users: aynı ilk kayıt ps olmadan');
+await yaz(SUNUCU, `users/${A}`, { ps: gun }, true);
+await yaz(SUNUCU, `sunucu/${A}`, { gun, durt: 3, gece: 1 });
+await izin(yaz(A, `users/${A}`, { ...kayit, xp: 7 }, true), 'users: sunucu ps yazdıktan sonra yedek (merge)');
+await izin(yaz(A, `users/${A}`, { p: '' }, true), 'users: sunucu ps yazdıktan sonra p (merge)');
+await red(yaz(A, `users/${A}`, kayit), 'users: bütün belgeyi yazıp ps düşürme');
 await red(yaz(A, `users/${A}`, { ps: 0 }, true), 'users: ps değiştirme (merge)');
-await red(yaz(A, `users/${A}`, { pn: [gun, 0, 0] }, true), 'users: pn değiştirme (merge)');
-await izin(yaz(A, `users/${A}`, { ...kayit, ps: gun, pn: [gun, 3, 1] }), 'users: ps/pn aynı kalan tam yazma');
+await izin(yaz(A, `users/${A}`, { ...kayit, ps: gun }), 'users: ps aynı kalan tam yazma');
+await red(oku(A, `sunucu/${A}`), 'sunucu: kendi bildirim sayacını okuma');
+await red(yaz(A, `sunucu/${A}`, { gun, durt: 0, gece: 0 }), 'sunucu: kendi sayacını sıfırlama');
+await red(yaz(X, `sunucu/${A}`, { gun, durt: 99, gece: 1 }), 'sunucu: başkasının bildirimini susturma');
+await red(sil(A, `sunucu/${A}`), 'sunucu: sayacı silme');
 for (const [k, v] of [['xp', -1], ['xp', 'çok'], ['t', now + 30 * gunMs], ['t', -5], ['t', 'x'], ['s', 5], ['s', 'x'.repeat(200000)], ['p', 'x'.repeat(4000)], ['p', { a: 1 }], ['ad', 'x'.repeat(21)], ['lakap', 'x'.repeat(17)], ['yetki', 'admin']])
   await red(yaz(A, `users/${A}`, { [k]: v }, true), `users: geçersiz ${k}=${JSON.stringify(v).slice(0, 20)}`);
 await izin(yaz(A, `users/${A}`, { t: now + 3600e3 }, true), 'users: saati 1 saat ileri cihaz');

@@ -261,12 +261,26 @@ try {
   eq(await yeni.evaluate(() => { const s = JSON.parse(localStorage.getItem('piril-v1')); return [s.dd, s.gece, s.setAt2[2] > 0, s.setAt2[3] > 0]; }), [false, false, true, true], 'dd ve gece ayarı zamanıyla kaydedilir');
   eq(await yeni.evaluate(() => { const P = o => parseState(JSON.stringify(o), []); return [P({ xp: 1 }).dk, P({ dk: [['ABCDEFGHJK', 5], ['x', 1], 3] }).dk, mergeState(P({ dk: [['ABCDEFGHJK', 5]] }), P({ dk: [['BBCDEFGHJK', 4], ['ABCDEFGHJK', 5]] })).dk]; }), [[], [['ABCDEFGHJK', 5]], [['BBCDEFGHJK', 4], ['ABCDEFGHJK', 5]]], 'dk: eski kayıt boş, bozuk olan atılır, iki cihaz birleşir');
 
+  /* 3k2. Geçici sorunda davet kaybolmaz; internet gelince kendiliğinden sorulur. Karşı taraf önce çıkardıysa Çıkar takılmaz. */
+  DB['pub/can'] = { ...DB['pub/mert'], ad: 'Can' }; DB['davet/LLLLLLLLLL'] = { uid: 'can', ad: 'Can', t: { __ts: Date.now() } }; const bek = p => p.evaluate(() => sessionStorage.getItem('piril-davet'));
+  await git(mert); await hazir(mert); sunucu.kapali = 'davet/'; await mert.evaluate(() => { location.hash = 'davet=LLLLLLLLLL'; }); await mesaj(mert, /Davet açılamadı/); ok(await bek(mert) === 'LLLLLLLLLL', 'sunucu yanıt vermezse davet saklanır');
+  sunucu.kapali = ''; await mert.context().setOffline(true); await mert.context().setOffline(false); await mert.waitForSelector(sheet); const mt = await mert.textContent(sheet);
+  ok(/^Can seninle/.test(await mert.textContent(sheet + ' .ak-sheet-title')) && /ana ekrandan kullanıyorsan.*LLLLL LLLLL/.test(mt), 'bağlantı gelince yeniden sorulur; tarayıcıda kod gösterilir');
+  await onayla(mert, 'Can seninle arkadaş olmak istiyor'); await mesaj(mert, /Can artık arkadaşın/); ok(!await bek(mert), 'kabul edilince kod silinir');
+  delete DB['dost/can_mert']; await mert.evaluate(() => akSwipeGo(2)); await mert.click('.ark-s [data-ark=cikar][data-id=can]'); await onayla(mert, 'Arkadaşını çıkar'); await mesaj(mert, /Can listenden çıkarıldı/); ok(!await mert.locator('.ark-s [data-id=can]').count(), 'karşı taraf önce çıkardı: listeden düşer'); delete DB['davet/LLLLLLLLLL'];
+  ok(/alan herkes 30 gün/.test(await mert.textContent('#ark-sec')), 'davetin herkese açık olduğu yazar');
+  eq(await yeni.evaluate(() => { const g = dayNum(), h = haftaNo(g + 1), s = parseState(JSON.stringify({ xp: 9, ak: [g - 1, g + 1, g + 2], hf: [h, 40] }), []); addXp(s, 5, g); return [s.ak.map(d => d - g), s.hf[0] === h, s.hf[1], cloudHata({ code: 'permission-denied' }, 'x'), cloudHata({}, 'x')]; }), [[-1, 0, 1], true, 45, 'Yedek reddedildi. Cihazının tarih ve saatini kontrol et.', 'x'], 'batıya yolculuk: gün ve haftalık XP silinmez; reddedilen yedek interneti suçlamaz');
+
   /* 3l. Android Chrome: periodicSync olsa da girişliyse push aboneliği yazılır */
   const r = await mert.evaluate(async () => { const g = []; cloud = { ...cloud, fs: { ...cloud.fs, setDoc: async (y, v) => { g.push(v.p); } } }; S.rem = 1; Object.defineProperty(window, 'Notification', { value: { permission: 'granted' }, configurable: true });
-    const reg = { periodicSync: { register: async () => {} }, pushManager: { getSubscription: async () => ({ toJSON: () => ({ endpoint: 'https://push.example/1' }) }) } };
+    const reg = { periodicSync: { register: async () => {}, getTags: async () => ['hatirlat'] }, pushManager: { getSubscription: async () => ({ toJSON: () => ({ endpoint: 'https://push.example/1' }) }) } };
     Object.defineProperty(navigator, 'serviceWorker', { value: { ready: Promise.resolve(reg) }, configurable: true }); navigator.permissions.query = async () => ({ state: 'granted' });
-    const d = await armReminder(false); await new Promise(r => setTimeout(r, 300)); await armReminder(false); await new Promise(r => setTimeout(r, 200)); return [d, g.filter(Boolean)]; });
-  eq(r, ['tamam', ['{"endpoint":"https://push.example/1"}']], 'periodicSync + push: abonelik bir kez yazılır, durum yine "tamam"');
+    const d = await armReminder(false); await new Promise(r => setTimeout(r, 300)); await armReminder(false); await new Promise(r => setTimeout(r, 200)); const ilk = g.filter(Boolean);
+    const p = async v => { cloud = { ...cloud, fs: { ...cloud.fs, getDoc: async () => ({ exists: () => true, data: () => ({ s: JSON.stringify(S), t: 0, p: JSON.stringify(v) }) }) } }; g.length = 0; };
+    await p({ endpoint: 'https://push.example/iphone' }); pushUid = ''; await pushSessiz(reg); const ezme = g.filter(Boolean);
+    await p({ endpoint: 'https://push.example/iphone' }); await pushBirak(); const baska = g.includes('');
+    await p({ endpoint: 'https://push.example/1', yerel: 1 }); await pushBirak(); return [d, ilk, ezme, baska, g.includes(''), pushUid]; });
+  eq(r, ['tamam', ['{"endpoint":"https://push.example/1","yerel":1}'], [], false, true, ''], 'periodicSync + push: "yerel" abonelik bir kez yazılır, başka cihazınki ezilmez; çıkış yalnız bu cihazınkini siler');
 } catch (e) { fail++; console.log('HATA akış durdu:', e.message.split('\n').slice(0, 6).join(' | '), e.stack.split('\n').find(l => /arkadas\.mjs/.test(l))); }
 if (EMU) ok(emuN > 100 && !emuFark.length, `emülatör: ${emuN} istekte gerçek kurallar sahte sunucuyla aynı kararı verdi ${emuFark.slice(0, 5).join(' | ')}`);
 ok(!errs.length, 'konsol hatası yok ' + errs.slice(0, 4).join(' | '));
