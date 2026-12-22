@@ -260,6 +260,7 @@
   function tr(v) { return String(v).replace('.', ','); }
   function sayi(v) { var t = String(v).trim().replace(',', '.'); return t === '' ? NaN : Number(t); }
   function kisa(v, d) { return Number.isFinite(v) ? tr(Number(v.toFixed(d == null ? 2 : d))) : '—'; }
+  function mw(v) { return kisa(v, v >= 100 ? 0 : 1) + ' mW'; }
   function dolgu(r) { r.style.setProperty('--p', (r.max - r.min ? (r.value - r.min) / (r.max - r.min) : 0).toFixed(4)); }
 
   /* Sekme şeridi: hap seçilen sekmeye kayar. attr: data-pt-tab / data-ps-tab. Ok tuşlarıyla da gezilir. */
@@ -394,7 +395,7 @@
       var v = res.ok ? (ileri ? res.vout : res.actualVout) : 0, k = res.ok ? v / deger.vin : 0;
       qs('[data-pt-su]').style.transform = 'scaleY(' + k.toFixed(4) + ')';
       t('vin', 'Vin ' + kisa(deger.vin) + ' V'); t('vout', 'Vout ' + (res.ok ? kisa(v) : '—') + ' V'); t('r1', res.ok ? tr(res.r1Formatted) : 'R1'); t('r2', res.ok ? tr(res.r2Formatted) : 'R2');
-      cikti('divider', res.ok, { ad: ileri ? 'Çıkış gerilimi' : 'Önerilen R1 ve R2', ana: ileri ? kisa(v) + ' V' : tr(res.r1Formatted) + ' ve ' + tr(res.r2Formatted), akim: kisa(res.currentMa) + ' mA', guc: kisa(deger.vin * res.currentMa, 1) + ' mW', rth: tr(res.rTheveninFormatted), not: !res.ok ? res.error : ileri ? 'Çıkışa bağlanan yük R2’ye paralel girer, gerilimi düşürür.' : 'Bu çift ' + kisa(v, 3) + ' V verir, sapma %' + kisa(Math.abs(res.errorPct)) + '.' });
+      cikti('divider', res.ok, { ad: ileri ? 'Çıkış gerilimi' : 'Önerilen R1 ve R2', ana: ileri ? kisa(v) + ' V' : tr(res.r1Formatted) + ' ve ' + tr(res.r2Formatted), akim: kisa(res.currentMa) + ' mA', guc: mw(deger.vin * res.currentMa), rth: tr(res.rTheveninFormatted), not: !res.ok ? res.error : ileri ? 'Çıkışa bağlanan yük R2’ye paralel girer, gerilimi düşürür.' : 'Bu çift ' + kisa(v, 3) + ' V verir, sapma %' + kisa(Math.abs(res.errorPct)) + '.' });
     }
 
     function updateRC() {

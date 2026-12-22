@@ -40,8 +40,9 @@ const gez = (p, kok) => p.evaluate(async kok => {
   return [...hata];
 }, kok);
 try {
-  for (const w of [390, 320]) {
+  for (const [w, genis] of [[390], [320], [390, true]]) {
     const p = await ac('#araclar', w); await p.waitForSelector('[data-pt-root]');
+    if (genis) await p.addStyleTag({ content: ':root{--body:"DejaVu Sans",Verdana,sans-serif!important}' }); // geniş yazı tipli telefon
     const boy = () => p.$eval('[data-pt-root]', e => e.offsetHeight), b0 = await boy();
     for (const t of ['color', 'smd', 'led', 'divider', 'rc']) {
       await p.tap(`[data-pt-tab=${t}]`); await p.waitForTimeout(320);
@@ -57,7 +58,7 @@ try {
     }
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${w}px yatay taşma yok`); await p.context().close();
   }
-  console.log('ok  390 ve 320 px: hiçbir değer yerleşimi oynatmıyor, kesilmiyor');
+  console.log('ok  390, 320 px ve geniş yazı tipi: hiçbir değer yerleşimi oynatmıyor, kesilmiyor');
 
   const p = await ac('#araclar'); await p.waitForSelector('[data-pt-root]');
   const m = (o, k) => p.textContent(`[data-pt-out=${o}] [data-pt-c=${k}]`), yaz = (k, v) => p.fill(`[data-pt-n=${k}]`, v);

@@ -68,6 +68,7 @@
       c.gis($('#pro-g'), 'signin_with', e => { if (!kendi()) return; e ? mesaj('Giriş tamamlanmadı, bir daha dene.', true) : setTimeout(() => kendi() && ekran(), 300); }).catch(() => mesaj('Google’a bağlanılamadı. İnternetini kontrol et.', true));
       return;
     }
+    ek.innerHTML = durum; // üyelik bilgisi fiyat listesini beklemez
     try { planlar ||= (await (await root.fetch(c.api + '/planlar')).json()).planlar; if (!planlar.length) throw 0; }
     catch { planlar = null; if (kendi()) { ek.innerHTML = durum; mesaj('Fiyatlar alınamadı. İnternetini kontrol edip yeniden dene.', true); } return; }
     if (!kendi()) return;
