@@ -112,6 +112,10 @@ try {
   await page.waitForTimeout(1000);
   assert.deepEqual(await deco(page), [], 'süsler kalktı');
   await page.click('#nx');
+  while (await page.evaluate(() => C?.fin && !!document.querySelector('#ok'))) { // telafi turu: yanlışlar bir kez daha sorulur
+    await page.evaluate(() => { const q = C.q; if (q.t === 'num') { document.querySelector('#n').value = String(q.a).replace('.', ','); document.querySelector('#n').dispatchEvent(new Event('input', { bubbles: true })); } else document.querySelector(`.opt[data-i="${q.a}"]`).click(); });
+    await page.click('#ok'); await page.click('#nx');
+  }
   await page.waitForSelector('.end, .fin, #xpn');
   await page.close();
 

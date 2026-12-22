@@ -51,9 +51,9 @@ try {
     ok(await p.locator('#kvaz').count() === 0 && await p.locator('nav').count() === 0, 'ilk kurulumda vazgeç ve sekme çubuğu yok');
     await p.click('#ksave');
     const e1 = await p.textContent('#kerr');
-    ok(/karakter adı/.test(e1) && /lakap/.test(e1) && /cinsiyet/.test(e1) && /saç uzunluğu/.test(e1) && /kostüm/.test(e1), 'boş kayıtta eksikler: ' + e1);
+    ok(/karakter adı/.test(e1) && /cinsiyet/.test(e1) && !/lakap/.test(e1), 'boş kayıtta eksikler: ' + e1);
     ok(await p.evaluate(() => profOk(S.prof)) === false && /Karakterini/.test(await h1(p)), 'eksikken kaydedilmez, ekran kalır');
-    await p.fill('#kname', 'E'); await p.fill('#knick', ' Volt  Kraliçe');
+    await p.fill('#kname', 'E'); await p.evaluate(() => { const d = document.querySelector('#kozel'); if (d) d.open = true; }); await p.fill('#knick', ' Volt  Kraliçe');
     await p.click('[data-k=g][data-v=k]');
     ok(await p.evaluate(() => [document.querySelector('[data-k=kost][aria-pressed=true]')?.dataset.v, document.querySelector('[data-k=sac][aria-pressed=true]')?.dataset.v].join()) === 'pdevre,uzun', 'Kadın: pembe set ve uzun saç önerilir');
     const groups = await p.$$eval('#kkost h3', h => h.map(x => x.textContent));
@@ -87,7 +87,7 @@ try {
     await p.click('#tnext'); ok(await h1(p) === 'Önce karakterini oluştur', 'tanıtım bitince zorunlu karakter');
     await p.reload(); await p.waitForSelector('main');
     ok(await h1(p) === 'Önce karakterini oluştur', 'tanıtım bir kez gösterilir');
-    await p.fill('#kname', 'Can'); await p.fill('#knick', 'Diyot'); await p.click('[data-k=g][data-v=e]'); await p.click('#ksave');
+    await p.fill('#kname', 'Can'); await p.evaluate(() => { const d = document.querySelector('#kozel'); if (d) d.open = true; }); await p.fill('#knick', 'Diyot'); await p.click('[data-k=g][data-v=e]'); await p.click('#ksave');
     await p.waitForSelector('.pcb'); ok(await p.evaluate(() => S.xp) === 50, 'sonra ana sayfa, ilerleme yerinde');
     await p.goto(url + '#ayarlar'); await p.waitForSelector('[data-go=tanitim]');
     await p.click('[data-go=tanitim]'); await p.waitForSelector('.tnt'); ok(await h1(p) === 'Akımlı nedir?', 'Ayarlar → Tanıtımı yeniden izle');
@@ -104,7 +104,7 @@ try {
       await p.evaluate(() => location.hash = 'ana'); await p.waitForTimeout(100);
       ok(await h1(p) === 'Önce karakterini oluştur', 'adres değişse de karakter ekranı kalır');
       await p.evaluate(() => location.hash = 'profil'); await p.waitForTimeout(100);
-      await p.fill('#kname', 'Ali'); await p.fill('#knick', 'Ohm'); await p.click('[data-k=g][data-v=e]'); await p.click('#ksave');
+      await p.fill('#kname', 'Ali'); await p.evaluate(() => { const d = document.querySelector('#kozel'); if (d) d.open = true; }); await p.fill('#knick', 'Ohm'); await p.click('[data-k=g][data-v=e]'); await p.click('#ksave');
       await p.waitForSelector('.kme');
       ok(await h1(p) === 'Profil' && await p.evaluate(() => S.xp) === 77, 'kayıttan sonra istenen ekran açılır, ilerleme yerinde (77 XP)');
       ok(await p.textContent('#h-kr') === 'Ali' && (await p.textContent('.kmt')).includes('“Ohm”') && (await p.textContent('.kmt')).includes('Mavi devre tişört'), 'Profil ekranında karakter: ad, lakap, kostüm');
@@ -128,7 +128,7 @@ try {
   {
     const p = await open({ seed: { 'piril-hos': '1', 'piril-tanit': '1' } }); await p.goto(url); await p.waitForSelector('main');
     await p.evaluate(() => window.__x = 0);
-    await p.fill('#kname', '<img src=x onerror="window.__x=1">'); await p.fill('#knick', 'a"b');
+    await p.fill('#kname', '<img src=x onerror="window.__x=1">'); await p.evaluate(() => { const d = document.querySelector('#kozel'); if (d) d.open = true; }); await p.fill('#knick', 'a"b');
     ok(await p.inputValue('#kname') !== '' && await p.evaluate(() => !document.querySelector('#kprev img, #kad img')), 'ad HTML olarak işlenmez');
     await p.click('[data-k=g][data-v=k]'); await p.click('#ksave'); await p.waitForSelector('.pcb');
     const ad = await p.evaluate(() => S.prof.ad);

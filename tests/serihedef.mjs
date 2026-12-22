@@ -104,13 +104,15 @@ try {
     await ctx.close();
   }
 
-  // 3. Hedefi olmayan eski kullanıcı: ana sayfada "Seri hedefi koy" (7 seçili), kapatılabilir; Profil'den başlatılır ve bırakılır
+  // 3. Hedefi olmayan eski kullanıcı: ana sayfada öneri yok; biten hedeften sonra bir üstü önerilir, kapatılabilir; Profil'den başlatılır ve bırakılır
   {
     const [ctx, page] = await newCtx(true);
     await page.addInitScript(() => localStorage.getItem('piril-v1') || localStorage.setItem('piril-v1', JSON.stringify({ xp: 120, done: { '1-1': 4 } })));
     await page.clock.setFixedTime(base); await page.goto(url); await page.waitForSelector('.pcb');
-    assert.equal(await page.textContent('.shc h2'), 'Seri hedefi koy');
-    assert.equal(await page.getAttribute('.sopt[aria-pressed="true"]', 'data-sl'), '7');
+    assert.equal(await page.locator('[data-spane="ana"] .shc').count(), 0, 'hiç hedefi olmayana ana ekranda öneri çıkmaz (Profil\'de durur)');
+    await page.evaluate(() => { const t = dayNum(); S.plen = 7; S.pledge = [t - 8, 7, t - 1, 3]; S.pcta = true; save(); route(); });
+    assert.equal(await page.textContent('.shc h2'), '7 günlük hedef tamam!');
+    assert.equal(await page.getAttribute('.sopt[aria-pressed="true"]', 'data-sl'), '14', 'bir üst hedef önerilir');
     assert.deepEqual(await page.$$eval('.shc .sopt', b => b.map(x => x.textContent)), ['7 gün+25 jeton', '14 gün+60 jeton', '30 gün+150 jeton', '50 gün+300 jeton']);
     await page.click('.sopt[data-sl="14"]');
     assert.deepEqual(await page.$$eval('.shc .sopt[aria-pressed="true"]', b => b.map(x => x.dataset.sl)), ['14'], 'tek seçim');

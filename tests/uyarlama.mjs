@@ -106,8 +106,10 @@ try {
   await go(page, 'ana'); await go(page, 'ders-' + L.id);
   for (let i = 0; i < L.n - 2; i++) { await answer(page, true); await page.click('#nx'); }
   await answer(page, false); await page.click('#nx'); await answer(page, false);
-  assert.deepEqual(await page.evaluate(() => [C.queue.length, C.wq ?? null]), [0, null], 'son soruda ısınma yok');
-  await page.click('#nx'); assert.equal(await page.textContent('.end h1'), 'Ders tamam');
+  assert.deepEqual(await page.evaluate(() => [C.queue.length, C.wq ?? null, C.fin]), [2, null, true], 'son soruda ısınma yok, iki yanlış telafi turuna kalır');
+  await page.click('#nx');
+  while (await page.evaluate(() => C?.fin && !!document.querySelector('#ok'))) { await answer(page, true); await page.click('#nx'); } // telafi turu
+  assert.equal(await page.textContent('.end h1'), 'Ders tamam');
   await go(page, 'ana'); await go(page, 'ders-' + L.id);
   const p1 = await page.evaluate(() => S.perfect);
   for (let i = 0; i < L.n; i++) { await answer(page, true); await page.click('#nx'); }

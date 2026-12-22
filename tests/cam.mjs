@@ -33,7 +33,7 @@ try {
   assert.match(glass, /blur\(28px\) saturate\(2\.1\)/);
   // Koyu temada istenen şeffaf taban ve cam hap
   const th0 = await page.evaluate(() => { const t = document.documentElement.dataset.theme; document.documentElement.dataset.theme = 'dark'; return t ?? null; });
-  assert.equal(await cs('nav', 'backgroundColor'), 'rgba(20, 35, 32, 0.35)');
+  assert.equal(await cs('nav', 'backgroundColor'), 'rgba(20, 35, 32, 0.86)');
   assert.equal(await cs('nav', 'borderTopColor'), 'rgba(255, 255, 255, 0.28)');
   assert.match(await cs('nav', 'boxShadow'), /rgba\(255, 255, 255, 0\.45\) 0px 1\.5px 1px 0px inset/);
   await page.waitForTimeout(400); // hap rengi geçişle değişir

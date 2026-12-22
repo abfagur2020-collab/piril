@@ -59,7 +59,7 @@ try {
   // (c) arayüz: derste bir yanlış
   await page.goto(url + '#ders-1-1'); await page.waitForFunction(() => C && C.q);
   await answer(page, false);
-  while (await page.evaluate(() => C.queue.length)) { await page.click('#nx'); await answer(page, true); }
+  while (await page.evaluate(() => C.queue.length)) { await page.click('#nx'); await answer(page, !(await page.evaluate(() => C.fin))); } // telafi turunda da yanlış: soru bugün tekrar kutusunda kalır
   await page.click('#nx');
   await page.click('[data-go="tekrar-coz"]'); await page.waitForFunction(() => C && C.q && !C.lid);
   assert.equal(await page.evaluate(() => C.total), 1, 'Yanlışları tekrar et: o dersin yanlışı');

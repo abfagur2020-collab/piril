@@ -113,6 +113,7 @@ try {
   });
   assert.equal(dotsAnim.n, 3, 'üç yanan gün');
   assert.equal(dotsAnim.hidden, 3, 'görünmeden önce sırayla belirmek için bekler');
+  await page.evaluate(() => document.querySelector('[data-spane="ana"] .soz').scrollIntoView({ block: 'center' })); // kart görevlerin altında; noktalar görününce canlanır
   await page.waitForTimeout(1300);
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('[data-spane="ana"] .soz ol li.on')].map(li => [li.className, getComputedStyle(li).opacity, li.getAnimations().length])), [['on', '1', 0], ['on', '1', 0], ['on', '1', 0]], 'noktalar yandı');
   assert.equal(await page.evaluate(() => { route(); return [...document.querySelectorAll('[data-spane="ana"] .soz ol li.on')].filter(li => li.classList.contains('ak-sp') || li.getAnimations().length).length; }), 0, 'aynı değerde yeniden çizim sessiz');

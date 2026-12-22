@@ -20,7 +20,7 @@ const init = () => {
   window.__open = () => { S = parseState(localStorage.getItem(KEY), Object.keys(QUESTIONS)); __go(''); };
   // Dersi baştan sona oynar; son soruda ders sonu ekranı açılır. wrong: yanlış cevaplanacak soru sıraları.
   // Her oyun dersin ilk oyunu gibi başlar (bitiş ödülü, sandık, soru XP'si); yeniden oynama kuralı tests/xptekrar.mjs'te.
-  window.__play = (id, wrong = []) => { delete S.done[id]; S.sv = S.sv.filter(q => !q.startsWith(id + '-')); __go('ders-' + id); for (let i = 0; C.queue.length; i++) { __ans(!wrong.includes(i)); if (C.queue.length) question(); else finish(); } };
+  window.__play = (id, wrong = []) => { delete S.done[id]; S.sv = S.sv.filter(q => !q.startsWith(id + '-')); __go('ders-' + id); for (let i = 0; C.queue.length; i++) { __ans(!wrong.includes(C.fin ? 'telafi' : i)); if (C.queue.length) question(); else finish(); } };
 };
 const ctxOpts = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 };
 async function newPage(extra = {}) {
@@ -61,7 +61,7 @@ try {
   assert.equal(await ev(page, () => C), null, 'konu anlatımı açıldı');
 
   // (2) Aynı gün ikinci ders: alev yok; yanlış varsa "Yanlışları tekrar et"; konusu olmayan sıradaki ders doğrudan sorulara.
-  await ev(page, () => { __seq(.99, .99); __play('1-2', [1]); });
+  await ev(page, () => { __seq(.99, .99); __play('1-2', [1, 'telafi']); });
   assert.equal(await page.locator('.fign').count(), 0, 'ikinci derste alev yok');
   assert.equal(await page.locator('.end > svg').count(), 1, 'maskot');
   assert.equal(await page.locator('[data-go="tekrar-coz"]').count(), 1, 'yanlışları tekrar et duruyor');

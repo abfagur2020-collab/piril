@@ -57,9 +57,9 @@ ok(`index.html tüm inline script blokları hatasız (${scripts.length} blok)`);
   ok(`Ayarlar toggle (.sw) boyut & matematiksel sığma doğrulandı (${W}x${H}, topuz ${tw}x${th}, kayma ${tx}px)`);
 
   // Seçenek kartları (.sec .acts .gopt)
-  assert.ok(html.includes('.sec .acts .gopt{padding:10px 18px;min-height:unset;'), 'Kompakt seçenek kartı ölçüsü olmalı');
-  assert.ok(html.includes('.sec .acts .gopt b{font-size:13.5px;line-height:1.25;flex:0 0 36%}'), 'Sol başlık %36 ve 13.5px olmalı');
-  assert.ok(html.includes('.sec .acts .gopt small{font-size:11.5px;line-height:1.3;flex:1}'), 'Sağ açıklama 11.5px olmalı');
+  assert.ok(html.includes('.sec .acts .gopt{padding:12px 16px;min-height:unset;'), 'Kompakt seçenek kartı ölçüsü olmalı');
+  assert.ok(html.includes('.sec .acts .gopt b{font-size:16px;line-height:1.3}'), 'Başlık 16px olmalı');
+  assert.ok(html.includes('.sec .acts .gopt small{font-size:14px;line-height:1.4}'), 'Açıklama 14px olmalı');
   // v2.4.0'dan beri sürüm etiketi sabit "v12" değil; UI Kit CHANGELOG[0].version'dan (APP_VERSION) dinamik üretilir
   assert.ok(html.includes('id="verbtn"') && html.includes('Akımlı • Sürüm ${window.APP_VERSION'), 'Ayarlar sürüm etiketi APP_VERSION ile üretilmeli');
   const UiKit = require('../js/ui-kit.js');

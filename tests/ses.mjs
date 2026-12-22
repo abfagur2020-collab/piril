@@ -62,6 +62,7 @@ try {
   assert.equal(await page.locator('.qtoast').count(), 1);
   for (let i = 5; i < n; i++) { await page.click('#nx'); await answer(page, true); }
   await page.click('#nx');
+  while (await page.evaluate(() => C?.fin && !!document.querySelector('#ok'))) { await answer(page, true); await page.click('#nx'); } // telafi turu
   assert.equal(await page.evaluate(() => window.__log.at(-1)), 'bitti', 'ders sonu melodisi');
   assert.ok(await page.locator('.end h1').count());
   const osc = await page.evaluate(() => window.__osc.every(o => o.e > o.t && o.e - o.t <= .82));

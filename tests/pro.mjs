@@ -66,8 +66,8 @@ const doldur = async p => { for (const [k, v] of [['ad', 'Ayşe'], ['soyad', 'Y�
   await git(p, 'pro'); ok(!await p.$('#pro-ek'), 'kapalı: #pro ana ekrana döner');
   for (let i = 0; i < 2; i++) { await git(p, 'mulakat-sim'); await p.click('[data-vtrack="cv"]'); await p.fill('#cvtext', 'STM32 ile BLDC FOC, KiCad Buck'); await p.click('#vcstart'); ok(!!await p.waitForSelector('.duo-ring'), `kapalı: CV görüşmesi sınırsız (${i + 1})`); await p.click('#vccancelring'); }
   // Eski hata: go() diye bir işlev yoktu, seviye seçince ana ekrana dönülmüyordu.
-  await git(p, 'seviye'); await p.click('[data-plvl] >> nth=1'); await p.waitForTimeout(1000); ok(await p.evaluate(() => location.hash === '#ana'), 'seviye seçince ana ekrana dönülür');
-  await git(p, 'seviye'); await p.click('[data-pgoal] >> nth=0'); while (await p.$('[data-popt]')) await p.click('[data-popt] >> nth=0'); await p.click('#plapply'); await p.waitForTimeout(200); ok(await p.evaluate(() => location.hash === '#ana'), 'seviye raporundan derslere geçilir');
+  await git(p, 'seviye'); const once = await p.evaluate(() => Object.keys(S.done).length); await p.click('[data-plvl] >> nth=1'); await p.waitForTimeout(700); ok(await p.evaluate(n => location.hash === '#seviye' && Object.keys(S.done).length === n && /bir daha dokun/.test(document.querySelector('#plmsg').textContent), once), 'ilk dokunuş ders atlatmaz, onay ister'); await p.click('[data-plvl] >> nth=1'); await p.waitForTimeout(1000); ok(await p.evaluate(() => location.hash === '#ana'), 'seviye seçince ana ekrana dönülür');
+  await git(p, 'seviye'); await p.click('[data-pgoal] >> nth=0'); while (await p.waitForSelector('[data-popt]:enabled, #plapply').then(e => e.evaluate(x => !!x.dataset.popt))) await p.evaluate(() => document.querySelector('[data-popt]:enabled')?.click()); await p.click('#plapply'); await p.waitForTimeout(200); ok(await p.evaluate(() => location.hash === '#ana'), 'seviye raporundan derslere geçilir');
   await ctx.close(); }
 
 satis = true;

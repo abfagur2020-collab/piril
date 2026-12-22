@@ -248,7 +248,7 @@ try {
       save();
       location.hash = 'tekrar';
     });
-    await page.waitForSelector('.rvtag');
+    await page.click('.acl summary'); await page.waitForSelector('.rvtag');
     const firstDue = await page.evaluate(() => ({ due: dueIds(S, dayNum()), firstBadge: document.querySelector('.rvtag')?.textContent }));
     assert.equal(firstDue.due[0], '1-1-2', 'gecikmiş ve çok hatalı soru ilk sırada');
     assert.match(firstDue.firstBadge, /Gecikmiş \(3 gün\)/);

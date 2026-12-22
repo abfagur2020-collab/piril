@@ -247,7 +247,7 @@
   var DIGITS = ['siyah','kahverengi','kirmizi','turuncu','sari','yesil','mavi','mor','gri','beyaz'];
   var PALET = { d1: DIGITS, d2: DIGITS, d3: DIGITS, mult: DIGITS.concat(['altin','gumus']), tol: ['kahverengi','kirmizi','yesil','mavi','mor','gri','altin','gumus'] };
   var BANT_ADI = { d1: '1. rakam', d2: '2. rakam', d3: '3. rakam', mult: 'Çarpan', tol: 'Tolerans' };
-  var KOYU_YAZI = { sari: 1, beyaz: 1, altin: 1, gumus: 1, turuncu: 1, gri: 1 };
+  var KOYU_YAZI = { yesil: 1, sari: 1, beyaz: 1, altin: 1, gumus: 1, turuncu: 1, gri: 1 };
   var MULT_ADI = { siyah: '×1', kahverengi: '×10', kirmizi: '×100', turuncu: '×1k', sari: '×10k', yesil: '×100k', mavi: '×1M', mor: '×10M', gri: '×100M', beyaz: '×1G', altin: '×0,1', gumus: '×0,01' };
   var ARACLAR = [
     ['color', 'Renk', '<path d="M2 12h4M18 12h4"/><rect x="6" y="7" width="12" height="10" rx="3"/><path d="M10 7v10M14 7v10"/>'],

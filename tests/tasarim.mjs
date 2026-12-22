@@ -12,7 +12,7 @@ for (const [t, L] of Object.entries(P.TAHMIN)) L.forEach((q, i) => { const a = o
 console.log('ok  tahmin yönleri hesapla aynı');
 
 const br = await chromium.launch(), hata = [];
-const ac = async (hash, w = 390, tema) => { const c = await br.newContext({ viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true, colorScheme: tema || 'light' }); await c.addInitScript(() => localStorage.setItem('piril-hos', '1')); const p = await c.newPage(); p.on('pageerror', e => hata.push(e.message)); await p.goto(url + hash); await p.waitForFunction(() => typeof kapakEnd === 'function'); await p.evaluate(() => kapakEnd()); return p; };
+const ac = async (hash, w = 390, tema) => { const c = await br.newContext({ viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true, colorScheme: tema || 'light' }); await c.addInitScript(() => localStorage.setItem('piril-hos', '1')); const p = await c.newPage(); p.on('pageerror', e => hata.push(e.message)); await p.goto(url + hash); await p.waitForSelector('#app main', { state: 'attached' }); await p.evaluate(() => { kapakEnd?.(); }); p.setDefaultTimeout(8000); return p; };
 const isler = {
   telafi: async () => {
     const p = await ac('#ana');

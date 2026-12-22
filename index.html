@@ -265,6 +265,7 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .ps-th header{display:flex;justify-content:space-between;font-size:14px}
 .ps-th output{color:var(--soft);font-variant-numeric:tabular-nums}
 .ps-soru{grid-area:1/1;margin:0;min-height:4.35em;font-size:15px;line-height:1.45;transition:opacity .2s var(--e-out)}
+@media (max-width:374px){.ps-soru{min-height:7.25em}}
 .ps-soru.gizli{opacity:0;visibility:hidden}
 .ps-sec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .ps-sec button{min-height:48px;padding:0 4px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 15px var(--disp);transition:transform .1s var(--e-out)}
@@ -274,7 +275,7 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .ps-sec .kotu:disabled{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
 .ps-son{min-height:44px;border:0;border-radius:12px;background:var(--hi1);color:var(--ink);font:600 15px var(--disp);transition:transform .1s var(--e-out),opacity .2s var(--e-out)}
 .ps-son:disabled{opacity:.45}
-.ps-iz{fill:none;stroke:currentColor;stroke-width:1.5;stroke-dasharray:5 4;opacity:.6}
+.ps-iz{fill:none;stroke:#fff;stroke-width:1.5;stroke-dasharray:5 4;opacity:.65}
 .ps-metrics .bak{box-shadow:inset 0 0 0 2px var(--copper)}
 /* Katlanır liste: uzun ayrıntı istenince açılır. */
 .acl>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:600;cursor:pointer;list-style:none}
@@ -965,6 +966,12 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 .gpo:focus{outline:none;background:color-mix(in srgb,var(--ink) 9%,transparent)}
 .gpo:active{background:color-mix(in srgb,var(--ink) 15%,transparent)}
 /* Dokun-öğren: altı noktalı terim, alttan açılan kart ve Sözlük */
+/* Ortak basma tepkisi: kendi tepkisi olmayan her düğme parmak değince koyulaşır (düşük özgüllük, bileşen kuralları ezer) */
+:where(#app) :where(button,summary,[role=button]):where(:active:not(:disabled)){filter:brightness(.9)}
+@media (prefers-color-scheme:dark){:where(:root:not([data-theme=light])) :where(#app) :where(button,summary,[role=button]):where(:active:not(:disabled)){filter:brightness(1.25)}}
+:where(:root[data-theme=dark]) :where(#app) :where(button,summary,[role=button]):where(:active:not(:disabled)){filter:brightness(1.25)}
+@media (max-width:374px){.stat .rn{white-space:nowrap;font-size:15px}}
+.term:active{background:color-mix(in srgb,var(--term) 22%,transparent)}
 .term{font:inherit;color:inherit;user-select:text;-webkit-user-select:text;text-align:inherit;display:inline;padding:0;border-radius:3px;text-decoration:underline dotted var(--term) 2px;text-underline-offset:.22em}
 .term[aria-expanded=true]{background:var(--sel)}
 .tpop{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;width:min(488px,calc(100% - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));display:grid;gap:8px;padding:16px;background:var(--card);border:2px solid var(--term);border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.28);animation:tpin var(--t-orta) var(--e-out)}
@@ -1054,7 +1061,7 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 @keyframes qbob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){.qbar .qi{animation:none}.qbar button{transition:none}}
 @media (prefers-contrast:more){.qbar button::before,.qbar button::after{display:none}}
-.qbar button small{font:600 11.5px/1.15 var(--body);color:#fff}
+.qbar button small{font:600 12px/1.15 var(--body);color:#fff}
 /* Basma dalgası (js/ui-kit.js) ve karttan büyüyerek açılma. .dalga kendi kutusunda kırpılır. */
 :is(.gopt,.pt-tab,.pt-chip,.pt-seg-btn,.pt-bs,.pt-renk,.is-opt,.fqbtn,.gdc,#vcstart){position:relative}
 .dalga{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;transition:opacity var(--t-orta) var(--e-out)}
@@ -2958,7 +2965,7 @@ const sozBitti = p => p.length === 4 && p[3] === 3 && p[1] >= S.plen; // son hed
 const sozSonra = () => sozBitti(S.pledge) ? (SOZLAR.find(x => x[0] > S.plen) || SOZLAR.at(-1))[0] : S.plen; // tamamlanınca bir büyüğü önerilir
 function pledgeCard(t) {
   const p = S.pledge, n = S.plen;
-  if (p.length !== 4 || p[3] === 3) return S.pcta && sozBitti(p) ? /* ilk hedef önerisi Profil'de; ana ekranda tek ana eylem kalsın */ `<section class="shc${sozBitti(p) ? ' bitti' : ''}" aria-labelledby="shch"><h2 id="shch" tabindex="-1">${sozBitti(p) ? `${n} günlük hedef tamam!` : 'Seri hedefi koy'}</h2><p class="note">${sozBitti(p) ? 'Harika iş! Sıradaki hedef ne olsun?' : 'Her gün biraz çalış, hedefe ulaşınca jeton kazan.'}</p>${sozSec(sozSonra())}<div class="sa"><button class="ak-btn ak-btn--md ak-btn--primary" id="shkoy">${sozBitti(p) ? 'Yeni hedef koy' : 'Hedefi başlat'}</button><button class="btn alt" id="shkapat">Kapat</button></div></section>` : '';
+  if (p.length !== 4 || p[3] === 3) return S.pcta && sozBitti(p) ? /* ilk hedef önerisi Profil'de; ana ekranda tek ana eylem kalsın */ `<section class="shc bitti" aria-labelledby="shch"><h2 id="shch" tabindex="-1">${n} günlük hedef tamam!</h2><p class="note">Harika iş! Sıradaki hedef ne olsun?</p>${sozSec(sozSonra())}<div class="sa"><button class="ak-btn ak-btn--md ak-btn--primary" id="shkoy">Yeni hedef koy</button><button class="btn alt" id="shkapat">Kapat</button></div></section>` : '';
   const fix = S.rpLost && S.rpDay === t && p[1] && p[2] === S.rpFor; // seri bugün onarılırsa söz de geri gelir
   if (p[3] === 2) return `<section class="soz" aria-labelledby="sozh"><h2 id="sozh" tabindex="-1">${p[1] ? 'Söz bitti, istersen yeniden başla' : 'Söz başlamadı, istersen bugün başla.'}</h2><p class="note">${fix ? 'Serini bugün onarırsan söz de kaldığı yerden sürer.' : p[1] ? 'Seri bazen kopar. Yeni söz bugünden sayılır.' : 'Yeni söz bugünden sayılır.'}</p><div class="sa"><button class="btn alt" id="sozyeni">Yeniden söz ver</button><button class="btn alt" id="sozkapat">Kapat</button></div></section>`;
   const ok = p[2] === t;
@@ -4578,12 +4585,12 @@ function karakter(mode) {
   });
   const inp = (id, k, n) => { const el = $(id); el.oninput = () => { d[k] = pClean(el.value, n); draw(); $('#kerr').textContent = ''; }; };
   inp('#kname', 'ad', AD_N[1]); inp('#knick', 'lakap', LAKAP_N[1]);
-  $('#kname').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#knick').focus(); } };
+  $('#kname').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if ($('#knick').checkVisibility?.() === false) e.target.blur(); else $('#knick').focus(); } };
   $('#knick').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } };
   $('#ksave').onclick = () => {
     if (hos && !d.lakap) d.lakap = 'Devre Kâşifi'; // ilk kayıtta istenmez; Profil'den değişir
-    const miss = profMissing(d);
-    if (miss.length) { $('#kerr').textContent = `Eksik: ${miss.join(', ')}. ${miss.some(m => /ad|lakap/.test(m)) ? 'Ad ve lakap en az 2 harf olmalı.' : ''}`.trim(); snd('yanlis'); return; }
+    const tum = profMissing(d), miss = d.g ? tum : tum.filter(m => !/saç|kostüm/.test(m)); // saç ve kostüm cinsiyetle birlikte seçilir
+    if (miss.length) { $('#kerr').textContent = `Eksik: ${miss.join(', ')}. ${miss.some(m => /ad|lakap/.test(m)) ? hos ? 'Ad en az 2 harf olmalı.' : 'Ad ve lakap en az 2 harf olmalı.' : ''}`.trim(); snd('yanlis'); return; }
     S.prof = profFix({ ...d, at: Date.now() }); PirilTelemetry.track('onboarding_step', { step: 'karakter', mode }, S.tel); save(); snd('dogru'); buzz(12); anonStart();
     if (mode === 'hos') return welcome(3);
     if (mode === 'duzen') return nav('profil');
