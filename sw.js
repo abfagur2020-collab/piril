@@ -1,6 +1,6 @@
 // KURAL: CHANGELOG'a yeni sürüm eklendiğinde bu önbellek sürümünü de artır.
 // Sayfa ağdan önce denenir (3 sn), olmazsa önbellekten açılır; internet varken her açılış en yeni sürümdür.
-const CACHE = 'piril-v2.10.0';
+const CACHE = 'piril-v2.11.0';
 const FILES = [
   './',
   './manifest.webmanifest',
@@ -31,6 +31,9 @@ const FILES = [
   './js/dalga-devre.js',
   './js/dalga-mulakat.js',
   './js/dalga-sorular.js',
+  './js/ariza.js',
+  './js/dinle.js',
+  './js/hazirlik.js',
   './js/cv-interview.js',
   './js/interview-video.js',
   './js/ui-kit.js',

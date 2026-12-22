@@ -318,6 +318,61 @@ body:has(.dm-ust)::before{height:env(safe-area-inset-top,0px);background:var(--b
 .dm-liste small{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
 .dm-ders{flex:none;max-width:48%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--hi1);color:var(--ink);font:600 14px/1.2 var(--disp);transition:transform .1s var(--e-out)}
 .dm-ders:active{transform:scale(.96)}
+.dnl{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);font:600 15px var(--disp);transition:transform .1s var(--e-out)}
+.dnl:active{transform:scale(.96)}
+.dnl svg{width:22px;height:22px}
+.dnl[aria-pressed=true]{border-color:var(--focus);color:var(--focus)}
+.dnl-not{margin:0}.dnl-not:empty{display:none}
+.hz{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.hz-b{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hz h2{margin:0;font:800 18px/1.3 var(--disp)}
+.hz p{margin:0;font-size:15px;color:var(--soft)}
+.hz-d{min-height:44px;padding:0 6px;border:0;background:none;color:var(--focus);font:600 15px var(--body)}
+.hz-d:active{opacity:.6}
+.hz-i{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:600 16px var(--body);text-align:left;transition:transform .1s var(--e-out)}
+.hz-i:active{transform:scale(.98)}
+.hz-i i{flex:none;display:grid;place-items:center;width:22px;height:22px;border:2px solid var(--soft);border-radius:50%}
+.hz-i svg{width:14px;height:14px}
+.hz-i span{flex:1}
+.hz-i small{font-size:14px;color:var(--good)}
+.hz-i.ok i{border-color:var(--good);background:var(--good);color:var(--card)}
+.hz-t{display:grid;gap:6px;font-weight:600}
+.hz-t input{min-height:52px;width:100%;box-sizing:border-box;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 17px var(--body)}
+.hz-a{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;padding:0;border:0}
+.hz-a legend{padding:0 0 6px;font-weight:600}
+.hz-a label{position:relative;display:grid}
+.hz-a input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
+.hz-a span{display:grid;place-items:center;min-height:52px;padding:4px 8px;border:2px solid var(--line);border-radius:12px;background:var(--card);font:600 15px/1.25 var(--body);text-align:center}
+.hz-a :checked+span{border-color:var(--focus);background:var(--hi2)}
+.hz-a :focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+.az-kapi,.az-liste button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;min-height:64px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-align:left;font:15px/1.4 var(--body);transition:transform .1s var(--e-out)}
+.az-kapi:active,.az-liste button:active{transform:scale(.98)}
+:is(.az-kapi,.az-liste) b{font:800 17px/1.3 var(--disp)}
+:is(.az-kapi,.az-liste) span{grid-column:1/-1;color:var(--soft)}
+.az-liste{display:grid;gap:10px}
+.az-liste small{font-size:14px;font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
+.az-n{cursor:pointer}
+.az-n .az-h{fill:transparent}
+.az-n .az-d{fill:var(--card);stroke:var(--focus);stroke-width:2.5}
+.az-n text{font:800 13px var(--disp);fill:var(--focus)}
+.az-n.on .az-d{fill:var(--focus)}.az-n.on text{fill:var(--card)}
+.az-n:active .az-d{stroke-width:5}
+.az-dmm b{min-width:5.2em}
+.az-dmm span{flex:1 1 100%}
+.az-p{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.az-p button{display:grid;gap:2px;justify-items:center;min-height:56px;padding:6px 2px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 14px var(--body);font-variant-numeric:tabular-nums;transition:transform .1s var(--e-out)}
+.az-p button:active{transform:scale(.95)}
+.az-p b{font:800 16px var(--disp)}
+.az-p .on{border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
+.az-ip{min-height:44px;padding:0;border:0;background:none;color:var(--focus);font:600 15px var(--body);text-align:left;text-decoration:underline;text-underline-offset:3px}
+.az-ip:active{opacity:.6}
+[data-az-son]{display:grid;gap:12px}[data-az-son]:empty{display:none}
+.az-h2{margin:4px 0 0;font:800 18px var(--disp)}
+.az-t{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.az-t :is(th,td){padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+.az-t th:first-child{text-align:left}
+.az-t small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+.az-t .fark td:last-child{color:var(--bad);font-weight:700}
 .dm-alan{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .dm-alan .btn{grid-column:1/-1}
 .dm-alan button:not(.btn){min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:600 15px var(--disp);transition:transform .1s var(--e-out)}
@@ -1701,6 +1756,9 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 <script src="js/dalga-devre.js"></script>
 <script src="js/dalga-mulakat.js"></script>
 <script src="js/dalga-sorular.js"></script>
+<script src="js/ariza.js"></script>
+<script src="js/dinle.js"></script>
+<script src="js/hazirlik.js"></script>
 <script src="js/cv-interview.js"></script>
 <script src="js/interview-video.js"></script>
 <script src="js/arkadas.js"></script>
@@ -2601,7 +2659,7 @@ function gisButton(el, text, done) {
     g.accounts.id.renderButton(el, { type: 'standard', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'filled_black' : 'outline', size: 'large', text, shape: 'pill', logo_alignment: 'center', width: Math.min(340, el.clientWidth || 340), locale: 'tr' });
   });
 }
-async function cloudSignOut() { clearTimeout(cloudTimer); cloudTimer = 0; await cloudPush().catch(() => {}); await pushBirak(); await cloud.au.signOut(cloud.auth); setMeta({ cikis: 1 }); PirilArkadas.temizle(); PirilPro.temizle(); cloudMsg = ''; }
+async function cloudSignOut() { clearTimeout(cloudTimer); cloudTimer = 0; await cloudPush().catch(() => {}); await pushBirak(); await cloud.au.signOut(cloud.auth); setMeta({ cikis: 1 }); PirilArkadas.temizle(); PirilHazirlik.temizle(); PirilPro.temizle(); cloudMsg = ''; }
 // Hesap silme (Google ya da anonim): bulut kaydı ve hesap silinir; bu cihazdaki ilerleme kalır, bir daha anonim kayıt açılmaz.
 async function cloudDelete() {
   clearTimeout(cloudTimer); cloudTimer = 0; goneUids.add(cloudUser.uid); await cloudPushP.catch(() => {});
@@ -2975,6 +3033,7 @@ function contCard(nx) {
   return `<section class="cont" style="--cm:${m};--cm2:${dark(m)}" aria-labelledby="conth"><div><p class="ck">Ünite ${nx.unit + 1} · Ders ${ls.indexOf(nx) + 1}/${ls.length}</p><h2 id="conth">${esc(UNITS[nx.unit].name)}</h2></div><button class="cmap" id="cmap" type="button" aria-label="Ders haritasında sıradaki derse git">Harita ${ls.filter(l => l.id in S.done).length}/${ls.length}</button>
   <button class="cbtn" id="cont" type="button"${unlocked(nx) ? '' : ' disabled'}>${ZAP}<b>${S.xp ? 'Devam et' : 'Başla'}</b><span>${tx(nx.name)}</span></button></section>`;
 }
+const hzVeri = () => ({ bugun: dayNum(), dersler: LESSONS, done: S.done, vade: dueIds(S, dayNum()).length }); // mülakat günü planı (js/hazirlik.js)
 function home() {
   const t = dayNum(), x = todayXp(S, t), st = liveStreak(S, t), nx = LESSONS.find(l => !(l.id in S.done)), G = S.goal, ign = x > 0 && flameDay !== t;
   if (x) flameDay = t;
@@ -2982,6 +3041,7 @@ function home() {
     : st ? ['Devam edelim', `Hedefe ${G - x} XP kaldı.`] : ['Yeniden yakalım', 'Bir derslik 3 dakikan var mı?'];
   return `<main class="scr">${netBanner(true)}<div class="stat"><span class="sk">${flame(x > 0, ign)}<span class="rn">${st} günlük seri</span><span class="sr">. ${x ? 'Seri yanıyor' : 'Bugün seri yanmadı'}</span></span><span>${ICON.xp}<span class="rn">${S.xp} XP</span></span><div class="goal">${bar(x, G, 'Günlük hedef')}Bugün ${x} / ${G} XP</div></div>
   ${contCard(nx)}
+  ${PirilHazirlik.kart({ ...hzVeri(), ac: unlocked, git: l => `${l.k ? 'konu' : 'ders'}-${l.id}` })}
   ${S.rpLost && S.rpDay === t ? `<section class="rp" aria-labelledby="rph">${IGNITE}<div><h2 id="rph">Serin bozuldu (${S.rpLost} gün).</h2><p>Bugün ${RP_N} ders bitirirsen geri gelsin. Onarma bir kaçırma hakkı sayılır, hak 7 gün sonra dolar.</p>${bar(S.rpN, RP_N, 'Seri onarma')}<small>${S.rpN} / ${RP_N} ders</small></div></section>` : ''}
   ${PirilArkadas.html.gelen()}
   ${gdKart()}
@@ -3464,8 +3524,9 @@ function intro(l, focusIdx = -1, refOnly = false) {
   C = null;
   const n = l.k.length, seen = new Set(), sim = (c, p) => `<div class="fig" id="${p}sv"></div><div class="read" id="${p}rd"></div><div>${simSliders(c.sim, p)}</div><p class="note" id="${p}warn" aria-live="polite"></p>`;
   app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Çık">${ICON.x}</button><p class="kind">Konu anlatımı · ${n} kart</p></div><h1 tabindex="-1">${tx(l.name)}</h1>
-  ${l.k.map((c, i) => `<section class="kart${i === focusIdx ? ' on' : ''}" id="kart-${i}"><p class="kind">${i + 1}/${n}</p><h2>${tx(c.h)}</h2><p>${txg(c.p, seen)}</p>${c.f ? `<div class="frm">${c.f.map(x => `<code>${tx(x)}</code>`).join('')}</div>` : ''}${c.c ? `<div class="fig">${circuit(c.c, { flow: c.fl || true })}</div>` : ''}${c.sim ? sim(c, `k${i}-`) : ''}${c.r ? `<div class="real"><b>Gerçek hayatta</b><p>${tx(c.r.replace(/^Gerçek hayatta:?\s*/i, ''))}</p></div>` : ''}</section>`).join('')}</main>
+  ${l.k.map((c, i) => `<section class="kart${i === focusIdx ? ' on' : ''}" id="kart-${i}"><p class="kind">${i + 1}/${n}</p><h2>${tx(c.h)}</h2>${PirilDinle.dugme(i)}<p>${txg(c.p, seen)}</p>${c.f ? `<div class="frm">${c.f.map(x => `<code>${tx(x)}</code>`).join('')}</div>` : ''}${c.c ? `<div class="fig">${circuit(c.c, { flow: c.fl || true })}</div>` : ''}${c.sim ? sim(c, `k${i}-`) : ''}${c.r ? `<div class="real"><b>Gerçek hayatta</b><p>${tx(c.r.replace(/^Gerçek hayatta:?\s*/i, ''))}</p></div>` : ''}</section>`).join('')}</main>
   <div class="foot">${refOnly ? '<button class="btn alt" data-go="ana">Derslere dön</button>' : `<button class="btn" data-go="ders-${l.id}">Sorulara başla</button>`}</div>`;
+  PirilDinle.bagla(app, i => { const c = l.k[i]; return `${c.h}. ${c.p} ${c.r || ''}`; });
   l.k.forEach((c, i) => { if (!c.sim) return; const p = `k${i}-`, draw = () => simDraw(c.sim, p); SIMS[c.sim].s.forEach(s => $(`#${p}s-${s[0]}`).oninput = draw); draw(); });
   focusTop();
   if (focusIdx >= 0) { const el = $(`#kart-${focusIdx}`); if (el) el.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' }); }
@@ -3708,6 +3769,7 @@ function finish() {
 /* ---------- v7 Yeni Ekranlar: Cep Araçları + Osiloskop, Seviye Tespit, Mülakat Simülasyonu ---------- */
 function openToolsView() {
   app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Geri">${ICON.x}</button><p class="kind">Cep Araçları & Canlı Lab</p></div>
+  <button type="button" class="az-kapi" data-go="ariza"><b>Arıza masası</b><span>Bozuk devreyi ölç, arızalı parçayı bul. 8 devre, 32 arıza.</span></button>
   <section class="sec"><h2>Cep Araçları</h2><div id="tools-mount">${typeof PirilTools !== 'undefined' ? PirilTools.renderToolsHTML() : ''}</div></section>
   <section class="sec"><h2>Canlı Osiloskop</h2><div id="scope-mount">${typeof PirilScope !== 'undefined' ? PirilScope.renderScopeHTML('buck') : ''}</div></section>
   </main>`;
@@ -3821,6 +3883,7 @@ function openInterviewSimView(selectedTrack = 'guc', selectedLang = 'tr') {
   const langs = typeof PirilVideoInterview !== 'undefined' ? PirilVideoInterview.LANGUAGES : [{ id: 'tr', label: 'Türkçe', active: true }];
   const tracks = typeof PirilVideoInterview !== 'undefined' ? PirilVideoInterview.TRACKS : [];
   app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Geri">${ICON.x}</button><p class="kind">Pırıl Görüntülü Mülakat Odası</p></div>
+  ${PirilHazirlik.oku() ? '' : '<button type="button" class="az-kapi" data-go="plan"><b>Mülakat günün belli mi?</b><span>Tarihi gir, kalan dersleri günlere bölelim.</span></button>'}
   <section class="sec"><div class="dm-giris"><b>Dalga şekilli mülakat</b><p class="note">Ne olur, neden, şimdi tasarla. Cevabını osiloskopta görürsün. 30 sorudan 5’i gelir.</p><div class="dm-alan"><button type="button" class="btn alt" data-go="dalga">Karışık başla</button><button type="button" data-go="dalga-guc">Güç</button><button type="button" data-go="dalga-motor">Motor</button><button type="button" data-go="dalga-analog">Analog</button></div></div>
   <h2>Mülakat Dili</h2>
   <div class="pt-tabs">${langs.map(l => `<button type="button" class="pt-tab${l.id === selectedLang ? ' is-active' : ''}" data-vlang="${l.id}" ${l.active ? '' : 'disabled'}>${esc(l.label)}</button>`).join('')}</div>
@@ -4105,6 +4168,7 @@ function renderVideoCallReport() {
   <p class="note">Tamamlanan soru: ${answered} / ${total}</p>
   <ul class="list">${vc.answers.map(x => `<li><b>${x.ok ? '✓' : '✗'} %${x.score}</b> · ${esc(x.q.skill || x.q.track || '')}<small>${tx(x.q.q)}</small></li>`).join('')}</ul>
   <div class="bts"><button type="button" class="btn" id="vcagain">Yeni Mülakat</button><button type="button" class="btn alt" data-go="ana">Derslere Dön</button></div></section></main>`;
+  if (answered) PirilHazirlik.isaret('prova', dayNum());
   $('#vcagain').onclick = () => openInterviewSimView(vc.track, vc.lang);
   activeVideoCall = null;
   return focusTop();
@@ -4376,8 +4440,10 @@ function route() {
   if (h === 'araclar') return openToolsView();
   if (h === 'seviye') return openPlacementView();
   if (h === 'mulakat-sim') return openInterviewSimView();
+  if (h === 'ariza' || h.startsWith('ariza-')) return PirilAriza.ekran(app, { id: h.slice(6), bitti: () => PirilHazirlik.isaret('ariza', dayNum()), esc: s => escA(s), tx, x: ICON.x, buzz: k => buzz(0, k), ders: id => LESSONS.find(l => l.id === id).name });
+  if (h === 'plan') return PirilHazirlik.ekran(app, { ...hzVeri(), x: ICON.x, nav });
   const dg = /^dalga(?:-(guc|motor|analog))?$/.exec(h);
-  if (dg) return PirilDalga.ekran(app, { alan: dg[1], esc: s => escA(s), x: ICON.x, buzz: k => buzz(0, k), ders: id => LESSONS.find(l => l.id === id).name });
+  if (dg) return PirilDalga.ekran(app, { alan: dg[1], bitti: () => PirilHazirlik.isaret('dalga', dayNum()), esc: s => escA(s), x: ICON.x, buzz: k => buzz(0, k), ders: id => LESSONS.find(l => l.id === id).name });
   if (/^pro(-|$)/.test(h)) return PirilPro.ekran(h.slice(4));
   shown = h === 'profil' || h === 'ayarlar' ? h : h.startsWith('tekrar') ? 'tekrar' : 'ana';
   if (shown === 'ana' && pledgeTick(S, dayNum())) save(); // seri koptuysa söz biter

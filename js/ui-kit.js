@@ -21,6 +21,15 @@
 
   var CHANGELOG = [
     {
+      version: '2.11.0',
+      items: [
+        'Yeni: Arıza masası. Bozuk devreyi ölç, arızalı parçayı bul. 8 devre, 32 arıza (Cep Araçları).',
+        'Dalga şekilli mülakat 30 soruya çıktı: boost, motor, MOSFET sürme ve ön şarj eklendi. Alanını seçebilirsin.',
+        'Mülakat gününü gir, kalan dersleri günlere bölelim.',
+        'Konu kartlarında Dinle düğmesi: formüller ve birimler Türkçe okunur.'
+      ]
+    },
+    {
       version: '2.10.0',
       items: [
         'Yeni: Dalga şekilli mülakat. Ne olur, neden, şimdi tasarla; her cevabın sonucunu osiloskopta gör.',

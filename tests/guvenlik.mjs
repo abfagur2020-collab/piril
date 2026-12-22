@@ -199,7 +199,7 @@ try {
   // Normal kullanımda tek ihlal yok: sekmeler, ders, hesap makinesi, araçlar, sözlük, mülakat, CV, giriş, yedek indirme
   p = await ac('#ana'); const ihlal = [];
   const topla = async ad => { for (const v of await p.evaluate(() => window.__csp.splice(0))) ihlal.push(`${ad}: ${v}`); };
-  for (const h of ['ana', 'tekrar', 'profil', 'ayarlar', 'karakter', 'sozluk', 'seviye', 'araclar', 'dalga', 'konu-1-1', 'ders-1-1', 'tanitim', 'ref-1-1']) { await git(p, h); await topla(h); }
+  for (const h of ['ana', 'tekrar', 'profil', 'ayarlar', 'karakter', 'sozluk', 'seviye', 'araclar', 'dalga', 'ariza', 'ariza-led', 'plan', 'konu-1-1', 'ders-1-1', 'tanitim', 'ref-1-1']) { await git(p, h); await topla(h); }
   await git(p, 'ders-1-1'); await p.locator('.opt').first().click({ timeout: 2000 }).catch(() => {}); await p.locator('.foot .btn').first().click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(400); await topla('cevap');
   await git(p, 'ana'); await git(p, 'mulakat-sim'); await p.click('[data-vtrack="cv"]'); await p.fill('#cvtext', 'STM32F4 ile BLDC FOC motor sürücü, KiCad Buck dönüştürücü, CAN Bus, BMS'); await topla('cv');
   await p.click('#vcstart'); await p.waitForSelector('.duo-call', { timeout: 6000 }); await p.waitForTimeout(500); await topla('arama'); await p.click('#vcendtop'); await topla('karne');
