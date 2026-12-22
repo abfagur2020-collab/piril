@@ -12,7 +12,7 @@
   'use strict';
   var N = 5; // bir görüşmedeki soru: 3 buck, 1 RC, 1 op-amp
   var EK = { 'b-f': ['b-f', 'Frekans (fSw)', 50, 400, 2, 100, 0, ' kHz'] };
-  var OLCU = { vout: 'Çıkış', di: 'Dalgalanma', ipk: 'Tepe akım', mod: 'Mod', tau: 'Sabit τ', tau5: 'Dolma 5τ', v1: '1τ anında', fc: 'Kesim fc', cikis: 'Çıkış tepesi', ideal: 'İstenen tepe', durum: 'Durum' };
+  var OLCU = { vout: 'Çıkış', di: 'Dalgalanma', ipk: 'Tepe akım', mod: 'Mod', tau: 'Sabit τ', tau5: 'Dolma 5τ', v1: '1τ anında', fc: 'Kesim fc', cikis: 'Çıkış tepesi', ideal: 'İstenen', durum: 'Durum' };
   var B = { 'b-vin': 12, 'b-duty': 40, 'b-l': 48, 'b-il': 1, 'b-f': 100 }, R = { 'r-vin': 5, 'r-r': 10, 'r-c': 1 }, O = { 'o-vin': 2, 'o-av': 6, 'o-vcc': 10 };
   function ile(a, b) { return Object.assign({}, a, b); }
 
