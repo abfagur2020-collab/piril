@@ -242,149 +242,206 @@
     return { ok: true, rOhm: r, cFarad: c, rFormatted: formatUnit(r, 'Ω'), cFormatted: formatUnit(c, 'F'), tau: tau, tauFormatted: formatUnit(tau, 's'), tau5: tau5, tau5Formatted: formatUnit(tau5, 's'), fc: fc, fcFormatted: formatUnit(fc, 'Hz') };
   }
 
-  function buildSelectOptions(keys, sel) {
-    return keys.map(function (k) { return '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + COLOR_TABLE[k].name + '</option>'; }).join('');
+  /* ---------- Arayüz ----------
+   * Her araç: çizim, sonuç, ayar. Beş panel aynı ızgara hücresinde durur (yükseklik en uzuna göre): sekme ya da değer değişince sayfa oynamaz. */
+  var DIGITS = ['siyah','kahverengi','kirmizi','turuncu','sari','yesil','mavi','mor','gri','beyaz'];
+  var PALET = { d1: DIGITS, d2: DIGITS, d3: DIGITS, mult: DIGITS.concat(['altin','gumus']), tol: ['kahverengi','kirmizi','yesil','mavi','mor','gri','altin','gumus'] };
+  var BANT_ADI = { d1: '1. rakam', d2: '2. rakam', d3: '3. rakam', mult: 'Çarpan', tol: 'Tolerans' };
+  var KOYU_YAZI = { sari: 1, beyaz: 1, altin: 1, gumus: 1, turuncu: 1, gri: 1 };
+  var MULT_ADI = { siyah: '×1', kahverengi: '×10', kirmizi: '×100', turuncu: '×1k', sari: '×10k', yesil: '×100k', mavi: '×1M', mor: '×10M', gri: '×100M', beyaz: '×1G', altin: '×0,1', gumus: '×0,01' };
+  var ARACLAR = [
+    ['color', 'Renk', '<path d="M2 12h4M18 12h4"/><rect x="6" y="7" width="12" height="10" rx="3"/><path d="M10 7v10M14 7v10"/>'],
+    ['smd', 'SMD', '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7v10M17 7v10"/>'],
+    ['led', 'LED', '<path d="M3 12h5M16 12h5M8 6v12l8-6zM16 6v12M17 4l2-2M20 6l2-2"/>'],
+    ['divider', 'Bölücü', '<rect x="7" y="3" width="6" height="7" rx="1.500"/><rect x="7" y="14" width="6" height="7" rx="1.500"/><path d="M10 10v4M10 12h10"/>'],
+    ['rc', 'RC', '<path d="M3 7h7c5 0 5 10 11 11"/><path d="M3 21h18"/>']
+  ];
+
+  function tr(v) { return String(v).replace('.', ','); }
+  function sayi(v) { var t = String(v).trim().replace(',', '.'); return t === '' ? NaN : Number(t); }
+  function kisa(v, d) { return Number.isFinite(v) ? tr(Number(v.toFixed(d == null ? 2 : d))) : '—'; }
+  function dolgu(r) { r.style.setProperty('--p', (r.max - r.min ? (r.value - r.min) / (r.max - r.min) : 0).toFixed(4)); }
+
+  /* Sekme şeridi: hap seçilen sekmeye kayar. attr: data-pt-tab / data-ps-tab. Ok tuşlarıyla da gezilir. */
+  function sekmele(kok, attr, git) {
+    var serit = kok.querySelector('.pt-segs'), bs = Array.prototype.slice.call(serit.querySelectorAll('[' + attr + ']'));
+    function sec(n, odak) {
+      var once = bs.findIndex(function (b) { return b.classList.contains('is-active'); });
+      serit.style.setProperty('--i', n); kok.style.setProperty('--yon', n < once ? -1 : 1);
+      bs.forEach(function (b, k) { b.classList.toggle('is-active', k === n); b.setAttribute('aria-selected', k === n); b.tabIndex = k === n ? 0 : -1; });
+      if (odak) bs[n].focus();
+      if (n !== once) git(bs[n].getAttribute(attr));
+    }
+    bs.forEach(function (b, k) {
+      b.addEventListener('click', function () { sec(k); });
+      b.addEventListener('keydown', function (e) { var y = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (y) { e.preventDefault(); sec((k + y + bs.length) % bs.length, true); } });
+    });
   }
+  function goster(el, on) { el.classList.toggle('is-active', on); el.inert = !on; }
+  function hucre(ks) { return '<dl class="ps-metrics">' + ks.map(function (k) { return '<div><dt>' + k[1] + '</dt><dd data-pt-c="' + k[0] + '">—</dd></div>'; }).join('') + '</dl>'; }
+  function sonuc(ad, baslik, ks) {
+    return '<div class="pt-out" data-pt-out="' + ad + '"><p class="pt-out-main"><small data-pt-c="ad">' + baslik + '</small><b data-pt-c="ana"></b></p>' + (ks ? hucre(ks) : '') + '<p class="pt-out-sub" data-pt-c="not"></p></div>';
+  }
+  /* Ayar satırı: ad, elle yazılabilen değer, kaydırıcı. e24=1: kaydırıcı standart E24 değerleri arasında gezer. */
+  function satir(k, ad, birim, val, min, max, step, e24) {
+    return '<div class="ps-sl" data-pt-row="' + k + '"' + (e24 ? ' data-pt-e24' : '') + '><label for="pt-' + k + '">' + ad + '</label><span class="pt-val"><input class="pt-input" id="pt-' + k + '" type="text" inputmode="decimal" autocomplete="off" value="' + tr(val) + '" data-pt-n="' + k + '"><i>' + birim + '</i></span>'
+      + '<input type="range" aria-label="' + ad + '" min="' + min + '" max="' + max + '" step="' + step + '" data-pt-r="' + k + '"></div>';
+  }
+  function direncSVG(x, y, w, h) { return '<rect class="pt-r" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="5"/>'; }
 
   function renderToolsHTML() {
-    var digitKeys = ['siyah','kahverengi','kirmizi','turuncu','sari','yesil','mavi','mor','gri','beyaz'];
-    var multKeys = digitKeys.concat(['altin','gumus']);
-    var tolKeys = ['kahverengi','kirmizi','yesil','mavi','mor','gri','altin','gumus','yok'];
-    return [
-      '<div class="pt-root" data-pt-root>',
-      '<div class="pt-tabs" role="tablist">',
-      '<button type="button" class="pt-tab is-active" data-pt-tab="color" role="tab" aria-selected="true">Renk Kodu</button>',
-      '<button type="button" class="pt-tab" data-pt-tab="smd" role="tab" aria-selected="false">SMD Kod</button>',
-      '<button type="button" class="pt-tab" data-pt-tab="led" role="tab" aria-selected="false">LED Direnç</button>',
-      '<button type="button" class="pt-tab" data-pt-tab="divider" role="tab" aria-selected="false">Bölücü</button>',
-      '<button type="button" class="pt-tab" data-pt-tab="rc" role="tab" aria-selected="false">RC Filtre</button>',
-      '</div>',
-      '<section class="pt-panel is-active" data-pt-panel="color">',
-      '  <div class="pt-seg"><button type="button" class="pt-seg-btn is-active" data-pt-bandmode="4">4 Bant</button><button type="button" class="pt-seg-btn" data-pt-bandmode="5">5 Bant</button></div>',
-      '  <div class="pt-resistor-vis"><span class="pt-resistor-lead"></span><div class="pt-resistor-body" data-pt-resistor-vis></div><span class="pt-resistor-lead"></span></div>',
-      '  <div class="pt-row">',
-      '    <label class="pt-field"><span class="pt-label">1. Bant</span><select class="pt-select" data-pt-b="0">' + buildSelectOptions(digitKeys, 'sari') + '</select></label>',
-      '    <label class="pt-field"><span class="pt-label">2. Bant</span><select class="pt-select" data-pt-b="1">' + buildSelectOptions(digitKeys, 'mor') + '</select></label>',
-      '    <label class="pt-field pt-hidden" data-pt-b3-wrap><span class="pt-label">3. Bant</span><select class="pt-select" data-pt-b="2">' + buildSelectOptions(digitKeys, 'siyah') + '</select></label>',
-      '    <label class="pt-field"><span class="pt-label">Çarpan</span><select class="pt-select" data-pt-b="mult">' + buildSelectOptions(multKeys, 'kirmizi') + '</select></label>',
-      '    <label class="pt-field"><span class="pt-label">Tolerans</span><select class="pt-select" data-pt-b="tol">' + buildSelectOptions(tolKeys, 'altin') + '</select></label>',
-      '  </div>',
-      '  <div class="pt-out" data-pt-out="color"></div>',
-      '</section>',
-      '<section class="pt-panel" data-pt-panel="smd">',
-      '  <label class="pt-field" style="margin-bottom:10px"><span class="pt-label">SMD Kodu (103, 4701, 4R7, 01C)</span><input class="pt-input" type="text" value="103" data-pt-smd-input></label>',
-      '  <div class="pt-chips"><button type="button" class="pt-chip" data-pt-smd-preset="103">103</button><button type="button" class="pt-chip" data-pt-smd-preset="4701">4701</button><button type="button" class="pt-chip" data-pt-smd-preset="4R7">4R7</button><button type="button" class="pt-chip" data-pt-smd-preset="0R22">0R22</button><button type="button" class="pt-chip" data-pt-smd-preset="01C">01C</button></div>',
-      '  <div class="pt-out" data-pt-out="smd"></div>',
-      '</section>',
-      '<section class="pt-panel" data-pt-panel="led">',
-      '  <div class="pt-chips"><button type="button" class="pt-chip" data-pt-led-vf="2.0">Kırmızı (2V)</button><button type="button" class="pt-chip" data-pt-led-vf="2.2">Yeşil (2.2V)</button><button type="button" class="pt-chip" data-pt-led-vf="3.2">Mavi/Beyaz (3.2V)</button></div>',
-      '  <div class="pt-row"><label class="pt-field"><span class="pt-label">Kaynak Vs (V)</span><input class="pt-input" type="number" step="any" value="5" data-pt-led="vs"></label><label class="pt-field"><span class="pt-label">LED Vf (V)</span><input class="pt-input" type="number" step="any" value="2.0" data-pt-led="vf"></label><label class="pt-field"><span class="pt-label">Akım If (mA)</span><input class="pt-input" type="number" step="any" value="15" data-pt-led="if"></label></div>',
-      '  <div class="pt-out" data-pt-out="led"></div>',
-      '</section>',
-      '<section class="pt-panel" data-pt-panel="divider">',
-      '  <div class="pt-seg"><button type="button" class="pt-seg-btn is-active" data-pt-divmode="forward">Vout Hesapla</button><button type="button" class="pt-seg-btn" data-pt-divmode="design">E24 Çift Öner</button></div>',
-      '  <div class="pt-row"><label class="pt-field"><span class="pt-label">Vin (V)</span><input class="pt-input" type="number" step="any" value="12" data-pt-div="vin"></label><label class="pt-field pt-hidden" data-pt-div-vout-wrap><span class="pt-label">Hedef Vout (V)</span><input class="pt-input" type="number" step="any" value="3.3" data-pt-div="vout"></label><label class="pt-field" data-pt-div-r1-wrap><span class="pt-label">R1 (Ω)</span><input class="pt-input" type="number" step="any" value="10000" data-pt-div="r1"></label><label class="pt-field" data-pt-div-r2-wrap><span class="pt-label">R2 (Ω)</span><input class="pt-input" type="number" step="any" value="3300" data-pt-div="r2"></label></div>',
-      '  <div class="pt-out" data-pt-out="divider"></div>',
-      '</section>',
-      '<section class="pt-panel" data-pt-panel="rc">',
-      '  <div class="pt-row"><label class="pt-field"><span class="pt-label">Direnç R (kΩ)</span><input class="pt-input" type="number" step="any" value="10" data-pt-rc="rk"></label><label class="pt-field"><span class="pt-label">Kapasitans C (µF)</span><input class="pt-input" type="number" step="any" value="0.1" data-pt-rc="cuf"></label></div>',
-      '  <div class="pt-out" data-pt-out="rc"></div>',
-      '</section>',
-      '</div>'
-    ].join('');
+    return '<div class="pt-root" data-pt-root><div class="pt-segs" role="tablist" aria-label="Araç seç" style="--n:5;--i:0"><i aria-hidden="true"></i>'
+      + ARACLAR.map(function (a, k) { return '<button type="button" class="pt-tab' + (k ? '' : ' is-active') + '" data-pt-tab="' + a[0] + '" role="tab" aria-selected="' + !k + '" tabindex="' + (k ? -1 : 0) + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + a[2] + '</svg>' + a[1] + '</button>'; }).join('')
+      + '</div><div class="pt-yigin">'
+
+      + '<section class="pt-panel is-active" data-pt-panel="color" aria-label="Direnç renk kodu">'
+      + '<svg class="pt-viz" viewBox="0 0 320 96" aria-hidden="true"><path class="pt-tel" d="M0 48h320"/><path class="pt-govde" d="M62 18c12 0 16 8 30 8h136c14 0 18-8 30-8 14 0 22 12 22 30s-8 30-22 30c-12 0-16-8-30-8H92c-14 0-18 8-30 8-14 0-22-12-22-30s8-30 22-30z"/><g data-pt-bantlar>'
+      + ['d1','d2','d3','mult','tol'].map(function (k) { return '<rect class="pt-bant" data-pt-bant="' + k + '" x="-8" width="16" rx="2" y="' + (k === 'd1' ? 18 : 26) + '" height="' + (k === 'd1' ? 60 : 44) + '"/>'; }).join('') + '</g></svg>'
+      + sonuc('color', 'Direnç')
+      + '<div class="pt-segs pt-seg" style="--n:2;--i:0"><i aria-hidden="true"></i><button type="button" class="pt-seg-btn is-active" aria-pressed="true" data-pt-bandmode="4">4 bant</button><button type="button" class="pt-seg-btn" aria-pressed="false" data-pt-bandmode="5">5 bant</button></div>'
+      + '<div class="pt-bantsec" role="group" aria-label="Bant seç">' + ['d1','d2','d3','mult','tol'].map(function (k) { return '<button type="button" class="pt-bs" data-pt-bs="' + k + '"><i></i><small>' + BANT_ADI[k] + '</small></button>'; }).join('') + '</div>'
+      + '<div class="pt-palet" role="group" aria-label="Renk seç" data-pt-palet></div></section>'
+
+      + '<section class="pt-panel" data-pt-panel="smd" aria-label="SMD direnç kodu" inert>'
+      + '<svg class="pt-viz" viewBox="0 0 320 96" aria-hidden="true"><rect class="pt-pad" x="70" y="14" width="180" height="68" rx="6"/><rect class="pt-cip" x="94" y="14" width="132" height="68"/><text class="pt-kod" x="160" y="61" data-pt-kod></text></svg>'
+      + sonuc('smd', 'Direnç', [['bicim', 'Kod türü'], ['hesap', 'Hesap']])
+      + '<label class="pt-field"><span class="pt-label">Direncin üstündeki kod</span><input class="pt-input pt-kodgir" type="text" value="103" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" data-pt-smd-input></label>'
+      + '<div class="pt-chips" role="group" aria-label="Örnek kodlar">' + ['103','4701','4R7','0R22','01C'].map(function (k) { return '<button type="button" class="pt-chip" data-pt-smd-preset="' + k + '">' + k + '</button>'; }).join('') + '</div></section>'
+
+      + '<section class="pt-panel" data-pt-panel="led" aria-label="LED seri direnci" inert>'
+      + '<svg class="pt-viz" viewBox="0 0 320 96" aria-hidden="true"><path class="pt-tel" d="M40 40V18h240v22M40 56v22h240V56"/><path class="pt-tel" d="M26 40h28M32 56h16"/>' + direncSVG(116, 7, 84, 22) + '<circle class="pt-isik" cx="280" cy="48" r="30" data-pt-isik/><path class="pt-led" d="M266 38h28l-14 20z" data-pt-ledr/><path class="pt-tel" d="M266 59h28"/><text x="62" y="53" data-pt-t="vs"></text><text x="158" y="50" text-anchor="middle" data-pt-t="r"></text><text x="240" y="70" text-anchor="end" data-pt-t="i"></text></svg>'
+      + sonuc('led', 'Takman gereken direnç', [['akim', 'Gerçek akım'], ['guc', 'Direnç gücü'], ['watt', 'Kılıf']])
+      + '<div class="pt-chips" role="group" aria-label="LED rengi"><button type="button" class="pt-chip" data-pt-led-vf="2">Kırmızı</button><button type="button" class="pt-chip" data-pt-led-vf="2.2">Yeşil</button><button type="button" class="pt-chip" data-pt-led-vf="3.2">Mavi, beyaz</button></div>'
+      + satir('vs', 'Kaynak gerilimi', 'V', 5, 3, 24, 0.1) + satir('vf', 'LED gerilimi (Vf)', 'V', 2, 1.6, 3.6, 0.05) + satir('if', 'LED akımı', 'mA', 15, 1, 30, 0.1) + '</section>'
+
+      + '<section class="pt-panel" data-pt-panel="divider" aria-label="Gerilim bölücü" inert>'
+      + '<svg class="pt-viz" viewBox="0 0 320 120" aria-hidden="true"><path class="pt-tel" d="M80 6v108M66 114h28M80 60h70"/>' + direncSVG(69, 16, 22, 34) + direncSVG(69, 70, 22, 34) + '<circle class="pt-dug" cx="80" cy="60" r="4"/><text x="60" y="38" text-anchor="end" data-pt-t="r1"></text><text x="60" y="92" text-anchor="end" data-pt-t="r2"></text><rect class="pt-depo" x="180" y="8" width="26" height="104" rx="8"/><rect class="pt-su" x="180" y="8" width="26" height="104" rx="8" data-pt-su/><text x="216" y="20" data-pt-t="vin"></text><text class="pt-vurgu" x="216" y="64" data-pt-t="vout"></text></svg>'
+      + sonuc('divider', 'Çıkış gerilimi', [['akim', 'Akım'], ['guc', 'Güç'], ['rth', 'Çıkış direnci']])
+      + '<div class="pt-segs pt-seg" style="--n:2;--i:0"><i aria-hidden="true"></i><button type="button" class="pt-seg-btn is-active" aria-pressed="true" data-pt-divmode="forward">Gerilimi bul</button><button type="button" class="pt-seg-btn" aria-pressed="false" data-pt-divmode="design">Direnç öner</button></div>'
+      + satir('vin', 'Giriş (Vin)', 'V', 12, 1, 48, 0.1)
+      + '<div class="pt-yigin"><div class="pt-grup" data-pt-grup="forward">' + satir('r1', 'R1', 'kΩ', 10, 0, 1, 1, 1) + satir('r2', 'R2', 'kΩ', 3.3, 0, 1, 1, 1) + '</div><div class="pt-grup" data-pt-grup="design" inert>' + satir('vout', 'İstenen çıkış', 'V', 3.3, 0.5, 24, 0.05) + '</div></div></section>'
+
+      + '<section class="pt-panel" data-pt-panel="rc" aria-label="RC alçak geçiren filtre" inert>'
+      + '<svg class="pt-viz" viewBox="0 0 320 120" aria-hidden="true"><path class="pt-izgara" d="M0 14h320M0 41h320M0 68h320M0 95h320M80 6v92M160 6v92M240 6v92"/><path class="pt-egri" data-pt-egri/><path class="pt-fc" data-pt-fcc/><circle class="pt-fcn" r="5" data-pt-fcn/><text x="80" y="114" text-anchor="middle">10 Hz</text><text x="160" y="114" text-anchor="middle">1 kHz</text><text x="240" y="114" text-anchor="middle">100 kHz</text></svg>'
+      + sonuc('rc', 'Kesim frekansı (fc)', [['tau', 'Zaman sabiti τ'], ['tau5', 'Tam dolma 5τ']])
+      + satir('rk', 'Direnç R', 'kΩ', 10, 0, 1, 1, 1) + satir('cnf', 'Kondansatör C', 'nF', 100, 0, 1, 1, 1) + '</section>'
+      + '</div></div>';
   }
 
-  function bindTools(container) {
+  // Kaydırıcının gezdiği E24 değerleri, satırın kendi biriminde
+  var HAVUZ = { r1: buildE24Pool(-1, 2), r2: buildE24Pool(-1, 2), rk: buildE24Pool(-1, 2), cnf: buildE24Pool(0, 3) };
+  function yakin(p, v) { var b = 0; for (var i = 1; i < p.length; i++) if (Math.abs(Math.log(p[i] / v)) < Math.abs(Math.log(p[b] / v))) b = i; return b; }
+
+  function bindTools(container, opts) {
     if (!container) return;
-    var rootEl = container.querySelector('[data-pt-root]') || container;
-    var bandMode = 4, divMode = 'forward';
+    var rootEl = container.querySelector('[data-pt-root]') || container, buzz = (opts && opts.buzz) || function () {};
+    var bandMode = 4, divMode = 'forward', bant = { d1: 'sari', d2: 'mor', d3: 'siyah', mult: 'kirmizi', tol: 'altin' }, sec = 'd1', deger = {};
 
     function qs(sel) { return rootEl.querySelector(sel); }
     function qsa(sel) { return Array.prototype.slice.call(rootEl.querySelectorAll(sel)); }
+    function yaz(el, t) { if (el && el.textContent !== t) el.textContent = t; }
+    function t(ad, v) { yaz(qs('[data-pt-t="' + ad + '"]'), v); }
+    /* Sonuç kutusu: yalnız metin değişir. res.ok değilse değerler "—", açıklama satırında hata. */
+    function cikti(ad, ok, d) {
+      var o = qs('[data-pt-out="' + ad + '"]');
+      Array.prototype.forEach.call(o.querySelectorAll('[data-pt-c]'), function (e) {
+        var k = e.getAttribute('data-pt-c'); if (k === 'ad') { if (d.ad) yaz(e, d.ad); return; }
+        yaz(e, k === 'not' ? d.not : ok ? d[k] : '—');
+      });
+      o.classList.toggle('hata', !ok);
+    }
+    function sirali() { return bandMode === 5 ? ['d1','d2','d3','mult','tol'] : ['d1','d2','mult','tol']; }
 
     function updateColor() {
-      var b0 = qs('[data-pt-b="0"]').value, b1 = qs('[data-pt-b="1"]').value, b2 = qs('[data-pt-b="2"]').value;
-      var mult = qs('[data-pt-b="mult"]').value, tol = qs('[data-pt-b="tol"]').value;
-      var bands = bandMode === 5 ? [b0, b1, b2, mult, tol] : [b0, b1, mult, tol];
-      var vis = qs('[data-pt-resistor-vis]');
-      if (vis) vis.innerHTML = bands.map(function (k) { return '<span class="pt-band" style="background:' + COLOR_TABLE[k].hex + '"></span>'; }).join('');
-      var res = decodeColorBands(bands);
-      qs('[data-pt-out="color"]').innerHTML = res.ok
-        ? '<div class="pt-out-main">' + res.summary + '</div><div class="pt-out-sub">Tam değer: ' + res.ohm + ' Ω · ' + res.bandsCount + ' bant</div>'
-        : '<div class="pt-err">' + res.error + '</div>';
+      var ks = sirali(), X = bandMode === 5 ? { d1: 62, d2: 106, d3: 142, mult: 178, tol: 224 } : { d1: 62, d2: 112, d3: 136, mult: 160, tol: 220 };
+      ks.concat(bandMode === 5 ? [] : ['d3']).forEach(function (k) {
+        var r = qs('[data-pt-bant="' + k + '"]'), var_ = ks.indexOf(k) >= 0, b = qs('[data-pt-bs="' + k + '"]');
+        r.style.transform = 'translateX(' + X[k] + 'px)'; r.style.fill = COLOR_TABLE[bant[k]].hex; r.style.opacity = var_ ? 1 : 0;
+        b.hidden = !var_; b.firstChild.style.background = COLOR_TABLE[bant[k]].hex; b.setAttribute('aria-pressed', k === sec); b.setAttribute('aria-label', BANT_ADI[k] + ': ' + COLOR_TABLE[bant[k]].name);
+      });
+      qs('.pt-bantsec').style.setProperty('--n', ks.length);
+      var res = decodeColorBands(ks.map(function (k) { return bant[k]; })), p = res.tolerancePct / 100;
+      cikti('color', res.ok, { ana: tr(res.formatted) + ' ±%' + tr(res.tolerancePct), not: res.ok ? (res.ohm ? 'Sağlam direnç ' + tr(formatUnit(res.ohm * (1 - p), 'Ω')) + ' ile ' + tr(formatUnit(res.ohm * (1 + p), 'Ω')) + ' arasında ölçülür.' : 'Rakamların hepsi sıfır: böyle bir direnç yoktur.') : res.error });
     }
+    function palet() {
+      qs('[data-pt-palet]').style.setProperty('--s', PALET[sec].length / 2); // hep iki dolu sıra
+      qs('[data-pt-palet]').innerHTML = PALET[sec].map(function (k) {
+        var c = COLOR_TABLE[k], y = sec === 'mult' ? MULT_ADI[k] : sec === 'tol' ? '±' + tr(c.tol) : c.digit;
+        return '<button type="button" class="pt-renk" data-pt-renk="' + k + '" aria-pressed="' + (bant[sec] === k) + '" aria-label="' + c.name + ' ' + y + '" style="background:' + c.hex + ';color:' + (KOYU_YAZI[k] ? '#111' : '#fff') + '">' + y + '</button>';
+      }).join('');
+    }
+    function bantSec(k) { sec = k; palet(); updateColor(); }
 
+    var SMD_NOT = { jumper: ['Köprü', '0 Ω', 'Tel yerine kullanılır, akımı doğrudan geçirir.'], 'R-notasyonu': ['Harfli', '', 'Harf, virgülün yerini gösterir. R ohm, K kiloohm, M megaohm.'], '3-haneli': ['3 haneli', '', 'Son rakam, sona eklenecek sıfır sayısıdır.'], '4-haneli': ['4 haneli', '', 'İlk üç rakam değer, son rakam sıfır sayısıdır.'], 'EIA-96': ['EIA-96, %1', '', 'İlk iki rakam tablodaki sıra, harf çarpandır.'] };
     function updateSMD() {
-      var val = qs('[data-pt-smd-input]').value;
-      var res = decodeSMD(val);
-      qs('[data-pt-out="smd"]').innerHTML = res.ok
-        ? '<div class="pt-out-main">' + res.formatted + '</div><div class="pt-out-sub">Biçim: ' + res.type + ' · Tam değer: ' + res.ohm + ' Ω</div>'
-        : '<div class="pt-err">' + res.error.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</div>'; // hata, yazılan kodu geri basar
+      var res = decodeSMD(qs('[data-pt-smd-input]').value), n = SMD_NOT[res.type] || [], c = res.code || '';
+      var h = res.type === '3-haneli' || res.type === '4-haneli' ? Number(c.slice(0, -1)) + ' × ' + tr(Math.pow(10, +c.slice(-1))) : res.type === 'EIA-96' ? EIA96_VALUES[+c.slice(0, 2) - 1] + ' × ' + tr(EIA96_MULT[c[2]]) : res.type === 'R-notasyonu' ? tr(res.formatted) : n[1];
+      yaz(qs('[data-pt-kod]'), qs('[data-pt-smd-input]').value.trim().toUpperCase());
+      cikti('smd', res.ok, { ana: tr(res.formatted), bicim: n[0], hesap: h, not: res.ok ? n[2] : res.error });
+      qsa('[data-pt-smd-preset]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-pt-smd-preset') === c); });
     }
 
     function updateLed() {
-      var res = calcLedResistor(qs('[data-pt-led="vs"]').value, qs('[data-pt-led="vf"]').value, qs('[data-pt-led="if"]').value);
-      qs('[data-pt-out="led"]').innerHTML = res.ok
-        ? '<div class="pt-out-main">Standart E24: ' + res.rE24Formatted + '</div><div class="pt-out-sub">Hesaplanan: ' + res.rExactFormatted + ' · Gerçek akım: ' + res.actualIfMa + ' mA · Direnç gücü: ' + res.powerMw + ' mW (Önerilen: ' + res.recommendedWatt + ')</div>'
-        : '<div class="pt-err">' + res.error + '</div>';
+      var res = calcLedResistor(deger.vs, deger.vf, deger['if']), renk = deger.vf < 2.1 ? '#ff4d3a' : deger.vf < 2.7 ? '#3ddc6f' : '#5aa9ff';
+      var is = qs('[data-pt-isik]'), l = qs('[data-pt-ledr]'); is.style.fill = l.style.fill = renk; is.style.opacity = res.ok ? Math.min(0.55, 0.08 + res.actualIfMa / 50).toFixed(2) : 0;
+      t('vs', kisa(deger.vs) + ' V'); t('r', res.ok ? tr(res.rE24Formatted) : '—'); t('i', res.ok ? kisa(res.actualIfMa, 1) + ' mA' : '');
+      cikti('led', res.ok, { ana: tr(res.rE24Formatted), akim: kisa(res.actualIfMa, 1) + ' mA', guc: kisa(res.powerMw, 0) + ' mW', watt: res.recommendedWatt, not: res.ok ? 'Tam hesap ' + tr(res.rExactFormatted) + '. Satılan bir üst değer seçilir, akım hedefi aşmaz.' : res.error });
+      qsa('[data-pt-led-vf]').forEach(function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-pt-led-vf') === deger.vf); });
     }
 
     function updateDiv() {
-      var vin = qs('[data-pt-div="vin"]').value;
-      var res = divMode === 'forward'
-        ? calcVoltageDivider(vin, null, qs('[data-pt-div="r1"]').value, qs('[data-pt-div="r2"]').value)
-        : calcVoltageDivider(vin, qs('[data-pt-div="vout"]').value, null, null);
-      if (!res.ok) { qs('[data-pt-out="divider"]').innerHTML = '<div class="pt-err">' + res.error + '</div>'; return; }
-      qs('[data-pt-out="divider"]').innerHTML = res.mode === 'forward'
-        ? '<div class="pt-out-main">Vout = ' + res.vout + ' V</div><div class="pt-out-sub">Akım: ' + res.currentMa + ' mA · Rth: ' + res.rTheveninFormatted + ' · Güç: ' + res.powerMw + ' mW</div>'
-        : '<div class="pt-out-main">R1: ' + res.r1Formatted + ' · R2: ' + res.r2Formatted + '</div><div class="pt-out-sub">Gerçek Vout: ' + res.actualVout + ' V (Hata: ' + res.errorPct + '%) · Rth: ' + res.rTheveninFormatted + '</div>';
+      var ileri = divMode === 'forward', res = ileri ? calcVoltageDivider(deger.vin, null, deger.r1 * 1000, deger.r2 * 1000) : calcVoltageDivider(deger.vin, deger.vout, null, null);
+      var v = res.ok ? (ileri ? res.vout : res.actualVout) : 0, k = res.ok ? v / deger.vin : 0;
+      qs('[data-pt-su]').style.transform = 'scaleY(' + k.toFixed(4) + ')';
+      t('vin', 'Vin ' + kisa(deger.vin) + ' V'); t('vout', 'Vout ' + (res.ok ? kisa(v) : '—') + ' V'); t('r1', res.ok ? tr(res.r1Formatted) : 'R1'); t('r2', res.ok ? tr(res.r2Formatted) : 'R2');
+      cikti('divider', res.ok, { ad: ileri ? 'Çıkış gerilimi' : 'Önerilen R1 ve R2', ana: ileri ? kisa(v) + ' V' : tr(res.r1Formatted) + ' ve ' + tr(res.r2Formatted), akim: kisa(res.currentMa) + ' mA', guc: kisa(deger.vin * res.currentMa, 1) + ' mW', rth: tr(res.rTheveninFormatted), not: !res.ok ? res.error : ileri ? 'Çıkışa bağlanan yük R2’ye paralel girer, gerilimi düşürür.' : 'Bu çift ' + kisa(v, 3) + ' V verir, sapma %' + kisa(Math.abs(res.errorPct)) + '.' });
     }
 
     function updateRC() {
-      var rk = Number(qs('[data-pt-rc="rk"]').value) * 1000;
-      var cf = Number(qs('[data-pt-rc="cuf"]').value) * 1e-6;
-      var res = calcRC(rk, cf);
-      qs('[data-pt-out="rc"]').innerHTML = res.ok
-        ? '<div class="pt-out-main">fc = ' + res.fcFormatted + '</div><div class="pt-out-sub">Zaman sabiti τ: ' + res.tauFormatted + ' · Tam dolma (5τ): ' + res.tau5Formatted + '</div>'
-        : '<div class="pt-err">' + res.error + '</div>';
+      var res = calcRC(deger.rk * 1000, deger.cnf * 1e-9), fc = res.fc;
+      // Yatay eksen 0,1 Hz ile 10 MHz arası sabit: eğri R ve C ile gerçekten kayar. Dikey: 0 ile -60 dB.
+      if (res.ok) {
+        var X = function (f) { return (Math.log10(f) + 1) * 40; }, Y = function (f) { return 14 + 10 * Math.log10(1 + (f / fc) * (f / fc)) * 1.35; }, d = '';
+        for (var x = 0; x <= 320; x += 4) d += (x ? 'L' : 'M') + x + ' ' + Math.min(98, Y(Math.pow(10, x / 40 - 1))).toFixed(1);
+        var xc = Math.max(0, Math.min(320, X(fc))).toFixed(1);
+        qs('[data-pt-egri]').setAttribute('d', d); qs('[data-pt-fcc]').setAttribute('d', 'M' + xc + ' 6V98'); qs('[data-pt-fcn]').setAttribute('transform', 'translate(' + xc + ' ' + Y(fc).toFixed(1) + ')');
+      }
+      cikti('rc', res.ok, { ana: tr(res.fcFormatted), tau: tr(res.tauFormatted), tau5: tr(res.tau5Formatted), not: res.ok ? 'fc’nin altı geçer. Üstünde her 10 katta 20 dB zayıflar.' : res.error });
     }
 
-    qsa('[data-pt-tab]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var t = btn.getAttribute('data-pt-tab');
-        qsa('[data-pt-tab]').forEach(function (b) { var on = b === btn; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); });
-        qsa('[data-pt-panel]').forEach(function (p) { p.classList.toggle('is-active', p.getAttribute('data-pt-panel') === t); });
-      });
+    var GUNCEL = { vs: updateLed, vf: updateLed, 'if': updateLed, vin: updateDiv, vout: updateDiv, r1: updateDiv, r2: updateDiv, rk: updateRC, cnf: updateRC };
+    qsa('[data-pt-row]').forEach(function (row) {
+      var k = row.getAttribute('data-pt-row'), n = row.querySelector('[data-pt-n]'), r = row.querySelector('[data-pt-r]'), h = row.hasAttribute('data-pt-e24') && HAVUZ[k];
+      if (h) r.max = h.length - 1;
+      function kaydir() { if (deger[k] > 0) r.value = h ? yakin(h, deger[k]) : deger[k]; r.setAttribute('aria-valuetext', n.value + ' ' + row.querySelector('i').textContent); dolgu(r); }
+      row.ayarla = function (v) { deger[k] = v; n.value = tr(v); kaydir(); };
+      n.addEventListener('input', function () { deger[k] = sayi(n.value); kaydir(); GUNCEL[k](); });
+      r.addEventListener('input', function () { deger[k] = h ? h[+r.value] : Number((+r.value).toFixed(2)); n.value = tr(deger[k]); r.setAttribute('aria-valuetext', n.value + ' ' + row.querySelector('i').textContent); dolgu(r); GUNCEL[k](); });
+      deger[k] = sayi(n.value); kaydir();
     });
 
-    qsa('[data-pt-bandmode]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        bandMode = Number(btn.getAttribute('data-pt-bandmode'));
-        qsa('[data-pt-bandmode]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
-        qs('[data-pt-b3-wrap]').classList.toggle('pt-hidden', bandMode !== 5);
-        updateColor();
+    sekmele(rootEl, 'data-pt-tab', function (ad) { buzz('select'); qsa('[data-pt-panel]').forEach(function (p) { goster(p, p.getAttribute('data-pt-panel') === ad); }); });
+    function ikili(attr, fn) { // iki seçenekli hap
+      qsa('[' + attr + ']').forEach(function (b, i, hep) {
+        b.addEventListener('click', function () { hep.forEach(function (x) { x.classList.toggle('is-active', x === b); x.setAttribute('aria-pressed', x === b); }); b.parentNode.style.setProperty('--i', i); buzz('select'); fn(b.getAttribute(attr)); });
       });
+    }
+    ikili('data-pt-bandmode', function (v) { bandMode = +v; if (bandMode === 4 && sec === 'd3') sec = 'mult'; palet(); updateColor(); });
+    ikili('data-pt-divmode', function (v) { divMode = v; qsa('[data-pt-grup]').forEach(function (g) { g.inert = g.getAttribute('data-pt-grup') !== v; }); updateDiv(); });
+    qsa('[data-pt-bs]').forEach(function (b) { b.addEventListener('click', function () { bantSec(b.getAttribute('data-pt-bs')); }); });
+    qsa('[data-pt-bant]').forEach(function (b) { b.addEventListener('click', function () { bantSec(b.getAttribute('data-pt-bant')); }); });
+    // Renk seçilince sıradaki banda geçilir: direnci soldan sağa okur gibi girilir. Palet yerinde kalır, odak kaybolmaz.
+    qs('[data-pt-palet]').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pt-renk]'); if (!b) return;
+      var ks = sirali(), i = ks.indexOf(sec); bant[sec] = b.getAttribute('data-pt-renk'); buzz('select');
+      if (i < ks.length - 1) { sec = ks[i + 1]; palet(); if (!e.detail) qs('[data-pt-renk][aria-pressed="true"]').focus(); } else qsa('[data-pt-renk]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      updateColor();
     });
-
-    qsa('[data-pt-b]').forEach(function (s) { s.addEventListener('change', updateColor); });
     qs('[data-pt-smd-input]').addEventListener('input', updateSMD);
-    qsa('[data-pt-smd-preset]').forEach(function (b) { b.addEventListener('click', function () { qs('[data-pt-smd-input]').value = b.getAttribute('data-pt-smd-preset'); updateSMD(); }); });
-    qsa('[data-pt-led]').forEach(function (i) { i.addEventListener('input', updateLed); });
-    qsa('[data-pt-led-vf]').forEach(function (b) { b.addEventListener('click', function () { qs('[data-pt-led="vf"]').value = b.getAttribute('data-pt-led-vf'); updateLed(); }); });
-    qsa('[data-pt-divmode]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        divMode = btn.getAttribute('data-pt-divmode');
-        qsa('[data-pt-divmode]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
-        qs('[data-pt-div-vout-wrap]').classList.toggle('pt-hidden', divMode !== 'design');
-        qs('[data-pt-div-r1-wrap]').classList.toggle('pt-hidden', divMode === 'design');
-        qs('[data-pt-div-r2-wrap]').classList.toggle('pt-hidden', divMode === 'design');
-        updateDiv();
-      });
-    });
-    qsa('[data-pt-div]').forEach(function (i) { i.addEventListener('input', updateDiv); });
-    qsa('[data-pt-rc]').forEach(function (i) { i.addEventListener('input', updateRC); });
+    qsa('[data-pt-smd-preset]').forEach(function (b) { b.addEventListener('click', function () { qs('[data-pt-smd-input]').value = b.getAttribute('data-pt-smd-preset'); buzz('select'); updateSMD(); }); });
+    qsa('[data-pt-led-vf]').forEach(function (b) { b.addEventListener('click', function () { qs('[data-pt-row="vf"]').ayarla(+b.getAttribute('data-pt-led-vf')); buzz('select'); updateLed(); }); });
 
-    updateColor(); updateSMD(); updateLed(); updateDiv(); updateRC();
+    palet(); updateColor(); updateSMD(); updateLed(); updateDiv(); updateRC();
   }
 
   return {
@@ -397,6 +454,7 @@
     calcLedResistor: calcLedResistor,
     calcVoltageDivider: calcVoltageDivider,
     calcRC: calcRC,
+    sekmele: sekmele, goster: goster, dolgu: dolgu, // js/scope-sim.js de kullanır
     renderToolsHTML: renderToolsHTML,
     bindTools: bindTools
   };

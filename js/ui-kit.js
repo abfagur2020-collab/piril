@@ -21,6 +21,16 @@
 
   var CHANGELOG = [
     {
+      version: '2.8.0',
+      items: [
+        'Cep Araçları baştan yapıldı: renk bandı paleti, SMD ve LED çizimi, bölücü seviyesi, RC filtre eğrisi. Değerler kaydırılarak ya da yazılarak girilir.',
+        'Osiloskopta kaydırma akıcı, yazılar yerinde sabit. Her sekme yalnız kendi ayarlarını gösterir.',
+        'Buck kesintili modda (DCM) çıkış gerilimi artık doğru hesaplanır.',
+        'Kartlara basınca dalga yayılır, ekran dokunduğun yerden açılır.',
+        'Ana ekranda hızlı araçlar ve arama yukarı alındı; Devam et kartındaki Harita düğmesi sıradaki derse götürür.'
+      ]
+    },
+    {
       version: '2.7.1',
       items: [
         'Seviye testinde seviye seçince ya da “Başla”ya basınca ana ekrana dönmeme hatası düzeldi.',
@@ -137,21 +147,42 @@
     if (!doc || btnPhysicsReady) return;
     btnPhysicsReady = true;
     var pressed = null;
+    var DALGA = '.qbar button,.gopt,.pt-tab,.pt-chip,.pt-seg-btn,.pt-bs,.pt-renk,.is-opt,.fqbtn,.gdc,#vcstart', basti = 0;
+    // Hızlı dokunuşta da görülsün: basılı görünüm en az 110 ms sürer.
     function release() {
-      if (pressed) { pressed.classList.remove('is-pressed'); pressed = null; }
+      if (!pressed) return;
+      var b = pressed, kalan = Math.max(0, 110 - (Date.now() - basti)); pressed = null;
+      setTimeout(function () { if (b !== pressed) b.classList.remove('is-pressed'); var d = b.querySelector(':scope>.dalga'); if (d) { d.classList.add('son'); setTimeout(function () { d.remove(); }, 220); } }, kalan);
+    }
+    // Dalga: parmağın değdiği noktadan büyür. Kendi kutusunda kırpılır, dokunuşu engellemez.
+    function dalga(b, e) {
+      var es = b.querySelector(':scope>.dalga'); if (es) es.remove();
+      var r = b.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, c = 2 * Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+      var d = doc.createElement('span'); d.className = 'dalga'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = '<i style="left:' + (x - c / 2) + 'px;top:' + (y - c / 2) + 'px;width:' + c + 'px;height:' + c + 'px"></i>'; b.append(d);
     }
     doc.addEventListener('pointerdown', function (e) {
-      var b = e.target && e.target.closest ? e.target.closest('.ak-btn, .btn, .x') : null;
+      var b = e.target && e.target.closest ? e.target.closest('.ak-btn, .btn, .x, ' + DALGA) : null;
       if (b && b.closest && b.closest('nav')) return;
       if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
       release();
-      pressed = b;
+      pressed = b; basti = Date.now();
       b.classList.add('is-pressed');
+      if (b.matches(DALGA)) dalga(b, e);
     }, { passive: true });
     doc.addEventListener('pointerup', release, { passive: true });
     doc.addEventListener('pointercancel', release, { passive: true });
     doc.addEventListener('pointerleave', release, { passive: true });
     if (win) win.addEventListener('blur', release);
+  }
+
+  // Açılan ekran dokunulan karttan büyür (iOS uygulama açılışı gibi). Yeni ekran beklemez, renk örtüsü üstünden açılıp söner.
+  function buyut(b) {
+    if (!doc || !b || !b.animate || doc.documentElement.classList.contains('kb') || (win.matchMedia && win.matchMedia('(prefers-reduced-motion:reduce)').matches)) return;
+    var r = b.getBoundingClientRect(), cs = win.getComputedStyle(b), d = doc.createElement('div');
+    d.className = 'ak-buyut'; d.setAttribute('aria-hidden', 'true'); d.style.background = b.closest('.qbar') ? cs.backgroundImage : 'var(--card)'; doc.body.append(d);
+    var ic = 'inset(' + [r.top, win.innerWidth - r.right, win.innerHeight - r.bottom, r.left].map(function (v) { return Math.max(0, v) + 'px'; }).join(' ') + ' round 22px)';
+    var an = d.animate([{ clipPath: ic, opacity: 1 }, { opacity: .92, offset: .45 }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 0 }], { duration: 300, easing: 'cubic-bezier(.23,1,.32,1)' });
+    an.onfinish = an.oncancel = function () { d.remove(); }; setTimeout(function () { d.remove(); }, 600);
   }
 
   /* =========================================================================
@@ -1043,6 +1074,7 @@
   return {
     APP_VERSION: APP_VERSION,
     CHANGELOG: CHANGELOG,
+    buyut: buyut,
     initButtonPhysics: initButtonPhysics,
     openSheet: openSheet,
     openGlassMenu: openGlassMenu,

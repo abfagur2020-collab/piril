@@ -66,7 +66,7 @@ try {
     assert.equal(st.win, 0, 'sayfa en üstte');
     // Kullanıcı dokunup kaydırdıktan sonra zorla en üste atılmaz
     await page.locator('[data-spane="ana"] .qbar button').first().waitFor();
-    await page.touchscreen.tap(195, 300);
+    await page.touchscreen.tap(195, 105); // boş yer: ilerleme satırı
     await page.evaluate(() => { document.querySelector('[data-spane="ana"]').scrollTop = 400; });
     await page.waitForTimeout(400);
     assert.ok(await page.evaluate(() => document.querySelector('[data-spane="ana"]').scrollTop) > 0, 'dokunduktan sonra kaydırma korunur');
