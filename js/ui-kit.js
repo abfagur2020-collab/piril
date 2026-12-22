@@ -21,6 +21,14 @@
 
   var CHANGELOG = [
     {
+      version: '2.7.1',
+      items: [
+        'Seviye testinde seviye seçince ya da “Başla”ya basınca ana ekrana dönmeme hatası düzeldi.',
+        'Gizlilik politikası düzeltildi: hangi bilgiyi kimin görebildiği ve verinin nerede durduğu açık yazıldı.',
+        'Ayarlar’daki yedek açıklaması bulut yedeğiyle uyumlu hâle getirildi.'
+      ]
+    },
+    {
       version: '2.7.0',
       items: [
         'Arkadaşlar: davet bağlantısı gönder, haftalık XP sıralamasını ve ortak serini gör, bugün çalışmayan arkadaşını dürt.',

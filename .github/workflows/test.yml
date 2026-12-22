@@ -1,0 +1,49 @@
+# Her gönderimde: tarayıcı testleri, Firestore kuralları (yerel emülatör), Android derlemesi. Gizli değer kullanmaz, canlı projeye dokunmaz.
+name: Testler
+on:
+  push:
+    branches: [main, 'claude/**', 'feat/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - name: Firestore kural emülatörü
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/fs.jar" https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar
+          java -jar "$RUNNER_TEMP/fs.jar" --host 127.0.0.1 --port 8181 > "$RUNNER_TEMP/fs.log" 2>&1 &
+          timeout 60 bash -c 'until curl -s 127.0.0.1:8181 >/dev/null; do sleep 1; done'
+      - run: npm test
+        env:
+          FIRESTORE_EMULATOR_HOST: 127.0.0.1:8181
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm run cap:sync
+      - run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          sh ./gradlew --no-daemon assembleDebug bundleRelease
+        working-directory: android

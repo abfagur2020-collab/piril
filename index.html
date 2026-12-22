@@ -1078,6 +1078,19 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 .vc-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
 .vc-bar button{min-height:40px;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#eaf5ee;font:700 13px/1 var(--body)}
 .vc-bar button.rec{background:#d63a22;border-color:#ff9c8b}
+/* Akımlı Pro (js/pro.js) */
+.pro-l{margin:0;padding-left:20px;display:grid;gap:8px;line-height:1.45}
+.pro-p{border:0;margin:0;padding:0;display:grid;gap:8px}
+.pro-p legend{padding:0 0 8px}
+.pro-p label{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border:2px solid var(--line);border-radius:16px;background:var(--card)}
+.pro-p label:has(:checked){border-color:var(--copper)}
+.pro-p span{margin-left:auto;font-variant-numeric:tabular-nums}
+.pro-p input,.pro-o input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--copper)}
+.pro-a{display:grid;gap:4px;font-size:14px;font-weight:600}
+.pro-a input{min-height:46px;width:100%;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:500 16px var(--body)}
+.pro-a input:focus{border-color:var(--copper);outline:none}
+.pro-o{display:flex;gap:10px;align-items:flex-start;padding:10px 0;font-size:14px;line-height:1.45}
+.pro-o a{color:inherit;font-weight:700}
 .cv-area{width:100%;min-height:110px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:14px/1.45 var(--body);resize:vertical}
 .cv-tags{display:flex;flex-wrap:wrap;gap:6px}
 .cv-tag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--goodbg);color:var(--good);border:1px solid var(--good)}
@@ -1528,6 +1541,7 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 <script src="js/interview-video.js"></script>
 <script src="js/arkadas.js"></script>
 <script src="js/gunluk.js"></script>
+<script src="js/pro.js"></script>
 <script>
 // Soru kimliği konumdan gelir (ünite-ders-soru). Yeni soruyu dersin sonuna ekle, yoksa kayıtlı tekrarlar kayar.
 
@@ -2229,6 +2243,8 @@ function shareState() {
 /* ---------- Bulut yedeği: Google ile giriş (Firebase). FB null iken bölüm görünmez, uygulama eskisi gibi yalnız cihazda çalışır. ---------- */
 // Firebase web yapılandırması gizli bilgi değildir; veriye erişimi Firestore kuralları sınırlar (bkz. FIREBASE.md).
 const FB = { apiKey: 'AIzaSyAurR_YyeBkbi9ua7C6xb_r0UP_g3113Q0', authDomain: 'piril-be8a2.firebaseapp.com', projectId: 'piril-be8a2', appId: '1:602752745524:web:ffbea0f011563e27444a61' };
+// Ödeme sunucusunun adresi (odeme/KURULUM.md), ör. 'https://akimli-odeme.hesap.workers.dev'. Boşken satış kapalı, her özellik herkese açık. Doldurunca CSP connect-src'ye de eklenir (tests/yayin.mjs denetler).
+const ODEME = '';
 const FBV = '13.4.0', SYNC = 'piril-bulut'; // SYNC: { uid, t: son eşitlenen bulut zamanı }
 var cloud = null, cloudUser = null, cloudMsg = '', cloudTimer = 0, cloudBusy = false;
 const syncMeta = () => { try { return JSON.parse(localStorage.getItem(SYNC)) || {}; } catch { return {}; } };
@@ -2308,7 +2324,7 @@ async function cloudInit() {
   cloud = { au, fs, auth, db: fs.getFirestore(a) };
   await new Promise(res => au.onAuthStateChanged(auth, u => {
     const was = cloudUser?.uid; cloudUser = u; res();
-    if (u && u.uid !== was) cloudPull().then(() => (PirilArkadas.yukle(true), PirilArkadas.davetYine(), S.rem && self.Notification?.permission === 'granted' && swReg().then(pushSessiz))).catch(() => {});
+    if (u && u.uid !== was) cloudPull().then(() => (PirilPro.yenile(), PirilArkadas.yukle(true), PirilArkadas.davetYine(), S.rem && self.Notification?.permission === 'granted' && swReg().then(pushSessiz))).catch(() => {});
     cloudUI();
   }));
   return cloud;
@@ -2421,7 +2437,7 @@ function gisButton(el, text, done) {
     g.accounts.id.renderButton(el, { type: 'standard', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'filled_black' : 'outline', size: 'large', text, shape: 'pill', logo_alignment: 'center', width: Math.min(340, el.clientWidth || 340), locale: 'tr' });
   });
 }
-async function cloudSignOut() { clearTimeout(cloudTimer); cloudTimer = 0; await cloudPush().catch(() => {}); await pushBirak(); await cloud.au.signOut(cloud.auth); setMeta({ cikis: 1 }); PirilArkadas.temizle(); cloudMsg = ''; }
+async function cloudSignOut() { clearTimeout(cloudTimer); cloudTimer = 0; await cloudPush().catch(() => {}); await pushBirak(); await cloud.au.signOut(cloud.auth); setMeta({ cikis: 1 }); PirilArkadas.temizle(); PirilPro.temizle(); cloudMsg = ''; }
 // Hesap silme (Google ya da anonim): bulut kaydı ve hesap silinir; bu cihazdaki ilerleme kalır, bir daha anonim kayıt açılmaz.
 async function cloudDelete() {
   clearTimeout(cloudTimer); cloudTimer = 0; goneUids.add(cloudUser.uid); await cloudPushP.catch(() => {});
@@ -2429,7 +2445,7 @@ async function cloudDelete() {
   await PirilArkadas.sil(u).then(() => fs.deleteDoc(cloudRef())).catch(e => { goneUids.delete(u.uid); throw e; }); // belge silinemediyse yedek sürsün
   try { await au.deleteUser(u); }
   catch (e) { if (e.code !== 'auth/requires-recent-login' || u.isAnonymous) throw e; await au.reauthenticateWithPopup(u, new au.GoogleAuthProvider()); await au.deleteUser(u); }
-  clearTimeout(cloudTimer); cloudTimer = 0; setMeta({ cikis: 1 }); cloudMsg = u.isAnonymous ? 'Buluttaki kaydın silindi. Bu cihazdaki ilerlemen duruyor.' : 'Hesabın ve bulut yedeğin silindi. Bu cihazdaki ilerlemen duruyor.';
+  PirilPro.temizle(); clearTimeout(cloudTimer); cloudTimer = 0; setMeta({ cikis: 1 }); cloudMsg = u.isAnonymous ? 'Buluttaki kaydın silindi. Bu cihazdaki ilerlemen duruyor.' : 'Hesabın ve bulut yedeğin silindi. Bu cihazdaki ilerlemen duruyor.';
   if (auth.currentUser) await au.signOut(auth);
 }
 
@@ -2465,7 +2481,7 @@ function cloudUI() {
   };
   const del = document.getElementById('cdel');
   if (del) del.onclick = async () => {
-    const msg = isGoogle(cloudUser) ? 'Hesabın, buluttaki yedeğin ve arkadaşların kalıcı olarak silinsin mi? Bu geri alınamaz. Bu cihazdaki ilerlemen silinmez.' : 'Buluttaki kaydın (ad, lakap, ilerleme, arkadaşlar) kalıcı olarak silinsin mi? Bu cihazdaki ilerlemen silinmez.';
+    const msg = isGoogle(cloudUser) ? 'Hesabın, buluttaki yedeğin ve arkadaşların kalıcı olarak silinsin mi? Bu geri alınamaz. Bu cihazdaki ilerlemen silinmez.' + (PirilPro.aktif() ? ' Pro üyeliğin de biter, kalan süre geri gelmez.' : '') : 'Buluttaki kaydın (ad, lakap, ilerleme, arkadaşlar) kalıcı olarak silinsin mi? Bu cihazdaki ilerlemen silinmez.';
     const ok = window.AkUI ? await AkUI.openSheet({ title: 'Hesabı sil', message: msg, confirmLabel: 'Hesabı sil', confirmClass: 'ak-btn--danger', cancelLabel: 'Vazgeç' }) : false;
     if (!ok) return;
     del.disabled = true;
@@ -2483,6 +2499,12 @@ PirilArkadas.kur({
   adres: () => /^https?:$/.test(location.protocol) && location.hostname !== 'localhost' ? location.origin + location.pathname : 'https://abfagur2020-collab.github.io/piril/', // Android uygulaması localhost'ta çalışır
   basla: () => { const n = $('.node.next'); n && !n.disabled ? n.click() : nav('tekrar'); },
   git: () => { window.akSwipeGo?.(2); const p = $('[data-spane=profil]'), b = document.getElementById('ark-sec'); if (p && b) p.scrollTop += b.getBoundingClientRect().top - 70; }
+});
+PirilPro.kur({
+  api: ODEME, user: () => cloudUser, uid: () => cloudUser?.uid || syncMeta().uid, cloud: () => cloud, esc: s => escA(s), x: ICON.x, git: h => nav(h), odak: () => focusTop(), native: () => !!window.Capacitor?.isNativePlatform?.(), gis: gisButton, ac: u => location.assign(u),
+  hafta: () => Math.floor((dayNum() + 3) / 7), // pazartesi başlar
+  // Oturum açılışta geri yüklenir: ödeme sayfasından dönüşte kısa süre beklenir. Yeni anonim hesap açılmaz.
+  hazir: async () => { if (syncMeta().uid) await cloudLoad(); }
 });
 // Daha önce giriş yapıldıysa açılışta arka planda bağlan; internet yoksa sessizce geç.
 if (FB && syncMeta().uid) cloudLoad().catch(() => { cloudMsg = 'Buluta bağlanılamadı.'; });
@@ -2911,9 +2933,10 @@ function settings() {
   <p class="note">${PirilReminders.isNative() ? 'Arkadaşın dürtünce kartı uygulamayı açınca görürsün. Gece uyarısı saat 22.00’de gelir' : 'Arkadaşın dürtünce 09.00–23.00 arasında, günde en çok 3 bildirim gelir. Gece uyarısı 21.00 ile gece yarısı arasında gelir'}: yalnız serin 2 gün ya da uzunsa ve o gün çalışmadıysan.${PirilReminders.isNative() ? '' : ' İkisi de internet ve hesap ister.'}</p></div>
   <p class="note" id="remst" aria-live="polite"></p><div class="bts"><button class="btn" id="remizin" hidden>Bildirimlere izin ver</button><button class="btn alt" id="remtest" hidden>Deneme bildirimi gönder</button></div></section>
   ${FB ? '<section class="sec" aria-labelledby="h-hs"><h2 id="h-hs">Hesap</h2><div id="hesap"></div></section>' : ''}
+  ${PirilPro.ayarKarti()}
   <section class="sec" aria-labelledby="h-nk"><h2 id="h-nk">Uygulama nasıl kullanılır?</h2><p class="note">Akımlı’nın ne olduğunu ve nasıl çalıştığını anlatan kısa tanıtım.</p><button class="btn alt" data-go="tanitim">Tanıtımı yeniden izle</button></section>
-  <section class="sec" aria-labelledby="h-gz"><h2 id="h-gz">Gizlilik ve Tanılama</h2><p class="note">Veri işleme, hesap silme ve Google Play Veri Güvenliği özeti. Tanılama raporu kişisel bilgi (PII) içermez.</p><div class="bts"><a class="btn alt" href="privacy.html" target="_blank" rel="noopener">Gizlilik Politikası</a><button type="button" class="btn alt" id="diagdown">Tanılama Raporu</button></div><p class="note" id="diagst" aria-live="polite"></p></section>
-  <section class="sec" aria-labelledby="h-yd"><h2 id="h-yd">Yedek</h2><p class="note">İlerlemen yalnızca bu tarayıcıda durur. Telefon değiştirmeden ya da site verisini silmeden önce yedeğini indir.</p>${saveOk ? '' : '<p class="note err">Bu tarayıcı kayda izin vermiyor. İlerlemen sayfa kapanınca silinir.</p>'}
+  <section class="sec" aria-labelledby="h-gz"><h2 id="h-gz">Gizlilik ve Tanılama</h2><p class="note">Veri işleme, hesap silme ve Google Play Veri Güvenliği özeti. Tanılama raporu kişisel bilgi (PII) içermez.</p><div class="bts"><a class="btn alt" href="privacy.html" target="_blank" rel="noopener">Gizlilik Politikası</a>${PirilPro.acik() ? '<a class="btn alt" href="kosullar.html" target="_blank" rel="noopener">Kullanım ve Satış Koşulları</a>' : ''}<button type="button" class="btn alt" id="diagdown">Tanılama Raporu</button></div><p class="note" id="diagst" aria-live="polite"></p></section>
+  <section class="sec" aria-labelledby="h-yd"><h2 id="h-yd">Yedek</h2><p class="note">İlerlemeni dosya olarak sakla. Google ile girmediysen telefon değiştirmeden ya da site verisini silmeden önce yedeğini indir.</p>${saveOk ? '' : '<p class="note err">Bu tarayıcı kayda izin vermiyor. İlerlemen sayfa kapanınca silinir.</p>'}
   <div class="bts"><button class="ak-btn ak-btn--md" id="ydown">Yedeği indir</button><button class="ak-btn ak-btn--md" id="yup">Yedeği yükle</button></div><input type="file" id="yfile" accept=".json,application/json" hidden>
   <p class="note" id="yst" aria-live="polite"></p></section><div class="ak-ver-row"><button type="button" class="ak-btn ak-btn--sm" id="verbtn">${window.APP_VERSION ? `Akımlı • Sürüm ${window.APP_VERSION}` : ''}</button></div></main>${navBar('ayarlar')}`;
 }
@@ -3536,7 +3559,7 @@ function openPlacementView() {
     const added = PirilPlacement.applyUnitUnlock(S, LESSONS, u);
     save(); buzz(12); snd('dogru');
     $('#plmsg').textContent = u === 0 ? 'Temel seviyeden başlıyorsun.' : `${added} ders açıldı, Ünite ${u + 1} hazır!`;
-    setTimeout(() => go('ana'), 700);
+    setTimeout(() => nav('ana'), 700);
   });
   return focusTop();
 }
@@ -3559,7 +3582,7 @@ function renderPlacementStep() {
 
 function renderPlacementReport() {
   const st = activePlacementState;
-  if (!st) return go('ana');
+  if (!st) return nav('ana');
   const rep = PirilPlacement.evaluateDetailed(st.qs, st.answers, UNITS);
   app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Kapat">${ICON.x}</button><p class="kind">Seviye Tespit Raporu</p></div>
   <section class="sec"><h2>Önerilen Seviye: ${esc(rep.level.name)} (%${rep.scorePct})</h2>
@@ -3569,7 +3592,7 @@ function renderPlacementReport() {
   $('#plapply').onclick = () => {
     PirilPlacement.applyUnitUnlock(S, LESSONS, rep.targetUnit);
     save(); buzz(12); snd('dogru');
-    go('ana');
+    nav('ana');
   };
   activePlacementState = null;
   return focusTop();
@@ -3617,7 +3640,7 @@ function openInterviewSimView(selectedTrack = 'guc', selectedLang = 'tr') {
   app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Geri">${ICON.x}</button><p class="kind">Pırıl Görüntülü Mülakat Odası</p></div>
   <section class="sec"><h2>Mülakat Dili</h2>
   <div class="pt-tabs">${langs.map(l => `<button type="button" class="pt-tab${l.id === selectedLang ? ' is-active' : ''}" data-vlang="${l.id}" ${l.active ? '' : 'disabled'}>${esc(l.label)}</button>`).join('')}</div>
-  <h2>Mülakat Alanı Seç (Ücretsiz)</h2>
+  <h2>Mülakat Alanı Seç${PirilPro.acik() ? '' : ' (Ücretsiz)'}</h2>
   <div class="acts">${tracks.map(t => `<button type="button" class="ak-btn ak-btn--card ${t.id === selectedTrack ? 'ak-btn--emerald' : ''} gopt" data-vtrack="${t.id}"><b>${esc(t.title)}</b><small>${esc(t.desc)}</small></button>`).join('')}</div>
   ${selectedTrack === 'cv' ? `<div id="cvbox" style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
     <p class="note"><b>CV'ni Yükle (.pdf, .txt, .md) veya Yapıştır:</b> CV'n cihazından dışarı gönderilmez; tamamen tarayıcında analiz edilip projelerine özel sorular üretilir.</p>
@@ -3625,7 +3648,7 @@ function openInterviewSimView(selectedTrack = 'guc', selectedLang = 'tr') {
     <textarea id="cvtext" class="cv-area" placeholder="Örn: STM32F4 ile 48V BLDC FOC motor sürücü, KiCad 4 katmanlı Buck dönüştürücü, CAN Bus, BMS tasarımı..."></textarea>
     <div id="cvres"></div>
   </div>` : ''}
-  <button type="button" class="btn" id="vcstart">Pırıl'ı Görüntülü Ara</button></section></main>`;
+  ${PirilPro.mulakatNotu(selectedTrack)}<button type="button" class="btn" id="vcstart">${PirilPro.mulakat(selectedTrack) ? "Pırıl'ı Görüntülü Ara" : 'Pro’yu incele'}</button></section></main>`;
 
   $$('[data-vtrack]').forEach(b => b.onclick = () => openInterviewSimView(b.dataset.vtrack, selectedLang));
 
@@ -3651,6 +3674,7 @@ function openInterviewSimView(selectedTrack = 'guc', selectedLang = 'tr') {
   if (ct) ct.oninput = () => updateCvPreview(ct.value);
 
   $('#vcstart').onclick = () => {
+    if (!PirilPro.mulakat(selectedTrack)) return nav('pro');
     let qs = [];
     if (selectedTrack === 'cv' && typeof PirilCVInterview !== 'undefined') {
       qs = PirilCVInterview.buildCVQuestions(cvParsedText || (ct ? ct.value : ''), 6).questions;
@@ -3658,6 +3682,7 @@ function openInterviewSimView(selectedTrack = 'guc', selectedLang = 'tr') {
       qs = PirilVideoInterview.getTrackQuestions(selectedTrack, 6, selectedLang);
     }
     if (!qs.length) return;
+    PirilPro.mulakatBasladi();
     activeVideoCall = {
       track: selectedTrack,
       lang: selectedLang,
@@ -3686,7 +3711,7 @@ function openInterviewSimView(selectedTrack = 'guc', selectedLang = 'tr') {
 
 function renderVideoCallRinging() {
   const vc = activeVideoCall;
-  if (!vc) return go('ana');
+  if (!vc) return nav('ana');
   vc.ccOn = true;
   app.innerHTML = `<div class="duo-ring">
     <div></div>
@@ -3871,7 +3896,7 @@ function renderVideoCallRoom(isIntro = false) {
 function renderVideoCallReport() {
   const vc = activeVideoCall;
   stopVideoCallMedia();
-  if (!vc) return go('ana');
+  if (!vc) return nav('ana');
   const total = vc.qs.length, answered = vc.answers.length;
   const avg = answered ? Math.round(vc.answers.reduce((a, x) => a + x.score, 0) / total) : 0;
   const verdict = avg >= 80 ? 'Mülakata Hazır' : avg >= 55 ? 'Geliştirilmeli' : 'Tekrar Gerekli';
@@ -4154,6 +4179,7 @@ function route() {
   if (h === 'araclar') return openToolsView();
   if (h === 'seviye') return openPlacementView();
   if (h === 'mulakat-sim') return openInterviewSimView();
+  if (/^pro(-|$)/.test(h)) return PirilPro.ekran(h.slice(4));
   shown = h === 'profil' || h === 'ayarlar' ? h : h.startsWith('tekrar') ? 'tekrar' : 'ana';
   if (shown === 'ana' && pledgeTick(S, dayNum())) save(); // seri koptuysa söz biter
   mountSwipeTabsV241(shown);

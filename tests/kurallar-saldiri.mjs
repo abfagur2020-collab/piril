@@ -186,6 +186,15 @@ await red(yaz(B, AB, dost(A, B, KOD)), 'çıkarılan arkadaş silinmiş eski kod
 await izin(yaz(A, 'davet/NNNNNNNN77', davet(A)), 'davet: yeni kod');
 await izin(yaz(B, AB, dost(A, B, 'NNNNNNNN77')), 'dost: yeni geçerli kodla dönebilir');
 
+// ---- hak (Pro üyelik), siparis ----
+const hak = { bitis: now + 365 * gunMs, plan: 'yil', t: now };
+await red(yaz(A, `hak/${A}`, hak), 'hak: kendine bedava üyelik yazar');
+await izin(yaz(SUNUCU, `hak/${A}`, hak), 'hak: sunucu yazar'); await izin(oku(A, `hak/${A}`), 'hak: sahibi okur');
+await red(yaz(A, `hak/${A}`, { bitis: now + 9999 * gunMs }, true), 'hak: süresini uzatır'); await red(sil(A, `hak/${A}`), 'hak: siler');
+await red(oku(B, `hak/${A}`), 'hak: başkasınınkini okur'); await red(liste(A, 'hak'), 'hak: listeler'); await red(oku(null, `hak/${A}`), 'hak: girişsiz okur');
+await izin(yaz(SUNUCU, 'siparis/s1', { uid: A, durum: 'bekliyor' }), 'siparis: sunucu yazar');
+await red(oku(A, 'siparis/s1'), 'siparis: kendi siparişini okur'); await red(yaz(A, 'siparis/s1', { durum: 'odendi' }, true), 'siparis: ödendi yapar'); await red(liste(A, 'siparis'), 'siparis: listeler');
+
 // ---- tanımsız yollar, hesap silme ----
 for (const y of ['ayar/genel', `users/${A}/gizli/1`, `pub/${A}/alt/1`]) { await red(oku(A, y), `tanımsız yol okuma ${y}`); await red(yaz(A, y, { a: 1 }), `tanımsız yola yazma ${y}`); }
 await izin(sil(A, `pub/${A}`), 'pub: sahibi siler'); await izin(sil(A, `users/${A}`), 'users: sahibi siler');

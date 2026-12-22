@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <!-- index.html ile aynı politika, dış adres yok. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Kullanım ve Satış Koşulları — Akımlı (Pırıl)</title>
+  <style>
+    :root {
+      --bg: #eef3ee;
+      --mask: #15564c;
+      --card: #fff;
+      --ink: #102421;
+      --muted: #4b635e;
+      --border: rgba(21, 86, 76, 0.14);
+      --accent-soft: rgba(21, 86, 76, 0.08);
+      --shadow: 0 4px 20px rgba(16, 36, 33, 0.06);
+      --radius: 16px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1c1a;
+        --mask: #4fd1b5;
+        --card: #12302c;
+        --ink: #e8f3f0;
+        --muted: #9eb9b3;
+        --border: rgba(232, 243, 240, 0.12);
+        --accent-soft: rgba(79, 209, 181, 0.12);
+        --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b1c1a;
+      --mask: #4fd1b5;
+      --card: #12302c;
+      --ink: #e8f3f0;
+      --muted: #9eb9b3;
+      --border: rgba(232, 243, 240, 0.12);
+      --accent-soft: rgba(79, 209, 181, 0.12);
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top, 0px)) 16px 56px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 1.05rem; }
+    .brand-badge { width: 34px; height: 34px; border-radius: 10px; background: #15564c; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 1rem; }
+    .actions { display: flex; gap: 8px; }
+    .btn { appearance: none; border: 1px solid var(--border); background: var(--card); color: var(--ink); padding: 8px 12px; border-radius: 10px; font-size: 0.875rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+    main { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px 24px; }
+    h1 { margin: 0 0 6px; font-size: 1.65rem; line-height: 1.25; color: var(--mask); }
+    .meta { margin: 0 0 22px; font-size: 0.9rem; color: var(--muted); }
+    h2 { margin: 26px 0 10px; font-size: 1.12rem; color: var(--mask); }
+    p { margin: 0 0 12px; }
+    ul { margin: 0 0 14px; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; background: var(--accent-soft); padding: 2px 6px; border-radius: 6px; }
+    .callout { background: var(--accent-soft); border-left: 4px solid var(--mask); border-radius: 10px; padding: 14px 16px; margin: 16px 0; font-size: 0.95rem; }
+    .table-wrap { overflow-x: auto; margin: 14px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--mask); font-weight: 700; background: var(--accent-soft); }
+    footer { margin-top: 24px; text-align: center; font-size: 0.85rem; color: var(--muted); }
+    @media (max-width: 600px) { main { padding: 20px 16px; } h1 { font-size: 1.4rem; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="./index.html">
+        <span class="brand-badge" aria-hidden="true">A</span>
+        <span>Akımlı (Pırıl)</span>
+      </a>
+      <div class="actions">
+        <button id="themeToggle" class="btn" type="button" aria-label="Tema değiştir">Tema</button>
+        <a class="btn" href="./index.html">Uygulamaya Dön</a>
+      </div>
+    </header>
+
+    <main>
+      <h1>Kullanım ve Satış Koşulları</h1>
+      <p class="meta">Sürüm: 2026-12-22 &middot; Akımlı (Pırıl) web ve Android sürümleri</p>
+      <!-- TASLAK kutusu ve [[...]] alanları satış açılmadan önce doldurulup kaldırılır; tests/yayin.mjs denetler. -->
+      <div class="callout" id="taslak"><strong>Taslak:</strong> Akımlı Pro satışı henüz açık değildir. Bu metin satıştan önce tamamlanacaktır.</div>
+
+      <h2>1. Kullanım koşulları</h2>
+      <ul>
+        <li>Akımlı bir öğrenme uygulamasıdır. Dersler, hesaplayıcılar ve mülakat geri bildirimleri eğitim amaçlıdır; gerçek tasarım ve ölçümlerde üretici belgelerini ve iş güvenliği kurallarını esas alın.</li>
+        <li>Uygulama içeriğini izinsiz çoğaltamaz, satamaz ve hizmeti bozacak otomatik istekler gönderemezsiniz.</li>
+        <li>Dersler, tekrar, Günün Devresi ve arkadaşlar ücretsizdir.</li>
+      </ul>
+
+      <h2>2. Ön bilgilendirme</h2>
+      <div class="table-wrap"><table><tbody>
+        <tr><th>Satıcı</th><td>[[SATICI_UNVAN]]</td></tr>
+        <tr><th>Vergi dairesi / no</th><td>[[VERGI_NO]]</td></tr>
+        <tr><th>Adres</th><td>[[SATICI_ADRES]]</td></tr>
+        <tr><th>Telefon / e-posta</th><td>[[SATICI_TELEFON]] / [[SATICI_EPOSTA]]</td></tr>
+        <tr><th>Ürün</th><td>Akımlı Pro: seçilen süre boyunca sınırsız görüntülü mülakat ve CV'ye özel mülakat soruları. İnternet tarayıcısı ve Google hesabı gerekir.</td></tr>
+        <tr><th>Fiyat</th><td>Ödeme ekranında, vergiler dahil gösterilen tutardır. Ek ücret yoktur.</td></tr>
+        <tr><th>Ödeme</th><td>iyzico'nun ödeme sayfasında kartla, tek çekim. Otomatik yenileme yoktur.</td></tr>
+        <tr><th>Teslim</th><td>Ödeme onaylanınca üyelik, satın alan Google hesabında hemen açılır.</td></tr>
+      </tbody></table></div>
+
+      <h2>3. Mesafeli satış sözleşmesi</h2>
+      <ul>
+        <li><strong>Taraflar ve konu:</strong> Yukarıdaki satıcı ile ödeme ekranında bilgilerini giren alıcı arasında, Akımlı Pro üyeliğinin elektronik ortamda satışı ve ifasıdır.</li>
+        <li><strong>Cayma hakkı:</strong> Üyelik elektronik ortamda anında ifa edilir. Alıcı, ödeme ekranında hemen açılmasını istediğini ve bu durumda cayma hakkını kullanamayacağını onaylar (Mesafeli Sözleşmeler Yönetmeliği, cayma hakkının istisnaları).</li>
+        <li><strong>Üyelik açılmazsa:</strong> Ödeme alındığı hâlde üyelik açılmazsa ya da ürün anlatıldığı gibi çalışmazsa satıcı sorunu giderir, gideremezse ödenen tutarı aynı karta iade eder. Yasal ayıplı hizmet hakları saklıdır.</li>
+        <li><strong>Hesap silme:</strong> Alıcı hesabını silerse kalan süre sona erer.</li>
+        <li><strong>18 yaş altı:</strong> Satın alma, veli ya da vasinin izniyle yapılır.</li>
+        <li><strong>Uyuşmazlık:</strong> Şikâyetler satıcının e-postasına iletilir. Alıcı, yasal parasal sınırlar içinde yerleşim yerindeki Tüketici Hakem Heyetine ya da Tüketici Mahkemesine başvurabilir.</li>
+      </ul>
+
+      <p>Kişisel verileriniz için <a href="privacy.html">Gizlilik Politikası</a>'na bakın.</p>
+    </main>
+
+    <footer>&copy; 2026 Akımlı (Pırıl)</footer>
+  </div>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var btn = document.getElementById('themeToggle');
+      function apply(t) {
+        if (t === 'dark' || t === 'light') root.setAttribute('data-theme', t);
+        else root.removeAttribute('data-theme');
+        var dark = t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (btn) btn.textContent = dark ? 'Açık Tema' : 'Koyu Tema';
+      }
+      var saved = null;
+      try { saved = localStorage.getItem('piril-theme'); } catch (_) {}
+      apply(saved);
+      if (btn) btn.addEventListener('click', function () {
+        var dark = root.getAttribute('data-theme') === 'dark' || (!root.getAttribute('data-theme') && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var next = dark ? 'light' : 'dark';
+        try { localStorage.setItem('piril-theme', next); } catch (_) {}
+        apply(next);
+      });
+    })();
+  </script>
+</body>
+</html>

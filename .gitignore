@@ -13,3 +13,10 @@ android/*.iml
 android/app/src/main/assets/public/
 
 backups/
+
+# Gizli değerler
+android/keystore.properties
+*.jks
+*.keystore
+.dev.vars
+.wrangler/

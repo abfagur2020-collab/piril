@@ -7,8 +7,8 @@ android {
         applicationId "com.akimli.piril"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 20701 // 2.7.1 → 2*10000 + 7*100 + 1; js/ui-kit.js sürümüyle aynı (tests/yayin.mjs)
+        versionName "2.7.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +16,16 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // İmza bilgisi depoda durmaz: android/keystore.properties (storeFile, storePassword, keyAlias, keyPassword). Yoksa sürüm imzasız derlenir.
+    def imza = rootProject.file('keystore.properties')
+    if (imza.exists()) {
+        def k = new Properties()
+        imza.withInputStream { k.load(it) }
+        signingConfigs { release { storeFile rootProject.file(k.storeFile); storePassword k.storePassword; keyAlias k.keyAlias; keyPassword k.keyPassword } }
+    }
     buildTypes {
         release {
+            if (imza.exists()) signingConfig signingConfigs.release
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

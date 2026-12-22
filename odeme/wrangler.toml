@@ -1,0 +1,18 @@
+# Cloudflare Worker ayarı. Gizli değerler burada durmaz (KURULUM.md, 4. adım).
+name = "akimli-odeme"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Canlıda: https://api.iyzipay.com
+IYZICO_ADRES = "https://sandbox-api.iyzipay.com"
+# Uygulamanın adresi, sonunda / ile. Satış için GitHub Pages dışına taşınmalı (YAYIN.md).
+UYGULAMA = "https://abfagur2020-collab.github.io/piril/"
+# kurus: vergiler dahil fiyat (39990 = 399,90 TL). Fiyat yalnız buradan değişir. Rakamlar öneridir.
+PLANLAR = '[{"id":"yil","ad":"1 yıl","gun":365,"kurus":39990},{"id":"ay","ad":"1 ay","gun":30,"kurus":7990}]'
+
+# Kullanıcı başına dakikada 5 ödeme başlatma.
+[[ratelimits]]
+name = "SINIR"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }

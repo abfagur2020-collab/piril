@@ -5,6 +5,7 @@ rules_version = '2';
 //   ps'yi yalnız sunucu yazar: istemci ekleyemez, değiştiremez, bütün belgeyi yazarak düşüremez.
 // sunucu/{uid}: günlük bildirim sayacı; tanımsız yol olduğu için istemciye kapalı.
 // pub/{uid}: arkadaşların gördüğü kart. davet/{kod}: 30 günlük davet. dost/{küçük_büyük}: arkadaşlık. durt/{gönderen_alıcı}: günde bir dürtme.
+// hak/{uid}: Pro üyeliğin bitişi. Yalnız ödeme sunucusu (odeme/worker.mjs) yazar, sahibi okur. siparis/{id}: tanımsız yol, istemciye kapalı.
 // Saldırı denemesi: tests/kurallar-saldiri.mjs (yerel emülatör).
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -31,6 +32,10 @@ service cloud.firestore {
           && yeni().s is string && yeni().s.size() < 200000
           && zaman(yeni().t) && yeni().xp is int && yeni().xp >= 0;
       }
+    }
+
+    match /hak/{uid} {
+      allow get: if ben(uid);
     }
 
     match /pub/{uid} {

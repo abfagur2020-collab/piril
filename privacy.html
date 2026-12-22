@@ -89,7 +89,7 @@
 
     <main>
       <h1>Gizlilik Politikası</h1>
-      <p class="meta">Son güncelleme: 21 Aralık 2026 &middot; Web (PWA) ve Android sürümleri için geçerlidir</p>
+      <p class="meta">Son güncelleme: 22 Aralık 2026 &middot; Web (PWA) ve Android sürümleri için geçerlidir</p>
 
       <p>
         <strong>Akımlı (Pırıl)</strong> elektronik öğrenme uygulamasını kullanırken gizliliğinizi korumaya özen gösteriyoruz.
@@ -109,8 +109,10 @@
 
       <h2>2. Öğrenme İlerlemesi (Cloud Firestore)</h2>
       <p>
-        Tamamladığınız dersler, alıştırma/sınav puanları, çalışma serisi (streak) ve tercihleriniz, yalnızca kendi hesabınızın erişebileceği
-        <code>users/{uid}</code> Cloud Firestore belgesinde saklanır. Çevrimdışı kullanımda bu bilgiler cihazınızın yerel depolama alanında (<code>localStorage</code>) tutulur.
+        Tamamladığınız dersler, alıştırma/sınav puanları, çalışma serisi (streak) ve tercihleriniz; karakter adınız, lakabınız ve toplam XP'nizle birlikte
+        <code>users/{uid}</code> Cloud Firestore belgesinde saklanır. Bu kayıt, Google ile girmeseniz de karakterinizi oluşturduğunuzda açılır. Diğer kullanıcılar göremez;
+        uygulamanın geliştiricisi, hizmeti yürütmek ve sorun gidermek için görebilir. Karakter adınız gerçek adınız olmak zorunda değildir.
+        Veri, Google'ın yurt dışındaki sunucularında tutulur. Çevrimdışı kullanımda bu bilgiler cihazınızın yerel depolama alanında (<code>localStorage</code>) tutulur.
       </p>
 
       <h2>2a. Arkadaşlar (isteğe bağlı)</h2>
@@ -123,11 +125,19 @@
       </ul>
       <p>Bir arkadaşı çıkardığınızda arkadaşlık, aranızdaki dürtmeler ve davet kodunuz silinir; hiç arkadaşınız ve geçerli davetiniz kalmayınca özetiniz de silinir. Çevrimdışı görünüm için arkadaş listenizin bir kopyası cihazınızda tutulur, çıkış yapınca silinir.</p>
 
+      <h2>2b. Akımlı Pro satın alma (isteğe bağlı)</h2>
+      <p>Satın alma açıksa ve yalnızca siz satın alırsanız geçerlidir:</p>
+      <ul>
+        <li>Ad, soyad, telefon, il, adres, e-posta ve IP adresiniz ödemeyi almak ve fatura düzenlemek için ödeme kuruluşu <strong>iyzico</strong>'ya iletilir. Bunları kendi veritabanımıza yazmayız.</li>
+        <li>Kart bilginizi iyzico'nun sayfasında girersiniz; uygulama ve sunucularımız görmez.</li>
+        <li>Veritabanımızda sipariş numarası, kullanıcı kimliğiniz, seçilen süre, tutar, tarih, ödeme durumu ve üyeliğinizin bitiş tarihi tutulur. Hesabınızı silseniz de sipariş ve fatura kayıtları yasal saklama süresi boyunca kalır.</li>
+      </ul>
+
       <h2>3. Yerel Telemetri ve Çökme Raporları (PII İçermez)</h2>
       <p>Uygulama kararlılığını artırmak için ders başlatma/tamamlama sayıları ve teknik hata kayıtları cihazda yerel bir döngüsel tamponda (ring buffer) tutulur.</p>
       <ul>
         <li>Yerel telemetri kayıtları ad, e-posta, telefon numarası, konum veya kimlik belirteci gibi kişisel bilgi (<strong>PII</strong>) içermez.</li>
-        <li>Android uygulamasında beklenmeyen hataların giderilmesi için yalnızca anonim hata mesajları Firebase Crashlytics aracılığıyla iletilebilir.</li>
+        <li>Bu kayıtlar kendiliğinden hiçbir yere gönderilmez; yalnızca siz <strong>Ayarlar &gt; Tanılama Raporu</strong> ile indirip paylaşırsanız görülür.</li>
       </ul>
 
       <h2>4. Bildirim İzinleri</h2>

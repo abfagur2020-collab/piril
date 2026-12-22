@@ -7,6 +7,7 @@ const out = path.join(root, 'www');
 const files = [
   'index.html',
   'privacy.html',
+  'kosullar.html',
   'sw.js',
   'manifest.webmanifest',
   'icon-192.png',
