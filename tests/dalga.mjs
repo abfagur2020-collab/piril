@@ -28,6 +28,9 @@ const koy = (p, o) => p.evaluate(o => Object.entries(o).forEach(([k, v]) => { co
 const tasma = async (p, ad) => { const r = await p.evaluate(() => ({ x: document.documentElement.scrollWidth - innerWidth, kesik: $$('.dm-ust dt,.dm-ust dd').filter(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width > e.getBoundingClientRect().width + .5; }).map(e => e.textContent) })); assert.ok(r.x <= 0, `${ad}: yatay taşma ${r.x}`); assert.deepEqual(r.kesik, [], `${ad}: kesik ölçü`); };
 const isler = [390, 320].map(w => async () => { // hepsi doğru: %100
   const p = await ac(w, w === 320);
+  // Bütün ölçü adları, soru seçimi rastgele olduğu için ayrıca ölçülür; telefonun yazı tipi farkına 8 px pay kalır.
+  const uzun = await p.evaluate(() => { const dt = $('.dm-ust dt'), ad = dt.textContent, r = document.createRange(), k = Object.values(PirilDalga.OLCU).filter(t => { dt.textContent = t; r.selectNodeContents(dt); return r.getBoundingClientRect().width > dt.getBoundingClientRect().width - 8; }); dt.textContent = ad; return k; });
+  assert.deepEqual(uzun, [], `${w}: ölçü adı paylı sığar`);
   for (let i = 0; i < D.N; i++) {
     const s = await soru(p); await tasma(p, `${w} ${s.id} 1`);
     await p.tap(`[data-dm-y="${s.d}"]`); await p.waitForTimeout(w === 320 ? 60 : 1300);
