@@ -76,7 +76,7 @@
       A.push([X(k.t1 + k.gecis), yg(VP)]);
       for (i = 1; i <= 40; i++) { t = (son - k.t1 - k.gecis) * i / 40; A.push([X(k.t1 + k.gecis + t), yg(Vs - (Vs - VP) * Math.exp(-t / tc))]); }
       return { a: yol(A), b: yol([[0, yb(v['g-bus'])], [X(k.t1), yb(v['g-bus'])], [X(k.t1 + k.gecis), yb(0)], [W, yb(0)]]), l1: 'M' + r1(X(k.t1)) + ' 24V184', l2: 'M' + r1(X(k.t1 + k.gecis)) + ' 24V184', n: null, kirp: false, y2: H - 4,
-        t1: 'Kalın: V_GS · ince: V_DS'.replace(/_/g, ''), t2: 'Ekran genişliği ' + ek(o.gt.h) + ' ns',
+        t1: 'Kalın: VGS · ince: VDS · yük ' + IY + ' A', t2: 'Ekran genişliği ' + ek(o.gt.h) + ' ns',
         m: { gecis: yazi(k.gecis, 1) + ' ns', dvdt: yazi(k.dvdt, 2) + ' V/ns', kayip: yazi(k.kayip, 2) + ' W', igpk: yazi(k.igpk, 2) + ' A' } };
     }
   };

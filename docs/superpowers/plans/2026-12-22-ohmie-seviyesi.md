@@ -44,8 +44,8 @@
 
 **Interfaces:** Produces `PirilScope.DEVRE[tip] = {hesap(v) → ham değerler, tepe(v) → ölçekler, sahne(v, o, y) → ekranKur çıktısı, ayar: AYAR satırları}`; tipler `boost`, `motor`, `kapi`, `onsarj`.
 
-- [ ] Test: boost CCM/DCM sınırında iki formül eşit; motor enerji dengesi (V·D·I = E·I + I²R); kapı geçiş süresi Qgd/I; ön şarj direnç enerjisi R'den bağımsız.
-- [ ] Devreleri yaz, `tepeler` ve `sahne` önce `DEVRE` kaydına baksın.
+- [x] Test: boost CCM/DCM sınırında iki formül eşit; motor enerji dengesi (V·D·I = E·I + I²R); kapı geçiş süresi Qgd/I; ön şarj direnç enerjisi R'den bağımsız.
+- [x] Devreleri yaz, `tepeler` ve `sahne` önce `DEVRE` kaydına baksın.
 
 ### Task 2: 30 soru ve alan seçimi
 
@@ -53,8 +53,8 @@
 
 **Interfaces:** Produces `PirilDalga.sec(son, alan)`; alan: `karisik`, `guc`, `motor`, `analog`; adresler `#dalga`, `#dalga-guc`, `#dalga-motor`, `#dalga-analog`.
 
-- [ ] Test: tam 30 soru, benzersiz kimlik; her birinin yönü, başlangıcı çözülmemiş ve örnek çözümü doğru; alan süzgeci; art arda 4 karışık görüşmede soru tekrarı en az.
-- [ ] 20 soruyu ekle (boost 4, motor 5, kapı 5, ön şarj 3, buck 1, RC 1, op-amp 1).
+- [x] Test: tam 30 soru, benzersiz kimlik; her birinin yönü, başlangıcı çözülmemiş ve örnek çözümü doğru; alan süzgeci; art arda 4 karışık görüşmede soru tekrarı en az.
+- [x] 20 soruyu ekle (boost 4, motor 5, kapı 5, ön şarj 3, buck 1, RC 1, op-amp 1).
 
 ### Task 3: Arıza masası
 
@@ -62,8 +62,8 @@
 
 **Interfaces:** Produces `PirilAriza = {VAKA, coz(net), oku(vaka, ariza), enAz(vaka), ekran(app, c)}`; adres `#ariza`.
 
-- [ ] Test: 8 vaka, her birinde 4 arıza; her arıza belirtiyi üretir ve ölçümle ötekilerden en az 0,3 V ayrılır.
-- [ ] Ekran: belirti, şema, dokununca ölçen noktalar, ölçüm defteri, teşhis, açıklama ve sağlam değerlerle karşılaştırma.
+- [x] Test: 8 vaka, her birinde 4 arıza; her arıza belirtiyi üretir ve ölçümle ötekilerden en az 0,3 V ayrılır.
+- [x] Ekran: belirti, şema, dokununca ölçen noktalar, ölçüm defteri, teşhis, açıklama ve sağlam değerlerle karşılaştırma.
 
 ### Task 4: Kartı dinle
 
@@ -71,7 +71,7 @@
 
 **Interfaces:** Produces `PirilDinle = {okunus(metin) → string, dugme(i) → html, bagla(kok, metinler)}`.
 
-- [ ] Test: `okunus('10 kΩ') === '10 kiloohm'`, `'%20' → 'yüzde 20'`, `'5 V’ta' → '5 voltta'`; bütün kart metinlerinde okunamayan simge kalmaz.
+- [x] Test: `okunus('10 kΩ') === '10 kiloohm'`, `'%20' → 'yüzde 20'`, `'5 V’ta' → '5 voltta'`; bütün kart metinlerinde okunamayan simge kalmaz.
 
 ### Task 5: Mülakat günü planı
 
@@ -79,7 +79,7 @@
 
 **Interfaces:** Produces `PirilHazirlik = {plan({bugun, hedef, kalan, basta, vade, yapilan}) → {gun, mod, isler}, ...}`; kayıt yalnız cihazda, `piril-plan`.
 
-- [ ] Test: dersler son 3 günden önce biter; son 3 gün yeni ders yok; geçmiş tarih `bitti`; kalan 0 ise ders işi yok.
+- [x] Test: dersler son 3 günden önce biter; son 3 gün yeni ders yok; geçmiş tarih `bitti`; kalan 0 ise ders işi yok.
 
 ### Task 6: Yayın hazırlığı
 
