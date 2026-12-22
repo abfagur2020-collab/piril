@@ -21,6 +21,16 @@
 
   var CHANGELOG = [
     {
+      version: '2.9.0',
+      items: [
+        'Yanlış yaptığın soru dersin sonunda bir kez daha gelir. Düzeltirsen yarın Tekrar’da pekiştirirsin.',
+        'Çoktan seçmeli sorularda seçtiğin yanlış şıkkın nedeni açıklanır.',
+        'Osiloskopta “Önce tahmin et”: cevabını ver, eğrinin değişimini eski eğriyle yan yana gör.',
+        'Simülasyonlarda − ve + düğmeleri ile ince ayar yapılır.',
+        'Ana ekran, Tekrar, Profil ve ilk kayıt sadeleşti.'
+      ]
+    },
+    {
       version: '2.8.0',
       items: [
         'Cep Araçları baştan yapıldı: renk bandı paleti, SMD ve LED çizimi, bölücü seviyesi, RC filtre eğrisi. Değerler kaydırılarak ya da yazılarak girilir.',

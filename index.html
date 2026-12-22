@@ -17,7 +17,7 @@
 :root{
   --bg:#eef3ee; --card:#fff; --ink:#12302c; --soft:#4b6661; --line:#c9d6cf;
   --mask:#15564c; --mask2:#0f463e; --silk:#eaf5ee; --copper:#d08a4a; --tin:#c9d4d0;
-  --led:#f6b932; --ledink:#2c1f02; --good:#17703f; --goodbg:#dcf1e3; --bad:#b02f1f; --badbg:#fbe4df; --focus:#0b63c4; --sel:#fff1cc; --hi1:#fff1c7; --hi2:#d9ecff; --hot:#d63a22; --cold:#2a62c9; --bdo:.5; --coinink:#5b3413; --term:#a65d1c; --fire:#e4572e; --ash:#9fb0aa; --skyd:1; --an1:#d3d9de; --an2:#b1bbc3; --key:#eef3ee; --lcd:#0f463e; --psh:rgba(18,48,44,.22); --rd1:#17544b; --rd2:#0b2f2a;
+  --led:#f6b932; --ledink:#2c1f02; --good:#17703f; --goodbg:#dcf1e3; --bad:#b02f1f; --badbg:#fbe4df; --focus:#0b63c4; --sel:#fff1cc; --hi1:#fff1c7; --hi2:#d9ecff; --hot:#d63a22; --cold:#2a62c9; --bdo:.5; --coinink:#5b3413; --term:#985418; --fire:#e4572e; --ash:#9fb0aa; --skyd:1; --an1:#d3d9de; --an2:#b1bbc3; --key:#eef3ee; --lcd:#0f463e; --psh:rgba(18,48,44,.22); --rd1:#17544b; --rd2:#0b2f2a;
   /* Hareket: eğri ve süreler. Yeni arayüz bunları kullanır (yerleşik ease* yok): giriş/çıkış --e-out, ekranda yer değiştiren --e-io, yaylı his --e-yay;
      --t-hizli basma, --t-orta küçük öğe, --t-uzun sayfa/menü. Arayüz tepkisi 300 ms'yi geçmez (tests/hareket.mjs); kutlama ve Pırıl geçebilir. */
   --e-out:cubic-bezier(.23,1,.32,1); --e-io:cubic-bezier(.65,0,.35,1); --e-yay:cubic-bezier(.34,1.56,.64,1); --t-hizli:.12s; --t-orta:.2s; --t-uzun:.28s;
@@ -68,7 +68,7 @@ sub{font-size:.72em;line-height:0}
 /* Profil ve Ayarlar: her bölüm kendi kartında, başlıklar birbirinden ayrık.
    Eş merkezli köşe kuralı (tüm kartlarda): dış yarıçap = iç öğenin yarıçapı (düğme, seçici: 10) + iç boşluk. .sec 10+16 = 26. */
 .sec{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--khl);padding:16px;display:flex;flex-direction:column;gap:12px}
-.sec h2{font-size:19px;margin-bottom:2px}
+.sec h2{font-size:18px;margin-bottom:2px}
 .sec .note{margin:0}
 .sec .tbl{margin:0}
 .scr>.sec+.sec{margin-top:4px}
@@ -88,11 +88,11 @@ sub{font-size:.72em;line-height:0}
   --gl-blur:blur(24px) saturate(180%);--gl-shadow:0 14px 34px rgb(0 0 0/.2),0 2px 8px rgb(0 0 0/.08)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gl-edge:rgb(255 255 255/.22);--gl-hi:rgb(255 255 255/.3);--gl-lo:rgb(255 255 255/.1);--gl-sheen:rgb(255 255 255/.22)}}
 :root[data-theme="dark"]{--gl-edge:rgb(255 255 255/.22);--gl-hi:rgb(255 255 255/.3);--gl-lo:rgb(255 255 255/.1);--gl-sheen:rgb(255 255 255/.22)}
-/* Alt barın camı: taban çok şeffaf, arkadaki kartların rengi camdan geçer. Koyu temada istenen değerler; açık temada beyaz cam (koyu taban açık zeminde kirli görünür). */
-:root{--nv-bg:rgb(255 255 255/.35);--nv-edge:rgb(255 255 255/.6);--nv-shadow:0 12px 32px rgb(0 0 0/.18);--nv-pill:color-mix(in srgb,var(--ink) 9%,transparent);--nv-pedge:rgb(255 255 255/.75);
+/* Alt barın camı: taban %86 opak; daha şeffafken renkli ünite kartlarının önünde etiketler 4,5:1 kontrastın altına düşüyordu. Koyu temada istenen değerler; açık temada beyaz cam (koyu taban açık zeminde kirli görünür). */
+:root{--nv-bg:rgb(255 255 255/.86);--nv-edge:rgb(255 255 255/.6);--nv-shadow:0 12px 32px rgb(0 0 0/.18);--nv-pill:color-mix(in srgb,var(--ink) 9%,transparent);--nv-pedge:rgb(255 255 255/.75);
   --nv-blur:blur(28px) saturate(210%)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--nv-bg:rgb(20 35 32/.35);--nv-edge:rgb(255 255 255/.28);--nv-shadow:0 12px 32px rgb(0 0 0/.45);--nv-pill:rgb(255 255 255/.16);--nv-pedge:rgb(255 255 255/.3)}}
-:root[data-theme="dark"]{--nv-bg:rgb(20 35 32/.35);--nv-edge:rgb(255 255 255/.28);--nv-shadow:0 12px 32px rgb(0 0 0/.45);--nv-pill:rgb(255 255 255/.16);--nv-pedge:rgb(255 255 255/.3)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--nv-bg:rgb(20 35 32/.86);--nv-edge:rgb(255 255 255/.28);--nv-shadow:0 12px 32px rgb(0 0 0/.45);--nv-pill:rgb(255 255 255/.16);--nv-pedge:rgb(255 255 255/.3)}}
+:root[data-theme="dark"]{--nv-bg:rgb(20 35 32/.86);--nv-edge:rgb(255 255 255/.28);--nv-shadow:0 12px 32px rgb(0 0 0/.45);--nv-pill:rgb(255 255 255/.16);--nv-pedge:rgb(255 255 255/.3)}
 nav,.x,.hsc,.gpop{background:var(--card);background:var(--gl-bg);-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);border:1px solid var(--gl-edge);
   box-shadow:inset 0 1px 1px var(--gl-hi),inset 0 -1px 1px var(--gl-lo),var(--gl-shadow)}
 
@@ -144,9 +144,9 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .stat>span+span{justify-self:end}
 .stat .rn{display:inline-block}
 /* Devam et kartı: ünite rengiyle (--cm) çerçeve ve 3D düğme */
-.cont{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:14px 16px 16px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 2.5px color-mix(in oklch,var(--cm) 55%,var(--card)),0 5px 0 color-mix(in oklch,var(--cm) 55%,var(--card))}
+.cont{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:14px 16px 16px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 2.5px color-mix(in oklab,var(--cm) 55%,var(--card)),0 5px 0 color-mix(in oklab,var(--cm) 55%,var(--card))}
 .cont .ck{margin:0;font:700 12px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
-.cont h2{margin:2px 0 0;font-size:19px}
+.cont h2{margin:2px 0 0;font-size:18px}
 .cont .cmap{min-height:44px;padding:0 14px;border-radius:999px;background:var(--bg);font:700 13px var(--body);color:var(--ink);white-space:nowrap;transition:transform var(--t-hizli) var(--e-out)}
 .cont .cmap:active{transform:scale(.95)}
 .cbtn{grid-column:1/-1;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:8px 16px;border-radius:999px;background:var(--cm);color:#fff;font:700 16px/1.2 var(--body);box-shadow:0 4px 0 var(--cm2);transition:transform .1s var(--e-out),box-shadow .1s var(--e-out);min-width:0}
@@ -161,7 +161,7 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .gdc:active{transform:scale(.97)}
 .gdt{flex:1;min-width:0;display:grid;line-height:1.3}
 .gdt b{font:700 18px/1.2 var(--disp)}
-.gdt small{font-size:13.5px;color:var(--soft)}
+.gdt small{font-size:14px;color:var(--soft)}
 .gdc .isn{display:none}
 .gdg{flex:none;padding:8px 14px;border-radius:999px;background:var(--led);color:var(--ledink);font-weight:700;font-size:14px}
 .gdg.bit{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
@@ -256,10 +256,33 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .qst li.ok p{color:var(--soft)}
 .qst .bar{height:8px;grid-column:2}
 .qst li output{font:700 14px var(--mono);font-variant-numeric:tabular-nums;text-align:right}
-.qst .rw{grid-column:3;display:flex;align-items:center;justify-content:flex-end;gap:3px;font-size:13px;color:var(--soft)}
+.qst .rw{grid-column:3;display:flex;align-items:center;justify-content:flex-end;gap:3px;font-size:14px;color:var(--soft);width:auto;padding:0;border:0;background:none}
 .qst .rw .coin{width:15px;height:15px}
 .qst li.ok .bar i{background:var(--good)}
 .qst .note{margin:0}
+/* Osiloskop tahmini: soru ve cevap aynı hücrede, yükseklik ikisi için ayrılmıştır. */
+.ps-th{display:grid;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:18px;background:var(--card);margin:10px 0}
+.ps-th header{display:flex;justify-content:space-between;font-size:14px}
+.ps-th output{color:var(--soft);font-variant-numeric:tabular-nums}
+.ps-soru{grid-area:1/1;margin:0;min-height:4.35em;font-size:15px;line-height:1.45;transition:opacity .2s var(--e-out)}
+.ps-soru.gizli{opacity:0;visibility:hidden}
+.ps-sec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ps-sec button{min-height:48px;padding:0 4px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 15px var(--disp);transition:transform .1s var(--e-out)}
+.ps-sec button:active,.ps-son:active{transform:scale(.97)}
+.ps-sec button:disabled{color:var(--soft)}
+.ps-sec .iyi:disabled{border-color:var(--good);background:var(--goodbg);color:var(--good)}
+.ps-sec .kotu:disabled{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.ps-son{min-height:44px;border:0;border-radius:12px;background:var(--hi1);color:var(--ink);font:600 15px var(--disp);transition:transform .1s var(--e-out),opacity .2s var(--e-out)}
+.ps-son:disabled{opacity:.45}
+.ps-iz{fill:none;stroke:currentColor;stroke-width:1.5;stroke-dasharray:5 4;opacity:.6}
+.ps-metrics .bak{box-shadow:inset 0 0 0 2px var(--copper)}
+/* Katlanır liste: uzun ayrıntı istenince açılır. */
+.acl>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:600;cursor:pointer;list-style:none}
+.acl>summary::-webkit-details-marker{display:none}
+.acl>summary::after{content:"";width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s var(--e-out)}
+.acl[open]>summary::after{transform:rotate(-135deg)}
+.acl>summary:active{background:var(--hi1)}
+.acl[open]>summary{margin-bottom:10px}
 /* Hoş geldin: Pırıl uçarak gelir, kanat çırpar, balondan konuşur. */
 .hos{justify-content:center;align-items:center;text-align:center}
 .hos .pr{width:150px;animation:fly-in .9s cubic-bezier(.2,.8,.3,1.2),bob 2.4s ease-in-out .9s infinite}
@@ -270,6 +293,7 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
    farklı olunca tarayıcı iframe'e opak zemin verir (CSS Color Adjust 1, §2.3) ve hap düğmenin köşeleri beyaz/yeşil
    dikdörtgen gibi görünür (iPhone Safari). Kapsayıcı açık şemaya sabitlenir: iframe saydam kalır. */
 .gbtn{display:flex;justify-content:center;min-height:44px;color-scheme:light}
+.gbtn[hidden]{display:none}
 .gbtn iframe{color-scheme:light;background:transparent}
 /* Tanıtım sayfaları */
 .tnt .tart{width:150px;height:150px;display:flex;justify-content:center;align-items:flex-end;animation:scr-in var(--t-uzun) var(--e-out) both}
@@ -283,6 +307,8 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 /* Karakter ekranı: önizleme, ad/lakap alanları, iki seçenekli düğmeler (.sopt), renk yuvarlakları, kostüm ve aksesuar kartları. */
 .kar .kprev{align-self:center;width:168px;aspect-ratio:120/150;border-radius:26px;background:radial-gradient(circle at 50% 38%,var(--hi2),transparent 70%)}
 .kar .kprev svg,.kmini svg,.kth svg{display:block;width:100%;height:100%}
+.kozel{display:grid;gap:14px}
+.kar .bts{position:sticky;bottom:0;z-index:4;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:var(--bg)}
 .kad{text-align:center;font:700 20px var(--disp);min-height:24px;overflow-wrap:anywhere}
 .sec h3{font:700 15px var(--disp);margin:2px 0 -4px;color:var(--soft)}
 .kin{display:grid;gap:6px}
@@ -465,6 +491,7 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .x:active,.hsc:active{transform:scale(.97);filter:brightness(1.15)}
 .x svg{width:24px;height:24px}
 .kind{font:13px var(--mono);color:var(--soft)}
+.kind+h1.q{margin-top:6px}
 .q{font-family:var(--body);font-size:20px;font-weight:600;line-height:1.35}
 .opts{display:grid;gap:10px}
 .opt{position:relative;width:100%;min-height:54px;padding:10px 14px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:10px;display:flex;gap:12px;align-items:center;font-size:17px;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;transition:transform .09s var(--e-out),box-shadow .06s var(--e-out),border-color .12s var(--e-out),background-color .12s var(--e-out);box-shadow:0 3px 0 var(--line)}
@@ -512,6 +539,8 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 #ipt p+p{margin-top:6px}
 #ipt code{font:14px var(--mono);overflow-wrap:anywhere}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.arz{min-height:44px;margin-top:6px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 15px var(--disp)}
+.arz:active{transform:scale(.97)}
 .prb{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .prb button{padding:0 16px}
 .seg button,.prb button{min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-weight:700}
@@ -586,15 +615,28 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .note.err,.note .err{color:var(--bad);font-weight:600}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .slots button{min-height:52px;padding:4px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-size:14px;line-height:1.25}
+.slots .good{border-color:var(--good);background:var(--goodbg)}
+.slots .bad{border-color:var(--bad);background:var(--badbg)}
+.snr{margin-left:auto;padding-left:8px;font-size:13px;white-space:nowrap}
+:is(.pal,.slots,.seg,.prb) button{transition:transform .1s var(--e-out)}
+:is(.pal,.slots,.seg,.prb) button:active:not(:disabled){transform:scale(.95)}
+.ckt .part:active .hit{fill:var(--led);fill-opacity:.2}
 .slots button[aria-pressed=true]{border-color:var(--copper);background:var(--sel)}
 .pal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .pal button{min-height:62px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:8px;min-width:0}
 .pal i{width:40px;height:34px;border-radius:6px;border:1.5px solid var(--soft)}
 .sl{display:grid;grid-template-columns:1fr auto;gap:0 12px}
 .sl b{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.sl input{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--copper)}
+.slr{grid-column:1/-1;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.sl input{width:100%;height:44px;margin:0;accent-color:var(--copper)}
+.adm{height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 20px/1 var(--disp);transition:transform .1s var(--e-out)}
+.adm:active:not(:disabled){transform:scale(.94)}
+.adm:disabled{opacity:.45}
+.sl:last-child{scroll-margin-bottom:96px}
+.pred:has(.opt[disabled]) .opt:not([aria-pressed=true]){display:none}
+[id$=warn]{min-height:1.5em}
 .pred{display:grid;gap:10px}
-.read{display:flex;gap:8px 28px;flex-wrap:wrap}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
 .read div{font-size:14px;color:var(--soft)}
 .read b{display:block;font:700 24px var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
 /* Konu anlatımı */
@@ -648,6 +690,7 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 @keyframes ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.4);opacity:0}}
 @keyframes ptitle{0%{transform:scale(.5) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
 @keyframes burst{0%{transform:translate(-50%,-50%) scale(.3) rotate(0);opacity:0}15%{transform:translate(-50%,-50%) scale(1.2);opacity:1}75%{opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.6) rotate(var(--r));opacity:0}}
+html:has(.top .bar) .qtoast{top:calc(66px + env(safe-area-inset-top,0px))}
 .qtoast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));z-index:45;pointer-events:none;width:min(358px,calc(100% - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));display:flex;align-items:center;gap:10px;
   padding:10px 14px;border-radius:14px;background:var(--card);color:var(--ink);border:2px solid var(--copper);box-shadow:0 8px 24px rgba(0,0,0,.22);animation:qtoast 2.4s cubic-bezier(.2,.9,.3,1.2) forwards}
 .qtoast .coin{width:34px;height:34px;animation:qspin .8s ease-out}
@@ -729,7 +772,7 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .igt{font:800 22px var(--disp);color:var(--hot);margin-top:-6px}
 @keyframes fin-ignite{0%{transform:scale(.5) translateY(30px);opacity:0}60%{transform:scale(1.18)}100%{transform:none;opacity:1}}
 @keyframes fin-flick{to{transform:scale(1.04,.96) skewX(-2deg)}}
-.xpg{font:800 36px/1.1 var(--disp);color:var(--copper);font-variant-numeric:tabular-nums}
+.xpg{font:800 36px/1.1 var(--disp);color:var(--ink);font-variant-numeric:tabular-nums}
 .xpg small{font-size:15px;vertical-align:middle;background:var(--led);color:var(--ledink);border-radius:6px;padding:1px 6px}
 .gl{width:100%;display:grid;gap:6px}
 .gl .bar{height:14px;border-radius:7px}
@@ -1109,6 +1152,8 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 .wh-cell.orta{border-color:var(--led);background:var(--sel)}
 .is-timer{font:700 18px/1 var(--mono);color:var(--mask);background:var(--bg);padding:6px 12px;border-radius:10px;border:1px solid var(--line)}
 .is-opt{width:100%;text-align:left;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px;margin-bottom:8px}
+.gopt.sel{outline:2px solid var(--copper);outline-offset:-2px}
+.is-opt.bilmem{background:none;border-style:dashed;color:var(--soft)}
 .is-opt.sel{border-color:var(--mask);background:var(--sel);font-weight:700}
 .mini-q{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;text-align:left}
 .mini-q-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -1238,9 +1283,10 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 .sw{box-sizing:border-box;width:54px;height:31px;padding:0;border-radius:9999px}
 .sw::before{top:3px;left:3px;width:32px;height:25px;border-radius:9999px}
 .sw:checked::before{translate:16px 0}
-.sec .acts .gopt{padding:10px 18px;min-height:unset;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
-.sec .acts .gopt b{font-size:13.5px;line-height:1.25;flex:0 0 36%}
-.sec .acts .gopt small{font-size:11.5px;line-height:1.3;flex:1}
+.sec .acts{display:grid;gap:10px}
+.sec .acts .gopt{padding:12px 16px;min-height:unset;display:grid;gap:2px;text-align:left}
+.sec .acts .gopt b{font-size:16px;line-height:1.3}
+.sec .acts .gopt small{font-size:14px;line-height:1.4}
 .ak-ver-note{text-align:center;font-size:12px;color:var(--soft);padding:6px 0 12px}
 
 
@@ -1496,7 +1542,9 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
   border:1px solid rgba(44,31,2,0.18)!important;
   box-shadow:inset 0 1px 1px rgba(255,255,255,0.6)!important;
 }
-.ak-btn--card,.sec .acts .gopt{
+.btn:disabled:not(.alt):not(.gopt):not(nav button){background:var(--line)!important;color:var(--soft)!important;border-color:transparent!important;box-shadow:none!important}
+.sec .acts .gopt{border-radius:18px!important}
+.ak-btn--card:not(.sec .acts .gopt){
   border-radius:20px!important;padding:10px 18px!important;min-height:unset!important;
   width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;
 }
@@ -1586,6 +1634,7 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 <script src="js/circuits.js"></script>
 <script src="js/units.js"></script>
 <script src="js/question-gen.js"></script>
+<script src="js/siklar.js"></script>
 <script src="js/calc.js"></script>
 <script src="js/native-auth.js"></script>
 <script src="js/telemetry-bridge.js"></script>
@@ -2185,7 +2234,7 @@ function dolapYeni(s) {
 }
 function dolapToast(yeni, wait) {
   if (!yeni.length) return;
-  const tur = yeni.every(x => x[0] === 'aks') ? 'aksesuar' : yeni.every(x => x[0] === 'kost') ? 'kostüm' : 'eşya', ad = yeni.map(x => x[2]).join(', '), y = yeni[0];
+  const tur = yeni.every(x => x[0] === 'aks') ? 'aksesuar' : yeni.every(x => x[0] === 'kost') ? 'kostüm' : 'eşya', ad = yeni[0][2] + (yeni.length > 1 ? ` ve ${yeni.length - 1} parça daha` : ''), y = yeni[0];
   setTimeout(() => {
     const live = document.getElementById('qlive');
     if (live) { live.textContent = ''; setTimeout(() => live.textContent = `Yeni ${tur} açıldı: ${ad}! Karakterini Profil’den düzenleyebilirsin.`, 60); }
@@ -2280,7 +2329,7 @@ const updateNetUI = () => {
   const qp = document.getElementById('syncq');
   if (qp) {
     qp.hidden = !q && !off;
-    qp.textContent = off ? `Çevrimdışı · ${q} değişiklik bağlantı gelince eşitlenecek.` : q ? `${q} değişiklik senkronizasyon bekliyor…` : '';
+    qp.textContent = off ? `Çevrimdışı · ${q} değişiklik bağlantı gelince eşitlenecek.` : q ? `${q} değişiklik henüz yedeklenmedi.` : '';
   }
 };
 const save = () => {
@@ -2511,7 +2560,7 @@ function cloudUI() {
   const box = document.getElementById('hesap');
   if (!box) return;
   const off = !navigator.onLine, q = PirilOfflineSync.peekCount();
-  const qNote = `<p class="note" id="syncq" aria-live="polite"${!q && !off ? ' hidden' : ''}>${off ? `Çevrimdışı · ${q} değişiklik bağlantı gelince eşitlenecek.` : q ? `${q} değişiklik senkronizasyon bekliyor…` : ''}</p>`;
+  const qNote = `<p class="note" id="syncq" aria-live="polite"${!q && !off ? ' hidden' : ''}>${off ? `Çevrimdışı · ${q} değişiklik bağlantı gelince eşitlenecek.` : q ? `${q} değişiklik henüz yedeklenmedi.` : ''}</p>`;
   box.innerHTML = isGoogle(cloudUser)
     ? `<p class="note">Google hesabıyla girdin: <b>${esc(cloudUser.email || cloudUser.displayName || '')}</b>. İlerlemen her cevaptan sonra buluta yedeklenir; başka telefonda aynı hesapla girince kaldığın yerden devam edersin.</p>
       <p class="note" aria-live="polite">${esc(cloudMsg)}</p>${qNote}
@@ -2875,6 +2924,7 @@ function home() {
     : st ? ['Devam edelim', `Hedefe ${G - x} XP kaldı.`] : ['Yeniden yakalım', 'Bir derslik 3 dakikan var mı?'];
   return `<main class="scr">${netBanner(true)}<div class="stat"><span class="sk">${flame(x > 0, ign)}<span class="rn">${st} günlük seri</span><span class="sr">. ${x ? 'Seri yanıyor' : 'Bugün seri yanmadı'}</span></span><span>${ICON.xp}<span class="rn">${S.xp} XP</span></span><div class="goal">${bar(x, G, 'Günlük hedef')}Bugün ${x} / ${G} XP</div></div>
   ${contCard(nx)}
+  ${S.rpLost && S.rpDay === t ? `<section class="rp" aria-labelledby="rph">${IGNITE}<div><h2 id="rph">Serin bozuldu (${S.rpLost} gün).</h2><p>Bugün ${RP_N} ders bitirirsen geri gelsin. Onarma bir kaçırma hakkı sayılır, hak 7 gün sonra dolar.</p>${bar(S.rpN, RP_N, 'Seri onarma')}<small>${S.rpN} / ${RP_N} ders</small></div></section>` : ''}
   ${PirilArkadas.html.gelen()}
   ${gdKart()}
   <div class="qbar" role="navigation" aria-label="Hızlı araçlar">
@@ -2882,9 +2932,9 @@ function home() {
     <button type="button" data-go="seviye"><span class="qi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20v-5M10 20v-9M15 20V7M20 20V3"/></svg></span><span>Seviye Tespit</span><small>Ünite atla</small></button>
     <button type="button" data-go="mulakat-sim"><span class="qi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></span><span>Mülakat</span><small>Süreli sınav</small></button>
   </div>
-  <button type="button" class="fqbtn" id="fqbtn" aria-label="Konu ve formül ara">${line24('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')}<span>Konu ve formül ara (Buck, Zener, Faz payı…)</span></button>
-  ${pledgeCard(t)}${dxBadge('home')}${S.rpLost && S.rpDay === t ? `<section class="rp" aria-labelledby="rph">${IGNITE}<div><h2 id="rph">Serin bozuldu (${S.rpLost} gün).</h2><p>Bugün ${RP_N} ders bitirirsen geri gelsin. Onarma bir kaçırma hakkı sayılır, hak 7 gün sonra dolar.</p>${bar(S.rpN, RP_N, 'Seri onarma')}<small>${S.rpN} / ${RP_N} ders</small></div></section>` : ''}
-  ${questCard(t)}
+  <button type="button" class="fqbtn" id="fqbtn" aria-label="Konu ve formül ara">${line24('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')}<span>Konu veya formül ara</span></button>
+  ${dxBadge('home')}${questCard(t)}
+  ${pledgeCard(t)}
   ${PirilArkadas.html.ana()}
   <div class="hello"><button class="pt" id="pt" type="button" aria-label="Pırıl'a dokun"><span class="ph"></span>${mascot(x >= G ? 'iyi' : 'normal', theme())}<span class="tfx" aria-hidden="true">${[...Array(8)].map((_, i) => `<i style="--a:${i * 45}deg"></i>`).join('')}</span><span class="tdz" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i></span></button><div><h1 tabindex="-1">${hi}</h1><p>${sub}</p></div><p class="pb" id="pb" aria-live="polite"></p></div>
   ${UNITS.map((u, i) => {
@@ -2908,7 +2958,7 @@ const sozBitti = p => p.length === 4 && p[3] === 3 && p[1] >= S.plen; // son hed
 const sozSonra = () => sozBitti(S.pledge) ? (SOZLAR.find(x => x[0] > S.plen) || SOZLAR.at(-1))[0] : S.plen; // tamamlanınca bir büyüğü önerilir
 function pledgeCard(t) {
   const p = S.pledge, n = S.plen;
-  if (p.length !== 4 || p[3] === 3) return S.pcta ? `<section class="shc${sozBitti(p) ? ' bitti' : ''}" aria-labelledby="shch"><h2 id="shch" tabindex="-1">${sozBitti(p) ? `${n} günlük hedef tamam!` : 'Seri hedefi koy'}</h2><p class="note">${sozBitti(p) ? 'Harika iş! Sıradaki hedef ne olsun?' : 'Her gün biraz çalış, hedefe ulaşınca jeton kazan.'}</p>${sozSec(sozSonra())}<div class="sa"><button class="ak-btn ak-btn--md ak-btn--primary" id="shkoy">${sozBitti(p) ? 'Yeni hedef koy' : 'Hedefi başlat'}</button><button class="btn alt" id="shkapat">Kapat</button></div></section>` : '';
+  if (p.length !== 4 || p[3] === 3) return S.pcta && sozBitti(p) ? /* ilk hedef önerisi Profil'de; ana ekranda tek ana eylem kalsın */ `<section class="shc${sozBitti(p) ? ' bitti' : ''}" aria-labelledby="shch"><h2 id="shch" tabindex="-1">${sozBitti(p) ? `${n} günlük hedef tamam!` : 'Seri hedefi koy'}</h2><p class="note">${sozBitti(p) ? 'Harika iş! Sıradaki hedef ne olsun?' : 'Her gün biraz çalış, hedefe ulaşınca jeton kazan.'}</p>${sozSec(sozSonra())}<div class="sa"><button class="ak-btn ak-btn--md ak-btn--primary" id="shkoy">${sozBitti(p) ? 'Yeni hedef koy' : 'Hedefi başlat'}</button><button class="btn alt" id="shkapat">Kapat</button></div></section>` : '';
   const fix = S.rpLost && S.rpDay === t && p[1] && p[2] === S.rpFor; // seri bugün onarılırsa söz de geri gelir
   if (p[3] === 2) return `<section class="soz" aria-labelledby="sozh"><h2 id="sozh" tabindex="-1">${p[1] ? 'Söz bitti, istersen yeniden başla' : 'Söz başlamadı, istersen bugün başla.'}</h2><p class="note">${fix ? 'Serini bugün onarırsan söz de kaldığı yerden sürer.' : p[1] ? 'Seri bazen kopar. Yeni söz bugünden sayılır.' : 'Yeni söz bugünden sayılır.'}</p><div class="sa"><button class="btn alt" id="sozyeni">Yeniden söz ver</button><button class="btn alt" id="sozkapat">Kapat</button></div></section>`;
   const ok = p[2] === t;
@@ -2928,7 +2978,7 @@ function questCard(t) {
   return `<section class="qst" aria-labelledby="qh"><header><h2 id="qh">Günlük görevler</h2><span class="jt">${COIN}<span class="rn">${S.coins}</span><span class="sr"> bakır jeton</span></span></header>
   <ul>${dayQuests(t).map(([n, g, c], i) => { const p = Math.min(qp[i], g), ok = p >= g;
     return `<li class="${ok ? 'ok' : ''}"><span class="ck">${ok ? ck : ''}</span><p>${n}${ok ? '<span class="sr">, tamamlandı</span>' : ''}</p><output>${p}/${g}</output>${bar(p, g, n)}<span class="rw">+${c}${COIN}<span class="sr"> jeton</span></span></li>`; }).join('')}</ul>
-  <p class="note">Üçü de bitince +${QBONUS} bonus. Jetonlar yakında Pırıl’ın gardırobunda kullanılacak.</p></section>`;
+  <p class="note">Üçü de bitince +${QBONUS} bonus. Jetonla Profil’den seri dondurma alabilirsin.</p></section>`;
 }
 
 const byZ = z => Object.keys(QUESTIONS).filter(id => QUESTIONS[id].z === z);
@@ -2936,9 +2986,9 @@ function review() {
   const t = dayNum(), due = dueIds(S, t), n = due.length, wait = {};
   for (const [, d] of Object.values(S.box)) if (d > t) wait[d - t] = (wait[d - t] || 0) + 1;
   const later = Object.keys(wait).sort((a, b) => a - b).map(d => `${+d === 1 ? 'yarın' : `${d} gün sonra`} ${wait[d]}`).join(', ');
-  return `<main class="scr">${netBanner()}<h1 tabindex="-1">Tekrar</h1><h2>Zorluğa göre çalış</h2><p class="note">Seçtiğin düzeyden karışık 8 soru gelir.</p><div class="lvl">${[1, 2, 3].map(z => `<button class="z${z}" data-go="pratik-${z}">${zTag(z)}<small>${byZ(z).length} soru</small></button>`).join('')}</div><h2>Akıllı tekrar</h2>${n ? `<p><b>Bugün tekrar: ${n}</b></p><button class="ak-btn ak-btn--md ak-btn--primary" data-go="tekrar-coz">Tekrara başla</button>
-  <ul class="list">${due.map(id => { const m = PirilSR.describeItem(S.box[id], S.sr?.[id], t); return `<li>${tx(QUESTIONS[id].q)}<small>${LESSONS.find(l => id.startsWith(l.id + '-')).name}</small><div class="rvmeta"><span class="rvtag${m.overdue > 0 ? ' due' : ''}">${m.badge}</span><small>${m.detail}</small></div></li>`; }).join('')}</ul>`
-    : `<div class="end">${mascot('iyi')}<h2>Bugün tekrar yok</h2><p>${later ? 'Sıradaki sorular günü gelince burada olur.' : 'Derslerde yanlış yaptığın sorular burada birikir.'}</p></div>`}${later ? `<p class="note" id="bekle">Bekleyen: ${later}</p>` : ''}<p class="note">Doğru bildiğin soru 1, 3 ve 7 gün sonra (SM-2 önceliklendirmesiyle) yine gelir; dördüncü doğruda kutudan çıkar. Yanlışta başa döner.</p></main>${navBar('tekrar')}`;
+  return `<main class="scr">${netBanner()}<h1 tabindex="-1">Tekrar</h1><h2>Akıllı tekrar</h2>${n ? `<p><b>Bugün tekrar: ${n}</b></p><p class="note">Zorlandıkların önce gelir. İstediğin an bırakabilirsin.</p><button class="ak-btn ak-btn--md ak-btn--primary" data-go="tekrar-coz">Tekrara başla</button>
+  <details class="acl"><summary>Soruları gör (${n})</summary><ul class="list">${due.map(id => { const m = PirilSR.describeItem(S.box[id], S.sr?.[id], t); return `<li>${tx(QUESTIONS[id].q)}<small>${LESSONS.find(l => id.startsWith(l.id + '-')).name}</small><div class="rvmeta"><span class="rvtag${m.overdue > 0 ? ' due' : ''}">${m.badge}</span><small>${m.detail}</small></div></li>`; }).join('')}</ul></details>`
+    : `<div class="end">${mascot('iyi')}<h2>Bugün tekrar yok</h2><p>${later ? 'Sıradaki sorular günü gelince burada olur.' : 'Derslerde yanlış yaptığın sorular burada birikir.'}</p></div>`}${later ? `<p class="note" id="bekle">Bekleyen: ${later}</p>` : ''}<h2>Zorluğa göre çalış</h2><p class="note">Seçtiğin düzeyden karışık 8 soru gelir.</p><div class="lvl">${[1, 2, 3].map(z => `<button class="z${z}" data-go="pratik-${z}">${zTag(z)}<small>${byZ(z).length} soru</small></button>`).join('')}</div><p class="note">Doğru bildiğin soru 1, 3 ve 7 gün sonra yine gelir; dördüncü doğruda kutudan çıkar. Yanlışta başa döner.</p></main>${navBar('tekrar')}`;
 }
 
 const badgeSvg = on => `<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="var(--${on ? 'ink' : 'soft'})" stroke-width="2"><path d="M10 4h20v16a10 10 0 0 1-20 0z" ${on ? 'fill="var(--led)"' : 'stroke-dasharray="3 3"'}/><path d="M6 31h28M15 31v7M25 31v7"/></svg>`;
@@ -2952,25 +3002,25 @@ function profile() {
       : `Seri dondurma al · ${fzChk.cost} jeton`;
   return `<main class="scr">${netBanner()}<h1 tabindex="-1">Profil</h1>
   <section class="sec kme" aria-labelledby="h-kr"><div class="kmini">${avatar(pr, profLabel(pr))}</div><div class="kmt"><h2 id="h-kr">${esc(pr.ad)}</h2><p class="note">“${esc(pr.lakap)}”</p><p class="note">${esc(kostAd(pr.kost))}${pr.aks !== 'yok' ? ' · ' + esc(aksAd(pr.aks)) : ''}</p><p class="note kdolp">${dolapOzet().replace(/ XP topladıkça.*$/, '')}</p><button class="btn alt" data-go="karakter">Karakteri düzenle</button></div></section>
-  ${PirilArkadas.html.profil()}
   <section class="sec" aria-labelledby="h-ist"><h2 id="h-ist">İstatistikler</h2><dl class="tbl"><dt>Toplam XP</dt><dd>${S.xp}</dd><dt>Bugün</dt><dd id="bugun">${todayXp(S, t)} / ${S.goal} XP</dd><dt>Seri</dt><dd>${liveStreak(S, t)} gün</dd><dt>En uzun seri</dt><dd>${S.bestStreak} gün</dd>
   <dt>Kaçırma hakkı</dt><dd id="fzdd">${fzTotal ? `Var (${fzTotal}/${PirilStreak.FREEZE_MAX_TOTAL})` : `${S.refill} gün sonra`}</dd><dt>Biten ders</dt><dd>${Object.keys(S.done).length} / ${LESSONS.length}</dd></dl>
   <div class="fzbox"><button class="btn alt" id="buyfreeze"${fzChk.ok ? '' : ' disabled'}>${COIN}${fzLabel}</button><p class="note" id="fzst" aria-live="polite">Bir gün kaçırırsan serin bozulmaz. Hakkın 7 günlük seriyle dolar ya da jetonla en çok ${PirilStreak.FREEZE_MAX_TOTAL} hak stoklayabilirsin.</p></div></section>
   ${tkKart()}
   ${(() => {
     const weak = PirilSR.weakTopics({ sr: S.sr, box: S.box, lessons: LESSONS, units: UNITS, today: t, limit: 3, maxPractice: 5 });
-    return `<section class="sec" aria-labelledby="h-zk"><div class="zkh"><h2 id="h-zk">En çok takıldığın 3 konu</h2><span class="rvtag">Zayıf Konu Radarı</span></div>${
+    return `<section class="sec" aria-labelledby="h-zk"><div class="zkh"><h2 id="h-zk">En çok takıldığın 3 konu</h2></div>${
       weak.length
-        ? `<ul class="zklist">${weak.map(w => `<li class="zkr"><div class="zkrtop"><strong>${esc(w.lessonName)}</strong><span class="zkmeta">U${w.unit + 1} · ${esc(w.unitName)}</span></div><div class="zkrfoot"><div class="rvmeta">${w.hasSr ? `<span class="rvtag due">${w.totalLapses} hata</span><span class="rvtag">EF ${w.minEf.toFixed(1).replace('.', ',')}</span>` : `<span class="rvtag">${w.trackedCount} soru tekrarda</span>`}</div><button type="button" class="btn alt zkgo" data-weak-lid="${escA(w.lid)}" data-weak-unit="${w.unit}" aria-label="${escA(w.unitName)} ünitesinden ${w.practiceIds.length} soruluk mini pratik başlat">Mini pratik (${w.practiceIds.length} soru)</button></div></li>`).join('')}</ul>`
+        ? `<ul class="zklist">${weak.map(w => `<li class="zkr"><div class="zkrtop"><strong>${esc(w.lessonName)}</strong><span class="zkmeta">U${w.unit + 1} · ${esc(w.unitName)}</span></div><div class="zkrfoot"><div class="rvmeta">${w.hasSr ? `<span class="rvtag due">${w.totalLapses} hata</span>` : `<span class="rvtag">${w.trackedCount} soru tekrarda</span>`}</div><button type="button" class="btn alt zkgo" data-weak-lid="${escA(w.lid)}" data-weak-unit="${w.unit}" aria-label="${escA(w.unitName)} ünitesinden ${w.practiceIds.length} soruluk mini pratik başlat">Mini pratik (${w.practiceIds.length} soru)</button></div></li>`).join('')}</ul>`
         : '<p class="note">Henüz takıldığın konu yok. Yanlış yaptığın sorular ve zorlandığın üniteler burada sıralanır.</p>'
     }</section>`;
   })()}
   <section class="sec">${sozProfil()}</section>
+  ${PirilArkadas.html.profil()}
   ${(() => {
     if (typeof PirilWeakness === 'undefined') return '';
     const map = PirilWeakness.analyzeUnits(UNITS, LESSONS, S, t);
     const drill = PirilWeakness.pickWeakDrill(UNITS, LESSONS, S, 6, t);
-    return `<section class="sec" aria-labelledby="h-wh"><div class="zkh"><h2 id="h-wh">12 Ünite Yetkinlik Haritası</h2><span class="rvtag">SM-2 Analiz</span></div><div class="wh-grid">${map.map(u => `<div class="wh-cell ${u.status}"><strong>U${u.unitIndex + 1} · ${esc(u.name)}</strong><small>${u.doneLessons}/${u.totalLessons} ders · Skor ${u.score}/100${u.totalLapses ? ` · ${u.totalLapses} hata` : ''}</small></div>`).join('')}</div>${drill.length ? `<button type="button" class="btn alt" id="whdrill">Zayıf Nokta Antrenmanı (${drill.length} soru)</button>` : ''}</section>`;
+    return `<section class="sec" aria-labelledby="h-wh"><div class="zkh"><h2 id="h-wh">12 Ünite Yetkinlik Haritası</h2></div><details class="acl"><summary>Üniteleri göster</summary><div class="wh-grid">${map.map(u => `<div class="wh-cell ${u.status}"><strong>U${u.unitIndex + 1} · ${esc(u.name)}</strong><small>${u.doneLessons}/${u.totalLessons} ders · Skor ${u.score}/100${u.totalLapses ? ` · ${u.totalLapses} hata` : ''}</small></div>`).join('')}</div></details>${drill.length ? `<button type="button" class="btn alt" id="whdrill">Zayıf Nokta Antrenmanı (${drill.length} soru)</button>` : ''}</section>`;
   })()}
   <section class="sec" aria-labelledby="h-rz"><h2 id="h-rz">Rozetler</h2><p class="note"><b>${got} / ${BADGES.length} Rozet Kazanıldı</b></p><button type="button" class="ak-btn ak-btn--md" id="bdgmore">Daha fazla</button></section>
   <section class="sec" aria-labelledby="h-sz"><h2 id="h-sz">Sözlük</h2><p class="note">Derslerdeki terim ve simgelerin kısa açıklamaları. Ders metninde noktalı çizgiyle işaretli kelimeye dokunarak da açabilirsin.</p><button class="ak-btn ak-btn--md" data-go="sozluk">Sözlüğü aç</button></section>
@@ -2993,7 +3043,7 @@ function settings() {
   ${FB ? '<section class="sec" aria-labelledby="h-hs"><h2 id="h-hs">Hesap</h2><div id="hesap"></div></section>' : ''}
   ${PirilPro.ayarKarti()}
   <section class="sec" aria-labelledby="h-nk"><h2 id="h-nk">Uygulama nasıl kullanılır?</h2><p class="note">Akımlı’nın ne olduğunu ve nasıl çalıştığını anlatan kısa tanıtım.</p><button class="btn alt" data-go="tanitim">Tanıtımı yeniden izle</button></section>
-  <section class="sec" aria-labelledby="h-gz"><h2 id="h-gz">Gizlilik ve Tanılama</h2><p class="note">Veri işleme, hesap silme ve Google Play Veri Güvenliği özeti. Tanılama raporu kişisel bilgi (PII) içermez.</p><div class="bts"><a class="btn alt" href="privacy.html" target="_blank" rel="noopener">Gizlilik Politikası</a>${PirilPro.acik() ? '<a class="btn alt" href="kosullar.html" target="_blank" rel="noopener">Kullanım ve Satış Koşulları</a>' : ''}<button type="button" class="btn alt" id="diagdown">Tanılama Raporu</button></div><p class="note" id="diagst" aria-live="polite"></p></section>
+  <section class="sec" aria-labelledby="h-gz"><h2 id="h-gz">Gizlilik ve Tanılama</h2><p class="note">Veri işleme, hesap silme ve Google Play Veri Güvenliği özeti. Tanılama raporu kişisel bilgi içermez.</p><div class="bts"><a class="btn alt" href="privacy.html" target="_blank" rel="noopener">Gizlilik Politikası</a>${PirilPro.acik() ? '<a class="btn alt" href="kosullar.html" target="_blank" rel="noopener">Kullanım ve Satış Koşulları</a>' : ''}<button type="button" class="btn alt" id="diagdown">Tanılama Raporu</button></div><p class="note" id="diagst" aria-live="polite"></p></section>
   <section class="sec" aria-labelledby="h-yd"><h2 id="h-yd">Yedek</h2><p class="note">İlerlemeni dosya olarak sakla. Google ile girmediysen telefon değiştirmeden ya da site verisini silmeden önce yedeğini indir.</p>${saveOk ? '' : '<p class="note err">Bu tarayıcı kayda izin vermiyor. İlerlemen sayfa kapanınca silinir.</p>'}
   <div class="bts"><button class="ak-btn ak-btn--md" id="ydown">Yedeği indir</button><button class="ak-btn ak-btn--md" id="yup">Yedeği yükle</button></div><input type="file" id="yfile" accept=".json,application/json" hidden>
   <p class="note" id="yst" aria-live="polite"></p></section><div class="ak-ver-row"><button type="button" class="ak-btn ak-btn--sm" id="verbtn">${window.APP_VERSION ? `Akımlı • Sürüm ${window.APP_VERSION}` : ''}</button></div></main>${navBar('ayarlar')}`;
@@ -3248,7 +3298,7 @@ app.addEventListener('click', e => {
 
 function start(ids, lid, practice, back = '', gd = 0) { // gd: Günün Devresi'nin günü; yarıda kaldıysa kalan sorulardan sürer
   const t = dayNum();
-  C = { queue: [...ids], total: ids.length, n: 0, right: 0, lid, practice, back, first: !!lid && !(lid in S.done), replay: !!lid && lid in S.done, xp0: S.xp, had: BADGES.map(b => b[2](S)), t0: t, x0: todayXp(S, t), last0: S.last, rp0: S.rpLost };
+  C = { queue: [...ids], yan: [], total: ids.length, n: 0, right: 0, lid, practice, back, first: !!lid && !(lid in S.done), replay: !!lid && lid in S.done, xp0: S.xp, had: BADGES.map(b => b[2](S)), t0: t, x0: todayXp(S, t), last0: S.last, rp0: S.rpLost };
   if (gd) { C.gd = gd; C.total = PirilGunluk.N; C.n = C.total - ids.length; }
   PirilTelemetry.track(lid ? 'lesson_start' : practice ? 'practice_start' : 'review_start', { lid: lid || '', total: ids.length }, S.tel);
   question();
@@ -3267,7 +3317,9 @@ const flowToggle = () => showFlow($('#akb').getAttribute('aria-pressed') !== 'tr
 const optList = (q, badge) => `<div class="opts">${C.perm.map(i => `<button class="opt" aria-pressed="false" data-i="${i}">${badge ? '<kbd></kbd>' : ''}<span>${tx(q.o[i])}</span></button>`).join('')}</div>`;
 
 // Simülasyon kaydırıcıları ve canlı çizim; soru ekranı ile konu anlatımı paylaşır. p: kimlik öneki.
-const simSliders = (key, p = '', off = '') => SIMS[key].s.map(([k, n, a, b, st, v]) => `<label class="sl"><span>${tx(n)}</span><b id="${p}o-${k}"></b><input type="range" id="${p}s-${k}" min="${a}" max="${b}" step="${st}" value="${v}"${off}></label>`).join('');
+const simSliders = (key, p = '', off = '') => SIMS[key].s.map(([k, n, a, b, st, v]) => `<div class="sl"><span>${tx(n)}</span><b id="${p}o-${k}"></b><div class="slr"><button type="button" class="adm" data-adm="-1" aria-label="${escA(n)}: bir adım azalt"${off}>−</button><input type="range" id="${p}s-${k}" aria-label="${escA(n)}" min="${a}" max="${b}" step="${st}" value="${v}"${off}><button type="button" class="adm" data-adm="1" aria-label="${escA(n)}: bir adım artır"${off}>+</button></div></div>`).join('');
+// Parmakla tutturulamayan ince değerler için − / + düğmeleri
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-adm]'); if (!b || b.disabled) return; const i = $('input', b.parentNode); +b.dataset.adm > 0 ? i.stepUp() : i.stepDown(); i.dispatchEvent(new Event('input', { bubbles: true })); buzz(6); });
 function simDraw(key, p = '') {
   const m = SIMS[key], v = {};
   m.s.forEach(([k, , , , , , u]) => { const i = $(`#${p}s-${k}`), s = `${fmt(v[k] = +i.value)} ${u}`; $(`#${p}o-${k}`).textContent = s; i.setAttribute('aria-valuetext', s); });
@@ -3313,7 +3365,7 @@ const BIND = {
     const sel = p => { if (C.checked) return; $$('.part').forEach(x => x.setAttribute('aria-checked', x === p)); answer(p.dataset.id); };
     const show = p => { const h = hid[p.dataset.id]; if (!h) return; $('.me', p).innerHTML = h[0]; p.setAttribute('aria-label', h[1]); hid[p.dataset.id] = null; };
     const dmm = (who, v) => $('.dmm').innerHTML = `<small>${tx(who)}</small><b>${v ? esc(v) : '– – –'}</b><small>${v ? `${n} ölçüm` : 'Burada ölçüm yok'}</small>`;
-    const meas = p => { const v = val(p); if (hid[p.dataset.id]) n++; show(p); dmm(p.dataset.id, v); };
+    const meas = p => { const v = val(p); if (hid[p.dataset.id]) n++; show(p); dmm(p.dataset.id, v); $('.dmm').insertAdjacentHTML('beforeend', '<button type="button" class="arz">Arızalı bu</button>'); $('.arz').onclick = () => { seg[1].click(); sel(p); }; };
     // Düğüm ölçüleri: devredeki değer "?" olur, ölçüm noktası düğmesiyle açılır.
     const nd = nodes(q), gs = $$('.ckt .node'), nhid = gs.map((g, i) => { const t = $('.me', g), h = t.innerHTML, v = esc(nodeVal(nd[i])), k = h.lastIndexOf(v); t.innerHTML = h.slice(0, k) + '?' + h.slice(k + v.length); return h; });
     const nshow = i => { if (!nhid[i]) return false; $('.me', gs[i]).innerHTML = nhid[i]; nhid[i] = null; return true; };
@@ -3341,8 +3393,8 @@ const BIND = {
       b.classList.add(ok ? 'good' : 'bad');
       $('#pn').textContent = ok ? 'Doğru tahmin.' : 'Tahminin tutmadı, simülasyonda kendin gör.';
       if (!ok) C.miss = `${x} artınca ${y} ${PRED[d].toLocaleLowerCase('tr')}.`;
-      go = true; $$('.sl input').forEach(i => i.disabled = false); upd();
-      $('.sl input').focus(); // basılan düğme kilitlendi; odak açılan ilk kaydırıcıya geçer
+      go = true; $$('.sl :is(input,button)').forEach(i => i.disabled = false); upd();
+      $('.sl input').focus({ preventScroll: true }); $$('.sl').at(-1).scrollIntoView({ block: 'nearest' }); // basılan düğme kilitlendi; odak açılan ilk kaydırıcıya geçer
     });
     m.s.forEach(s => $('#s-' + s[0]).oninput = upd); upd();
   }
@@ -3415,12 +3467,13 @@ function easier(lid, z) {
   return null;
 }
 
+const SIK = window.PirilSiklar || {}; // yanlış şıkka özel açıklama (js/siklar.js)
 const QHELPERS = { loop, par, opInv, opNon, opDiff, bjtFixed, buck, COLORS };
 function question(go) {
   const qid = C.queue[0], q = C.q = C.gd ? PirilQGen.buildVariantAt(qid, QUESTIONS[qid], C.gd, QHELPERS) : PirilQGen.buildQuestion(qid, QUESTIONS[qid], QHELPERS), /* Günün Devresi: sayılar da herkese aynı */ warm = qid === C.wq, help = C.nudge, nh = help && hints(q).length; C.ans = null; C.nudge = false; C.checked = false; C.hint = 0; C.fl = q.c ? 'fl' in q ? q.fl : q.t !== 'ariza' && flowOf(q.c) : null; if (!C.fl?.length) C.fl = null; // fl: null akışı kapatır
-  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="${C.lid ? 'ana' : C.back || 'tekrar'}" aria-label="Çık">${ICON.x}</button>${bar(C.n, C.total, 'İlerleme')}<output>${C.lid || C.gd ? warm ? 'Isınma' : `${C.n + 1}/${C.total}` : `${C.queue.length} kaldı`}</output>${dxBadge()}</div>
+  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="${C.lid ? 'ana' : C.back || 'tekrar'}" aria-label="Çık">${ICON.x}</button>${bar(C.n, C.total, 'İlerleme')}<output>${C.lid || C.gd ? warm ? 'Isınma' : C.fin ? `${C.queue.length} kaldı` : `${C.n + 1}/${C.total}` : `${C.queue.length} kaldı`}</output>${dxBadge()}</div>
   ${help ? `<div class="nudge" role="status">${mascot('iyi')}<p>İki soru üst üste zorladı, olur böyle. ${warm ? 'Önce kısa bir ısınma sorusu çözelim; sayılmaz, XP’si yine gelir.' : 'Acele yok, adım adım gidelim.'}${nh ? ' Takılırsan ipucu alabilirsin.' : ''}</p>${nh ? `<button class="ipb" id="nhint">${BULB}<span>İpucu al <small>−${XP_HINT(q.z, 0) - XP_HINT(q.z, 1)} XP</small></span></button>` : ''}</div>` : ''}
-  <div><p class="kind">${warm ? '<span class="isin">Isınma sorusu</span> · ' : ''}${zTag(q.z)} · ${KIND[q.t]}</p><h1 class="q" tabindex="-1">${tx(q.q)}</h1>${hintBox(q)}</div>${VIEW[q.t](q)}</main><div class="foot" aria-live="polite"><button class="btn" id="ok" disabled>Kontrol et</button></div>`;
+  <div><p class="kind">${warm ? '<span class="isin">Isınma sorusu</span> · ' : C.fin ? '<span class="isin">Bir daha deneyelim</span> · ' : ''}${zTag(q.z)} · ${KIND[q.t]}</p><h1 class="q" tabindex="-1">${tx(q.q)}</h1>${hintBox(q)}</div>${VIEW[q.t](q)}</main><div class="foot" aria-live="polite"><button class="btn" id="ok" disabled>Kontrol et</button></div>`;
   BIND[q.t](q);
   $('#ok').onclick = check;
   if ($('#akb')) $('#akb').onclick = flowToggle;
@@ -3448,34 +3501,39 @@ function check() {
   const q = C.q, id = C.queue[0], ok = grade(q, C.ans, SIMS), xp = XP_HINT(q.z, C.hint), dx = dxMul(S);
   if (ok === null) { const e = $('#nerr'); e.textContent = 'Bunu sayı olarak okuyamadım. Yalnızca rakam yaz, örneğin 2,5.'; e.className = 'note err'; $('#n').focus(); return; }
   C.checked = true; C.queue.shift();
+  const tel = !!C.fin; // telafi turu: ders bitti, yanlışlar bir kez daha soruluyor; XP, görev ve ders sonucu etkilenmez
   const warm = id === C.wq; if (warm) C.wq = null; // ısınma sorusu: XP ve tekrar kutusu normal; ilerleme, doğru sayısı ve ders sonucu sayılmaz
-  const got = record(S, id, q.t, ok, dayNum(), q.z, xp, C.replay, C.hint); // kazanılan XP (çift XP dahil); çözülmüş soruda ve yeniden çözülen derste 0
+  const got = tel ? 0 : record(S, id, q.t, ok, dayNum(), q.z, xp, C.replay, C.hint); // kazanılan XP (çift XP dahil); çözülmüş soruda ve yeniden çözülen derste 0
   PirilTelemetry.track('answer_submit', { t: q.t, z: q.z, ok, hint: C.hint, mode: C.lid ? 'lesson' : C.practice ? 'practice' : 'review' }, S.tel);
-  if (ok && !warm) C.right++;
+  if (ok && !warm && !tel) C.right++;
+  if (tel) { const b = S.box[id]; if (!ok && (C.dene[id] = (C.dene[id] || 0) + 1) < 2) C.queue.push(id); else if (ok && b && b[0] === 0 && b[1] <= dayNum()) S.box[id] = [0, dayNum() + 1]; } // düzeltilen soru bugün değil yarın Tekrar'a gelir
+  else if (!ok && !warm && C.lid) C.yan.push(id);
   if (C.gd) { // her cevap hemen işlenir: yenileyince aynı soru gelmez; ödül yalnız üçüncü işaretle, bir kez. Hepsi yanlış olsa da gün sayılır.
     const g = PirilGunluk.isle(S.gd, C.gd, C.n, ok); if (g[2] > S.gd[2]) { C.gdOd = true; S.coins += GD_JETON; addXp(S, 0, dayNum()); } S.gd = g;
   }
   C.combo = ok ? (C.combo || 0) + 1 : 0;
   if (ok) { if (C.combo % 3 === 0) party(C.combo); else cheer(); }
   snd(ok ? 'dogru' : 'yanlis');
-  if (!warm) { if (ok || C.lid || C.gd) C.n++; else C.queue.push(id); } // Tekrar'da yanlış soru kuyruğun sonuna döner
+  if (!warm && !tel) { if (ok || C.lid || C.gd) C.n++; else C.queue.push(id); } // Tekrar'da yanlış soru kuyruğun sonuna döner
   // İlk cevaptan sonra aynı adreste bir geçmiş kaydı: Android geri tuşu onu tüketir ve çıkış onayı sorulur (popstate).
   C.dn = (C.dn || 0) + 1; if (C.queue.length && !C.gh) { C.gh = location.hash; if (!history.state?.g) try { history.pushState({ g: 1 }, ''); } catch {} }
   C.wr = ok ? 0 : (C.wr || 0) + 1;
   // Uyarlanan zorluk: derste iki yanlış üst üste gelirse (derste bir kez) sıradaki soruda Pırıl yardım önerir ve önüne daha kolay bir ısınma sorusu girer.
-  if (C.lid && C.wr >= 2 && !C.helped && C.queue.length) { C.helped = C.nudge = true; const e = easier(C.lid, q.z); if (e) C.queue.unshift(C.wq = e); }
-  if (C.lid && !C.queue.length) finishLesson(S, C.lid, C.right, C.total, dayNum());
-  const end = !!C.lid && !C.queue.length;
+  if (C.lid && !tel && C.wr >= 2 && !C.helped && C.queue.length) { C.helped = C.nudge = true; const e = easier(C.lid, q.z); if (e) C.queue.unshift(C.wq = e); }
+  const end = !!C.lid && !tel && !C.queue.length;
+  if (end) { finishLesson(S, C.lid, C.right, C.total, dayNum()); C.fin = true; C.queue = C.yan.splice(0); C.dene = {}; }
   if (dx > 1 && (got || end)) C.dx = true; // bu derste XP gerçekten ikiye katlandı (ders sonundaki 2× etiketi)
-  const qr = questEv(S, { ok, t: q.t, z: q.z, rev: !C.lid, combo: C.combo, fin: end, perfect: end && C.right === C.total, xp: todayXp(S, dayNum()) }, dayNum());
+  const qr = tel ? { n: 0 } : questEv(S, { ok, t: q.t, z: q.z, rev: !C.lid, combo: C.combo, fin: end, perfect: end && C.right === C.total, xp: todayXp(S, dayNum()) }, dayNum());
   const qw = ok && C.combo % 3 === 0 ? 2600 : 0; // 3'lü kutlama açıksa bildirimler onun bitmesini bekler
   if (qr.n) questToast(qr, qw);
   dolapToast(dolapYeni(S), qw + (qr.n ? 2600 : 0)); // XP yeni bir kostüm/aksesuar eşiğini geçtiyse bir kez; görev bildiriminden sonra
   save();
+  const cap = $('.opts,.num,.slots'), cy = cap?.getBoundingClientRect().top; // cevap yeri: aşağıdaki eklemeler onu ekranda oynatmasın
   const mark = (el, v) => { if (v === String(q.a)) el.classList.add('good'); else if (v === String(C.ans)) el.classList.add('bad'); };
   if (q.t === 'mc') $$('.opt').forEach(b => mark(b, b.dataset.i));
+  if (q.t === 'kur') $$('.slots button').forEach((b, i) => { b.setAttribute('aria-pressed', false); b.classList.add(C.ans[i] === q.a[i] ? 'good' : 'bad'); });
   if (q.t === 'ariza') $$('.part').forEach(p => mark(p, p.dataset.id));
-  if (q.t === 'sira' && !ok) $$('.opt').sort((a, b) => a.dataset.i - b.dataset.i).forEach((b, i) => { $('kbd', b).textContent = i + 1; b.parentNode.append(b); });
+  if (q.t === 'sira' && !ok) $$('.opt').sort((a, b) => a.dataset.i - b.dataset.i).forEach((b, i) => { $('kbd', b).textContent = i + 1; b.parentNode.append(b); const s = C.ans.indexOf(i); b.classList.add(s === i ? 'good' : 'bad'); b.setAttribute('aria-pressed', false); if (s !== i) b.insertAdjacentHTML('beforeend', `<small class="snr">Sen: ${s + 1}.</small>`); });
   $('.nudge')?.remove();
   $$('main button:not(.x):not(#akb):not(.term),main input').forEach(b => b.disabled = true);
   if (C.fl) { if (!$('#akb')) { $('.fig').insertAdjacentHTML('afterend', FLOWBTN); $('#akb').onclick = flowToggle; } showFlow(true); } // açıklama görsel olsun
@@ -3483,12 +3541,16 @@ function check() {
   const foot = $('.foot'), hint = !ok && (q.t === 'num' || q.t === 'oku') ? clue(C.ans, q.a) : '';
   $('h1.q').innerHTML = txg(q.q); // terimler cevaptan sonra: tanımlar çoğu zaman cevabı söyler
   foot.className = 'foot ' + (ok ? 'good' : 'bad'); buzz(ok ? 12 : [20, 40, 20], ok ? 'correct' : 'wrong');
-  foot.innerHTML = `<div class="fb">${mascot(ok ? 'iyi' : 'kotu')}<div><h2>${ok ? got ? `Doğru, +${got} XP${dx > 1 ? ' (2×)' : ''}` : 'Doğru' : 'Yanlış'}</h2>${ok && !got ? `<p class="note">${C.replay ? 'Bu dersi daha önce bitirdin; yeniden çözerken XP verilmez.' : 'Bu sorunun XP\'sini daha önce aldın.'}</p>` : ''}${got && C.hint ? `<p class="note">İpucu: −${XP_Z[q.z] - xp} XP</p>` : ''}${ok ? '' : `${right ? `<p><b>Doğru cevap: ${tx(right)}</b></p>` : ''}${hint ? `<p>${tx(hint)}</p>` : ''}<p>${txg(q.e)}</p>`}<code>${tx(q.f)}</code></div></div><button class="btn" id="nx">Devam</button>`;
+  foot.innerHTML = `<div class="fb">${mascot(ok ? 'iyi' : 'kotu')}<div><h2>${ok ? got ? `Doğru, +${got} XP${dx > 1 ? ' (2×)' : ''}` : 'Doğru' : 'Yanlış'}</h2>${ok && !got ? `<p class="note">${tel ? 'Bu kez oldu. Pekişsin diye yarın Tekrar’da bir kez daha gelecek.' : C.replay ? 'Bu dersi daha önce bitirdin; yeniden çözerken XP verilmez.' : 'Bu sorunun XP\'sini daha önce aldın.'}</p>` : ''}${got && C.hint ? `<p class="note">İpucu: −${XP_Z[q.z] - xp} XP</p>` : ''}${ok ? '' : `${right ? `<p><b>Doğru cevap: ${tx(right)}</b></p>` : ''}${hint ? `<p>${tx(hint)}</p>` : ''}<p>${txg(q.t === 'mc' && SIK[id]?.[C.ans] || q.e)}</p>`}<code>${tx(q.f)}</code></div></div><button class="btn" id="nx">Devam</button>`;
   if (q.s) { $('main').insertAdjacentHTML('beforeend', `<section class="kart sol"><h2>Çözüm</h2><ol>${q.s.map(x => `<li>${tx(x)}</li>`).join('')}</ol></section>`); }
   if (q.t === 'sim' && C.miss) $('.fb h2').insertAdjacentHTML('afterend', `<p>${tx(C.miss)}</p>`);
   if (q.t === 'mc') $$('.opt.good').forEach(b => b.insertAdjacentHTML('beforeend', TICK));
   if (q.t === 'num' || q.t === 'oku') $('#n').classList.add(ok ? 'good' : 'bad');
   if (!ok && (q.t === 'mc' || q.t === 'num' || q.t === 'oku')) foot.classList.add('own'); // cevabın kendisi sarsıldı; çubuk ikinci kez sarsılmaz
+  if (cap && q.t !== 'sim') {
+    scrollBy(0, cap.getBoundingClientRect().top - cy);
+    const g = $('.opt.good'), r = g?.getBoundingClientRect(), alt = foot.getBoundingClientRect().top - 12; if (r && r.bottom > alt) scrollBy(0, r.bottom - alt); // doğru şık çubuğun arkasında kalmasın
+  }
   const pb = $('.top .bar'); // ilerleme cevap anında akar; sıradaki soru aynı genişlikte çizilir
   if (pb && pb.getAttribute('aria-valuenow') !== String(C.n)) { pb.setAttribute('aria-valuenow', C.n); $('i', pb).style.width = pct(C.n, C.total) + '%'; pb.classList.add('surge'); }
   if (pb && !calm.matches) {
@@ -3569,7 +3631,7 @@ function finish() {
   ${rw.dx && !dxLeft(S) ? `<div class="rw dxo" id="dxo"><span><b>Çift XP saati</b><small>15 dakika boyunca her doğru cevap ve biten ders 2× XP.</small></span><button class="btn alt" id="dxgo">Başlat</button></div>` : ''}
   <dl class="tbl"><dt>Doğru</dt><dd>${C.right} / ${C.total}</dd><dt>Seri</dt><dd>${st} gün</dd>${S.rpLost && S.rpDay === t ? `<dt>Seri onarma</dt><dd>${S.rpN} / ${RP_N} ders</dd>` : ''}${fresh.map(b => `<dt>Yeni rozet</dt><dd>${b[0]}</dd>`).join('')}</dl></div></main>
   <div class="foot">${nx ? `<button class="btn big" id="nxl" data-go="${nx.k ? 'konu' : 'ders'}-${nx.id}">Sıradaki ders →<small>${tx(nx.name)}</small></button>` : ''}
-  <div class="row">${wrong ? '<button class="btn alt" data-go="tekrar-coz">Yanlışları tekrar et</button>' : ''}<button class="btn${nx ? ' alt' : ''}" data-go="ana">Derslere dön</button></div></div>`;
+  <div class="row">${wrong && dueIds(S, t).length ? '<button class="btn alt" data-go="tekrar-coz">Yanlışları tekrar et</button>' : ''}<button class="btn${nx ? ' alt' : ''}" data-go="ana">Derslere dön</button></div></div>`;
   if ($('#chest')) $('#chest').onclick = chestOpen;
   if ($('#dxgo')) $('#dxgo').onclick = () => { S.dxEnd = Date.now() + DX_MS; save(); const d = $('#dxo'); d.setAttribute('role', 'status'); d.innerHTML = `<span><b>Çift XP saati başladı!</b><small>15 dakika boyunca doğru cevaplar 2× XP.</small></span>${dxBadge()}`; $('.foot .btn').focus({ preventScroll: true }); };
   $('.gl .bar i').dataset.akFrom = pct(x0, S.goal); // hedef çubuğu eski değerden yeniye akar (AkUI çubuk dolumu; azaltılmış harekette anında)
@@ -3613,7 +3675,11 @@ function openPlacementView() {
     buzz(8); AkUI.buyut(b); renderPlacementStep();
   });
   $$('[data-plvl]').forEach(b => b.onclick = () => {
-    const u = +b.dataset.plvl;
+    const u = +b.dataset.plvl, say = LESSONS.filter(l => l.unit < u && !(l.id in S.done)).length;
+    if (say && !b.dataset.emin) { // geri alınamaz: ikinci dokunuşla onaylanır
+      $$('[data-plvl]').forEach(x => { delete x.dataset.emin; x.classList.remove('sel'); }); b.dataset.emin = 1; b.classList.add('sel'); buzz(8);
+      $('#plmsg').textContent = `Ünite ${u + 1} öncesindeki ${say} ders bitmiş sayılacak. Onaylamak için aynı karta bir daha dokun.`; $('#plmsg').scrollIntoView({ block: 'nearest' }); return;
+    }
     const added = PirilPlacement.applyUnitUnlock(S, LESSONS, u);
     save(); buzz(12); snd('dogru');
     $('#plmsg').textContent = u === 0 ? 'Temel seviyeden başlıyorsun.' : `${added} ders açıldı, Ünite ${u + 1} hazır!`;
@@ -3626,14 +3692,15 @@ function renderPlacementStep() {
   const st = activePlacementState;
   if (!st || st.idx >= st.qs.length) return renderPlacementReport();
   const q = st.qs[st.idx];
-  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Çık">${ICON.x}</button><p class="kind">Seviye Testi · ${st.idx + 1}/${st.qs.length} (${esc(q.domain)})</p></div>
+  app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Çık">${ICON.x}</button><p class="kind">Seviye Testi · ${st.idx + 1}/${st.qs.length} (${esc(q.domain)})</p></div>${bar(st.idx, st.qs.length, 'Test ilerlemesi')}
   <section class="sec"><p>${tx(q.q)}</p>
-  <div>${q.o.map((opt, idx) => `<button type="button" class="is-opt" data-popt="${idx}">${tx(opt)}</button>`).join('')}</div></section></main>`;
+  <div>${q.o.map((opt, idx) => `<button type="button" class="is-opt" data-popt="${idx}">${tx(opt)}</button>`).join('')}<button type="button" class="is-opt bilmem" data-popt="-1">Bilmiyorum</button></div></section></main>`;
   $$('[data-popt]').forEach(b => b.onclick = () => {
-    buzz(8);
+    buzz(8); b.classList.add('sel');
+    $$('[data-popt]').forEach(x => x.disabled = true); // çift dokunma sıradaki soruyu cevaplamasın
     st.answers[st.idx] = +b.dataset.popt;
     st.idx++;
-    renderPlacementStep();
+    setTimeout(() => { if (b.isConnected && activePlacementState === st) renderPlacementStep(); }, 220);
   });
   return focusTop();
 }
@@ -4183,7 +4250,7 @@ function mountSwipeTabsV241(activeKey) {
     const blob = new Blob([JSON.stringify(rep, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'akimli-tanilama.json'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-    const st = $('#diagst'); if (st) st.textContent = 'PII içermeyen tanılama raporu indirildi.';
+    const st = $('#diagst'); if (st) st.textContent = 'Kişisel bilgi içermeyen tanılama raporu indirildi.';
   };
 
   // v2.4.0 UI Kit bağlamaları (4 sekme de DOM'da olduğundan hepsi tek seferde bağlanır!)
@@ -4264,7 +4331,7 @@ function route() {
       const blob = new Blob([JSON.stringify(rep, null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'akimli-tanilama.json'; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-      const st = $('#diagst'); if (st) st.textContent = 'PII içermeyen tanılama raporu indirildi.';
+      const st = $('#diagst'); if (st) st.textContent = 'Kişisel bilgi içermeyen tanılama raporu indirildi.';
     };
   }
   if (shown === 'profil') {
@@ -4358,7 +4425,7 @@ function welcome(step = 't') {
     'Merhaba, ben <b>Pırıl</b>! Günde 3 dakikada elektroniği birlikte öğreneceğiz. Burada yeni misin?',
     'Hoş geldin! İlerlemen kaybolmasın diye Google hesabınla kaydolabilirsin. İstersen hesapsız da başlayabilirsin.',
     'Tekrar hoş geldin! Google hesabınla gir, kaldığın yerden devam et.',
-    'Günde ne kadar zaman ayırmak istersin? Sonra Profil’den değiştirebilirsin.',
+    'Günde ne kadar zaman ayırmak istersin? Sonra Ayarlar’dan değiştirebilirsin.',
     'Kaç günlük seri hedefi koyalım? Her gün biraz çalış, sonunda jeton kazan.'
   ][step];
   const acts = step === 0 ? `<div class="mini-q"><p><b>Hızlı Isınma (+10 XP):</b> 9 V kaynak, 1 kΩ dirençten kaç mA akım geçirir?</p><div class="mini-q-opts"><button type="button" data-mq="3">3 mA</button><button type="button" data-mq="9">9 mA</button><button type="button" data-mq="18">18 mA</button></div><p class="note" id="mqmsg" aria-live="polite">Önce 1 soru çöz, sonra istersen profilini kur.</p></div><button class="btn" data-h="k">Ben yeniyim</button><button class="btn alt" data-h="2">Hesabım var</button>`
@@ -4457,25 +4524,26 @@ const needProf = () => !profOk(S.prof);
 function karakter(mode) {
   shown = null;
   const d = { ...S.prof }, chose = { kost: !!d.kost, sac: !!d.sac }, req = mode !== 'duzen';
-  const seg = (k, opts) => `<div class="kseg" role="group" aria-label="${k === 'g' ? 'Cinsiyet' : 'Saç uzunluğu'}">${opts.map(([v, n]) => `<button type="button" class="sopt" data-k="${k}" data-v="${v}" aria-pressed="${d[k] === v}"><b>${n}</b></button>`).join('')}</div>`;
+  const hos = mode === 'hos', seg = (k, opts) => `<div class="kseg" role="group" aria-label="${k === 'g' ? 'Cinsiyet' : 'Saç uzunluğu'}">${opts.map(([v, n]) => `<button type="button" class="sopt" data-k="${k}" data-v="${v}" aria-pressed="${d[k] === v}"><b>${n}</b></button>`).join('')}</div>`;
   const sw = (k, list, name) => `<div class="ksw" role="group" aria-label="${name}">${list.map((c, i) => `<button type="button" data-k="${k}" data-v="${i}" style="--c:${c}" aria-pressed="${d[k] === i}" aria-label="${name} ${i + 1}${k === 'sr' ? ', ' + SAC_R[i][0] : ''}"></button>`).join('')}</div>`;
   // Kostüm ve aksesuar kartı; XP eşiğine ulaşılmadıysa kilitli: seçilmez, eşik ve kalan XP yazılır (giyilen eşya hep açık).
   const opt = (k, v, n) => kAcik(v) ? `<button type="button" class="kopt" data-k="${k}" data-v="${v}" aria-pressed="${d[k] === v}"><span class="kth"></span><span>${n}</span></button>`
     : `<button type="button" class="kopt" data-k="${k}" data-v="${v}" aria-pressed="false" aria-disabled="true" data-lock="${kEsik(v)}" aria-label="${n}, kilitli: ${kEsik(v)} XP’de açılır, ${kEsik(v) - S.xp} XP kaldı"><span class="kth"></span><span>${n}</span><span class="klk"><span aria-hidden="true">🔒</span> ${kEsik(v)} XP</span><span class="kkal">${kEsik(v) - S.xp} XP kaldı</span></button>`;
   const kostHtml = () => { const own = d.g || 'k', grp = (t, l) => `<h3>${t}</h3><div class="kgrid">${l.map(k => opt('kost', k[0], k[1])).join('')}</div>`;
     return grp(d.g ? 'Sana önerilenler' : 'Kadın kombinleri', KOST.filter(k => k[2] === own)) + grp(d.g ? 'Diğer kombinler' : 'Erkek kombinleri', KOST.filter(k => k[2] !== own)); };
-  const [h, sub] = { hos: ['Karakterini oluştur', 'Akımlı’da seni temsil edecek karakteri hazırla. Hepsini sonra Profil’den değiştirebilirsin.'],
+  const [h, sub] = { hos: ['Karakterini oluştur', 'Adını yaz, cinsiyetini seç, başla. Gerisini istersen sonra Profil’den değiştirirsin.'],
     zorunlu: ['Önce karakterini oluştur', 'Devam etmek için profilini doldur: ad, lakap, cinsiyet, saç ve kostüm. İlerlemen yerinde duruyor.'],
     duzen: ['Karakteri düzenle', 'Görünüşünü değiştir, sonra kaydet.'] }[mode];
+  const lakap = `<label class="kin"><span>Lakap</span><input id="knick" maxlength="${LAKAP_N[1]}" autocomplete="off" enterkeyhint="done" value="${escA(d.lakap)}" placeholder="Örn. Volt Kraliçesi"></label>`;
   app.innerHTML = `<main class="scr kar"><h1 tabindex="-1">${h}</h1><p class="note">${sub}</p>
   <div class="kprev" id="kprev"></div><p class="kad" id="kad" aria-live="polite"></p>
   <section class="sec" aria-labelledby="h-kk"><h2 id="h-kk">Kimlik</h2>
   <label class="kin"><span>Karakter adı</span><input id="kname" maxlength="${AD_N[1]}" autocomplete="off" autocapitalize="words" enterkeyhint="next" value="${escA(d.ad)}" placeholder="Örn. Elif"></label>
-  <label class="kin"><span>Lakap</span><input id="knick" maxlength="${LAKAP_N[1]}" autocomplete="off" enterkeyhint="done" value="${escA(d.lakap)}" placeholder="Örn. Volt Kraliçesi"></label>
+  ${hos ? '' : lakap}
   <h3>Cinsiyet</h3>${seg('g', [['k', 'Kadın'], ['e', 'Erkek']])}</section>
-  <section class="sec" aria-labelledby="h-kg"><h2 id="h-kg">Görünüş</h2><h3>Ten rengi</h3>${sw('ten', TEN, 'Ten rengi')}<h3>Saç</h3>${seg('sac', [['uzun', 'Uzun saç'], ['kisa', 'Kısa saç']])}<h3>Saç rengi</h3>${sw('sr', SAC_R.map(x => x[1]), 'Saç rengi')}</section>
+  ${hos ? `<details class="acl" id="kozel"><summary>Görünüşü özelleştir (isteğe bağlı)</summary><div class="kozel"><section class="sec">${lakap}</section>` : ''}<section class="sec" aria-labelledby="h-kg"><h2 id="h-kg">Görünüş</h2><h3>Ten rengi</h3>${sw('ten', TEN, 'Ten rengi')}<h3>Saç</h3>${seg('sac', [['uzun', 'Uzun saç'], ['kisa', 'Kısa saç']])}<h3>Saç rengi</h3>${sw('sr', SAC_R.map(x => x[1]), 'Saç rengi')}</section>
   <section class="sec" aria-labelledby="h-ko"><h2 id="h-ko">Kostüm</h2><p class="note" id="kdol">${dolapOzet()}</p><div id="kkost">${kostHtml()}</div></section>
-  <section class="sec" aria-labelledby="h-ka"><h2 id="h-ka">Elektronik aksesuar</h2><div class="kgrid">${AKS.map(([v, n]) => opt('aks', v, n)).join('')}</div></section>
+  <section class="sec" aria-labelledby="h-ka"><h2 id="h-ka">Elektronik aksesuar</h2><div class="kgrid">${AKS.map(([v, n]) => opt('aks', v, n)).join('')}</div></section>${hos ? '</div></details>' : ''}
   ${FB ? '<p class="note" id="kvbilgi">Kaydedince adın, lakabın, XP’n ve ilerlemen buluta (Firebase) kaydedilir; uygulamanın geliştiricisi görebilir. İstediğin zaman Ayarlar › Hesap’tan silebilirsin.</p>' : ''}
   <p class="note err" id="kerr" aria-live="polite"></p>
   <div class="bts"><button class="btn" id="ksave">${mode === 'hos' ? 'Devam et' : 'Kaydet'}</button>${req ? '' : '<button class="btn alt" id="kvaz">Vazgeç</button>'}</div></main>`;
@@ -4513,6 +4581,7 @@ function karakter(mode) {
   $('#kname').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#knick').focus(); } };
   $('#knick').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } };
   $('#ksave').onclick = () => {
+    if (hos && !d.lakap) d.lakap = 'Devre Kâşifi'; // ilk kayıtta istenmez; Profil'den değişir
     const miss = profMissing(d);
     if (miss.length) { $('#kerr').textContent = `Eksik: ${miss.join(', ')}. ${miss.some(m => /ad|lakap/.test(m)) ? 'Ad ve lakap en az 2 harf olmalı.' : ''}`.trim(); snd('yanlis'); return; }
     S.prof = profFix({ ...d, at: Date.now() }); PirilTelemetry.track('onboarding_step', { step: 'karakter', mode }, S.tel); save(); snd('dogru'); buzz(12); anonStart();

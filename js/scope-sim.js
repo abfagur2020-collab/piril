@@ -107,6 +107,23 @@
     rc: [['tau', 'Zaman sabiti τ'], ['tau5', 'Tam dolma 5τ'], ['v1', '1τ anında'], ['fc', 'Kesim fc']],
     opamp: [['ideal', 'İdeal tepe'], ['cikis', 'Gerçek tepe'], ['sinir', 'Kırpmasız kazanç'], ['durum', 'Durum']]
   };
+  /* Önce tahmin et, sonra gör: tek değer a'dan b'ye gider, m ölçüsü ne olur? d: 0 artar, 1 azalır, 2 değişmez (testte hesapla doğrulanır). */
+  var YON = ['Artar', 'Azalır', 'Değişmez'];
+  var TAHMIN = {
+    buck: [
+      { q: 'Bobini iki katına çıkarırsan dalgalanma ne olur?', s: { 'b-vin': 12, 'b-duty': 40, 'b-l': 47, 'b-il': 1 }, k: 'b-l', b: 94, m: 'di', d: 1, e: 'Akımın hızı V/L’dir. L iki katına çıkınca akım yarı hızla değişir, dalgalanma yarıya iner.' },
+      { q: 'Yük akımı 1 A’den 2 A’e çıkarsa dalgalanma ne olur?', s: { 'b-vin': 12, 'b-duty': 40, 'b-l': 47, 'b-il': 1 }, k: 'b-il', b: 2, m: 'di', d: 2, e: 'Dalgalanmayı gerilimler, L, D ve frekans belirler. Yük yalnız ortalamayı yukarı taşır.' },
+      { q: 'D %20’den %50’ye çıkarsa dalgalanma ne olur?', s: { 'b-vin': 12, 'b-duty': 20, 'b-l': 47, 'b-il': 1 }, k: 'b-duty', b: 50, m: 'di', d: 0, e: 'Dalgalanma D × (1 − D) ile orantılıdır. Bu çarpım en büyük değerini %50’de alır.' },
+      { q: 'Yük 1 A’den 0,2 A’e düşerse çıkış gerilimi ne olur?', s: { 'b-vin': 12, 'b-duty': 40, 'b-l': 47, 'b-il': 1 }, k: 'b-il', b: 0.2, m: 'vout', d: 0, e: 'Yük, dalgalanmanın yarısının altına indi: kesintili mod. D sabit kalırsa çıkış yükselir.' }],
+    rc: [
+      { q: 'Direnci iki katına çıkarırsan τ ne olur?', s: { 'r-vin': 5, 'r-r': 10, 'r-c': 1 }, k: 'r-r', b: 20, m: 'tau', d: 0, e: 'τ = R × C. Direnç büyüyünce dolduran akım azalır, dolma süresi iki katına çıkar.' },
+      { q: 'Giriş 5 V’tan 10 V’a çıkarsa τ ne olur?', s: { 'r-vin': 5, 'r-r': 10, 'r-c': 1 }, k: 'r-vin', b: 10, m: 'tau', d: 2, e: 'Son gerilim değişir, %63’üne varma süresi değişmez. τ yalnız R ve C’ye bağlıdır.' },
+      { q: 'Kondansatörü yarıya indirirsen kesim frekansı ne olur?', s: { 'r-vin': 5, 'r-r': 10, 'r-c': 1 }, k: 'r-c', b: 0.5, m: 'fc', d: 0, e: 'fc = 1 / (2πRC). C yarıya inince kesim frekansı iki katına çıkar.' }],
+    opamp: [
+      { q: 'Giriş tepesi 2 V’tan 3 V’a çıkarsa gerçek çıkış tepesi ne olur?', s: { 'o-vin': 2, 'o-av': 6, 'o-vcc': 10 }, k: 'o-vin', b: 3, m: 'cikis', d: 2, e: 'Çıkış zaten beslemeye dayanmıştı. Tepe aynı kalır, yalnız düz kısım uzar.' },
+      { q: 'Besleme ±10 V’tan ±15 V’a çıkarsa çıkış tepesi ne olur?', s: { 'o-vin': 2, 'o-av': 6, 'o-vcc': 10 }, k: 'o-vcc', b: 15, m: 'cikis', d: 0, e: 'Kırpma kalktı: 2 V × 6 = 12 V artık beslemenin altında, tepe tam çıkıyor.' },
+      { q: 'Giriş tepesi 1 V’tan 2 V’a çıkarsa kırpmasız en büyük kazanç ne olur?', s: { 'o-vin': 1, 'o-av': 4, 'o-vcc': 10 }, k: 'o-vin', b: 2, m: 'sinir', d: 1, e: 'En büyük kazanç = Vcc / giriş tepesi. Giriş iki katına çıkınca sınır yarıya iner.' }]
+  };
   function yazi(v, d) { return Number(v).toFixed(d).replace('.', ','); }
   // Osiloskop kademesi: x'i içine alan en küçük 1-2-5 değeri
   function kademe(x) { var u = Math.pow(10, Math.floor(Math.log10(x))), m = x / u; return cleanUp((m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * u); }
@@ -126,7 +143,8 @@
     return '<div class="ps-root" data-ps-root data-ps-active="' + tab + '"><div class="pt-segs" role="tablist" aria-label="Devre seç" style="--n:3;--i:' + no + '"><i aria-hidden="true"></i>'
       + SEKME.map(function (s, k) { return '<button type="button" class="pt-tab' + (k === no ? ' is-active' : '') + '" data-ps-tab="' + s[0] + '" role="tab" aria-selected="' + (k === no) + '" tabindex="' + (k === no ? 0 : -1) + '">' + s[1] + '</button>'; }).join('')
       + '</div><div class="ps-screen"><svg class="ps-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Canlı osiloskop dalga şekli" data-ps-svg><path class="ps-grid" d="' + gridPath() + '"/>'
-      + '<path class="ps-l2" data-ps-p="l1"/><path class="ps-l2" data-ps-p="l2"/><path class="ps-b" data-ps-p="b"/><path class="ps-a" data-ps-p="a"/><circle class="ps-n" r="5" data-ps-p="n"/><text x="8" y="16" data-ps-p="t1"></text><text class="ps-tb" x="8" y="' + (H - 8) + '" data-ps-p="t2"></text></svg></div>'
+      + '<path class="ps-iz" data-ps-p="iz"/><path class="ps-l2" data-ps-p="l1"/><path class="ps-l2" data-ps-p="l2"/><path class="ps-b" data-ps-p="b"/><path class="ps-a" data-ps-p="a"/><circle class="ps-n" r="5" data-ps-p="n"/><text x="8" y="16" data-ps-p="t1"></text><text class="ps-tb" x="8" y="' + (H - 8) + '" data-ps-p="t2"></text></svg></div>'
+      + '<section class="ps-th" aria-label="Önce tahmin et"><header><b>Önce tahmin et</b><output data-ps-no></output></header><div class="pt-yigin"><p class="ps-soru" data-ps-soru></p><p class="ps-soru gizli" data-ps-cvp aria-live="polite"></p></div><div class="ps-sec">' + YON.map(function (y, k) { return '<button type="button" data-ps-y="' + k + '">' + y + '</button>'; }).join('') + '</div><button type="button" class="ps-son" data-ps-son disabled>Sonraki soru</button></section>'
       + '<div class="pt-yigin">' + SEKME.map(function (s) {
         var on = s[0] === tab;
         return '<div class="pt-panel ps-ctrls' + (on ? ' is-active' : '') + '" data-ps-ctrl="' + s[0] + '"' + (on ? '' : ' inert') + '><dl class="ps-metrics iki">' + OLCU[s[0]].map(function (o) { return '<div><dt>' + o[1] + '</dt><dd data-ps-m="' + o[0] + '"></dd></div>'; }).join('') + '</dl><p class="ps-not" data-ps-not></p>'
@@ -203,15 +221,42 @@
         i.addEventListener('input', function () { al(); iste(); }); al();
       });
     });
+    /* ---------- Tahmin: cevap verilince kaydırıcı kendi yürür, eski eğri kesik çizgi olarak kalır. ---------- */
+    var bul = function (q) { return rootEl.querySelector(q); }, sira = { buck: 0, rc: 0, opamp: 0 }, yurur = 0, dugme = rootEl.querySelectorAll('[data-ps-y]');
+    function koy(k, v) { var i = bul('[data-ps-in="' + k + '"]'); i.value = v; i.dispatchEvent(new Event('input')); }
+    function temizle() { cancelAnimationFrame(yurur); ciz('iz', ''); Array.prototype.forEach.call(rootEl.querySelectorAll('.ps-metrics .bak'), function (x) { x.classList.remove('bak'); }); }
+    function sor() {
+      var L = TAHMIN[active], q = L[sira[active]];
+      temizle();
+      bul('[data-ps-no]').textContent = (sira[active] + 1) + ' / ' + L.length;
+      bul('[data-ps-soru]').textContent = q.q; bul('[data-ps-soru]').classList.remove('gizli'); bul('[data-ps-cvp]').classList.add('gizli'); bul('[data-ps-cvp]').textContent = '';
+      Array.prototype.forEach.call(dugme, function (b) { b.disabled = false; b.className = ''; }); bul('[data-ps-son]').disabled = true;
+    }
+    function cevap(n) {
+      var q = TAHMIN[active][sira[active]], son = bul('[data-ps-son]'), t0 = 0, a = q.s[q.k], dogru = n === q.d;
+      Object.keys(q.s).forEach(function (k) { koy(k, q.s[k]); }); if (bekler) cancelAnimationFrame(bekler); draw();
+      Array.prototype.forEach.call(dugme, function (b, k) { b.disabled = true; b.className = k === q.d ? 'iyi' : k === n ? 'kotu' : ''; });
+      buzz(dogru ? 'correct' : 'wrong');
+      bul('[data-ps-soru]').classList.add('gizli'); bul('[data-ps-cvp]').classList.remove('gizli');
+      bul('[data-ps-cvp]').textContent = (dogru ? 'Doğru. ' : 'Cevap: ' + YON[q.d].toLocaleLowerCase('tr') + '. ') + q.e;
+      ciz('iz', el.a.getAttribute('d')); el[q.m].parentNode.classList.add('bak'); son.disabled = false;
+      if (sakin.matches) return koy(q.k, q.b);
+      yurur = requestAnimationFrame(function f(now) { if (!rootEl.isConnected) return; t0 = t0 || now; var u = Math.min(1, (now - t0) / 1100), y = u * u * (3 - 2 * u); koy(q.k, a + (q.b - a) * y); if (u < 1) yurur = requestAnimationFrame(f); });
+    }
+    Array.prototype.forEach.call(dugme, function (b) { b.onclick = function () { cevap(+b.getAttribute('data-ps-y')); }; });
+    bul('[data-ps-son]').onclick = function () { sira[active] = (sira[active] + 1) % TAHMIN[active].length; buzz('select'); sor(); };
+    // Kullanıcı kaydırıcıyı eline alınca gösteri durur, eski iz silinir.
+    rootEl.addEventListener('pointerdown', function (e) { if (e.target.matches('[data-ps-in]')) temizle(); });
+
     UI.sekmele(rootEl, 'data-ps-tab', function (t) {
       active = t; buzz('select');
       Array.prototype.forEach.call(rootEl.querySelectorAll('[data-ps-ctrl]'), function (c) { UI.goster(c, c.getAttribute('data-ps-ctrl') === t); });
-      draw();
+      sor(); draw();
     });
-    draw();
+    sor(); draw();
   }
 
-  var api = { calcBuck: calcBuck, calcRcStep: calcRcStep, calcOpAmpClip: calcOpAmpClip, renderScopeHTML: renderScopeHTML, bindScope: bindScope };
+  var api = { calcBuck: calcBuck, calcRcStep: calcRcStep, calcOpAmpClip: calcOpAmpClip, renderScopeHTML: renderScopeHTML, bindScope: bindScope, TAHMIN: TAHMIN };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.PirilScope = api;
 }(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this)));

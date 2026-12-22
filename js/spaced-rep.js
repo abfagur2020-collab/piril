@@ -125,8 +125,7 @@
         : level === 0
           ? 'Yeni yanlış'
           : `Kutu ${level}/3`;
-    const efText = srEntry ? ` · EF ${srEntry.ef.toFixed(1).replace('.', ',')}` : '';
-    const detail = level >= 3 ? `Son tekrar${efText}` : `Sonraki aralık: ${nextGap} gün${efText}`;
+    const detail = level >= 3 ? 'Son tekrar' : `Doğru bilirsen ${nextGap === 1 ? 'yarın' : nextGap + ' gün sonra'} yine gelir`;
     return { badge, detail, overdue, lapses };
   }
 
