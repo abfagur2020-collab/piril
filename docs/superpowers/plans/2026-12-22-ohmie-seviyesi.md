@@ -83,7 +83,7 @@
 
 ### Task 6: Yayın hazırlığı
 
-- [ ] Sürüm 2.11.0, `mobil-tasarim` ölçümü (390/320, açık/koyu), bütün testler, CI. Canlıya alma kullanıcı onayıyla.
+- [x] Sürüm 2.11.0, `mobil-tasarim` ölçümü (390/320, açık/koyu), bütün testler, CI. Canlıya alma kullanıcı onayıyla.
 
 ## Sırada (bu sürümde değil)
 
