@@ -141,13 +141,16 @@
   /* Bir devrenin ekrandaki hâli. Yalnız hesap yapar: Cep Araçları'ndaki osiloskop ve dalga şekilli mülakat (js/dalga-mulakat.js) aynı çizimi kullanır.
    * tepeler: ölçeğe sığması gereken büyüklükler. o: {anahtar: {v: o anki ölçek, h: hedef kademe}} */
   function buckHesap(val) { return calcBuck(val['b-vin'], val['b-duty'], val['b-f'] || 100, val['b-l'], val['b-il']); }
+  var DEVRE = {}; // ek devreler (js/dalga-devre.js): {hesap, tepe, sahne, ayar}
   function tepeler(t, val) {
+    if (DEVRE[t]) return DEVRE[t].tepe(val);
     if (t === 'buck') return { buck: buckHesap(val).iPeak };
     if (t === 'rc') return { rct: calcRcStep(val['r-vin'], val['r-r'] * 1000, val['r-c'], 10).fiveTau, rcv: val['r-vin'] };
     return { op: val['o-vcc'] * 1.15 };
   }
   function sahne(t, val, o) {
     var i, c, s;
+    if (DEVRE[t]) return DEVRE[t].sahne(val, o);
     if (t === 'buck') {
       var b = buckHesap(val), D = val['b-duty'] / 100, ccm = b.mode === 'CCM', imin = ccm ? 2 * val['b-il'] - b.iPeak : 0;
       var d2 = ccm ? 1 - D : Math.min(1 - D, (2 * val['b-il']) / b.iPeak - D), T = W / 3, A = [], B = [];
@@ -207,6 +210,8 @@
       return s;
     };
   }
+  // Bir devrenin ekrana yazdığı ölçüler (ölçek gerekmez); testte ve eğri çizilmeyen yerlerde kullanılır.
+  function ekranKurOlcu(t, val) { var y = tepeler(t, val), o = {}; Object.keys(y).forEach(function (k) { o[k] = { v: y[k], h: y[k] }; }); return sahne(t, val, o).m; }
   function svgHTML() {
     return '<svg class="ps-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Canlı osiloskop dalga şekli" data-ps-svg><path class="ps-grid" d="' + gridPath() + '"/>'
       + '<path class="ps-iz" data-ps-p="iz"/><path class="ps-l2" data-ps-p="l1"/><path class="ps-l2" data-ps-p="l2"/><path class="ps-b" data-ps-p="b"/><path class="ps-a" data-ps-p="a"/><circle class="ps-n" r="5" data-ps-p="n"/><text x="8" y="16" data-ps-p="t1"></text><text class="ps-tb" x="8" y="' + (H - 8) + '" data-ps-p="t2"></text></svg>';
@@ -288,7 +293,7 @@
     sor(); draw();
   }
 
-  var api = { calcBuck: calcBuck, calcRcStep: calcRcStep, calcOpAmpClip: calcOpAmpClip, renderScopeHTML: renderScopeHTML, bindScope: bindScope, TAHMIN: TAHMIN, YON: YON, AYAR: AYAR, OLCU: OLCU, svgHTML: svgHTML, ekranKur: ekranKur, yazi: yazi };
+  var api = { calcBuck: calcBuck, calcRcStep: calcRcStep, calcOpAmpClip: calcOpAmpClip, renderScopeHTML: renderScopeHTML, bindScope: bindScope, TAHMIN: TAHMIN, YON: YON, AYAR: AYAR, OLCU: OLCU, svgHTML: svgHTML, ekranKur: ekranKur, ekranKurOlcu: ekranKurOlcu, yazi: yazi, DEVRE: DEVRE, yol: yol, sure: sure, W: W, H: H };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.PirilScope = api;
 }(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this)));

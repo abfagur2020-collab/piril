@@ -10,9 +10,11 @@
   root.PirilDalga = api;
 }(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
-  var N = 5; // bir görüşmedeki soru: 3 buck, 1 RC, 1 op-amp
+  var N = 5; // bir görüşmedeki soru
+  var ALAN = { karisik: null, guc: ['buck', 'boost', 'onsarj'], motor: ['motor', 'kapi'], analog: ['rc', 'opamp'] };
   var EK = { 'b-f': ['b-f', 'Frekans (fSw)', 50, 400, 2, 100, 0, ' kHz'] };
-  var OLCU = { vout: 'Çıkış', di: 'Dalgalanma', ipk: 'Tepe akım', mod: 'Mod', tau: 'Sabit τ', tau5: 'Dolma 5τ', v1: '1τ anında', fc: 'Kesim fc', cikis: 'Çıkış tepesi', ideal: 'İstenen', durum: 'Durum' };
+  var OLCU = { vout: 'Çıkış', di: 'Dalgalanma', ipk: 'Tepe akım', mod: 'Mod', tau: 'Sabit τ', tau5: 'Dolma 5τ', v1: '1τ anında', fc: 'Kesim fc', cikis: 'Çıkış tepesi', ideal: 'İstenen', durum: 'Durum',
+    iort: 'Ort. akım', hiz: 'Hız', ortv: 'Ort. gerilim', kalkis: 'Kalkış', gecis: 'Geçiş', dvdt: 'dv/dt', kayip: 'Kayıp', igpk: 'Kapı akımı', t95: '%95 süresi', itepe: 'Tepe akım', enerji: 'Isı' };
   var B = { 'b-vin': 12, 'b-duty': 40, 'b-l': 48, 'b-il': 1, 'b-f': 100 }, R = { 'r-vin': 5, 'r-r': 10, 'r-c': 1 }, O = { 'o-vin': 2, 'o-av': 6, 'o-vcc': 10 };
   function ile(a, b) { return Object.assign({}, a, b); }
 
@@ -82,28 +84,39 @@
       gorev: { q: 'Sensör 0,8 V tepe veriyor, besleme ±5 V. Tepe en az 4 V olsun, beslemeye 0,5 V pay kalsın.', s: { 'o-vin': 0.8, 'o-av': 10, 'o-vcc': 5 }, k: ['o-av'], c: [['cikis', 4, 4.5, 'Çıkış tepesi 4,0–4,5 V']], ornek: { 'o-av': 5.5 }, son: 'Kazanç sınırı 4,5 / 0,8 = 5,6’dır. Sensör beklenenden büyük sinyal verirse bu pay seni korur.' } }
   ];
 
+  function ayarBul(t, k) { var S = root.PirilScope; return EK[k] || (S.DEVRE[t] ? S.DEVRE[t].ayar : S.AYAR[t]).find(function (a) { return a[0] === k; }); }
   // Koşullarda kullanılan ham değerler (yuvarlanmış ekran metni değil)
   function olc(t, v) {
     var S = root.PirilScope, r;
+    if (S.DEVRE[t]) return ile(v, S.DEVRE[t].hesap(v));
     if (t === 'buck') { r = S.calcBuck(v['b-vin'], v['b-duty'], v['b-f'], v['b-l'], v['b-il']); return ile(v, { vout: r.vout, di: r.deltaIL, ipk: r.iPeak, ccm: r.ccm ? 1 : 0 }); }
     if (t === 'rc') { r = S.calcRcStep(v['r-vin'], v['r-r'] * 1000, v['r-c'], 10); return ile(v, { tau: r.tau, tau5: r.fiveTau, fc: r.fc }); }
     r = S.calcOpAmpClip(v['o-vin'], v['o-av'], v['o-vcc'], 16); return ile(v, { cikis: Math.abs(r.voutPeak), kirp: r.clipped ? 1 : 0 });
   }
   function kosullar(soru, v) { var o = olc(soru.t, v); return soru.gorev.c.map(function (c) { return o[c[0]] >= c[1] - 1e-9 && o[c[0]] <= c[2] + 1e-9; }); }
   function karistir(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
-  // Son görüşmede sorulanlar en sona atılır: arka arkaya iki görüşme olabildiğince farklı olur.
-  function sec(son) {
+  /* Yakında sorulan en sona kalır (son: en yeni başta). Karışıkta sıra güç, motor, analog, güç, motor; aynı devre üst üste gelmez. */
+  function sec(son, alan) {
     son = son || [];
-    var al = function (t, n) { return karistir(SORU.filter(function (s) { return s.t === t; })).sort(function (a, b) { return son.indexOf(a.id) < 0 === son.indexOf(b.id) < 0 ? 0 : son.indexOf(a.id) < 0 ? -1 : 1; }).slice(0, n); };
-    var b = al('buck', 3); return [b[0], al('rc', 1)[0], b[1], al('opamp', 1)[0], b[2]];
+    var sira = ALAN[alan] ? [alan, alan, alan, alan, alan] : ['guc', 'motor', 'analog', 'guc', 'motor'], secilen = [];
+    sira.forEach(function (a) {
+      var onceki = secilen.length ? secilen[secilen.length - 1].t : '', aday = karistir(SORU.filter(function (s) { return ALAN[a].indexOf(s.t) >= 0 && secilen.indexOf(s) < 0; }));
+      var yas = function (s) { var k = son.indexOf(s.id); return k < 0 ? 0 : son.length - k; }; // 0: hiç sorulmadı
+      aday.sort(function (x, y) { return yas(x) - yas(y) || (x.t === onceki) - (y.t === onceki); });
+      secilen.push(aday[0]);
+    });
+    return secilen;
   }
 
-  var sonSorulan = [];
-  /* app: ana kap · c: {esc, x, buzz, git(hash), ders(id) → ad} */
+  // Son sorulanlar yalnız bu cihazda durur; kayıt bozuk ya da kapalıysa bellekten sürer.
+  var YER = 'piril-dalga', bellek = [];
+  function sonlar() { try { var x = JSON.parse(root.localStorage.getItem(YER)); return Array.isArray(x) ? x.filter(function (i) { return typeof i === 'string'; }) : bellek; } catch (_) { return bellek; } }
+  function sonYaz(ids) { bellek = ids.concat(sonlar().filter(function (i) { return ids.indexOf(i) < 0; })).slice(0, SORU.length); try { root.localStorage.setItem(YER, JSON.stringify(bellek)); } catch (_) {} }
+  /* app: ana kap · c: {esc, x, buzz, ders(id) → ad, alan, bitti()} */
   function ekran(app, c) {
-    var S = root.PirilScope, UI = root.PirilTools, sorular = sec(sonSorulan), no = 0, sonuc = [], val = {}, eski = null, bekler = 0, yurur = 0, ekranCiz;
+    var S = root.PirilScope, UI = root.PirilTools, sorular = sec(sonlar(), c.alan), no = 0, sonuc = [], val = {}, eski = null, bekler = 0, yurur = 0, ekranCiz;
     var sakin = root.matchMedia ? root.matchMedia('(prefers-reduced-motion:reduce)') : { matches: false };
-    sonSorulan = sorular.map(function (s) { return s.id; });
+    sonYaz(sorular.map(function (s) { return s.id; }).reverse());
     app.innerHTML = '<main class="scr dm"><div class="top"><button class="x" data-go="mulakat-sim" aria-label="Geri">' + c.x + '</button><div class="bar" role="progressbar" aria-label="Görüşme ilerlemesi" aria-valuemin="0" aria-valuemax="' + N + '"><i></i></div><p class="kind" data-dm-no></p></div>'
       + '<h1 class="dm-ad" tabindex="-1"></h1><div class="dm-ust"><div class="ps-screen">' + S.svgHTML() + '</div><dl class="ps-metrics" data-dm-olc></dl></div><section class="dm-kart" data-dm-kart></section></main>';
     var bul = function (q) { return app.querySelector(q); }, hepsi = function (q) { return Array.prototype.slice.call(app.querySelectorAll(q)); }, kart = bul('[data-dm-kart]'), svg = bul('[data-ps-svg]');
@@ -169,7 +182,7 @@
       root.scrollTo(0, 0);
     }
     function tasarla() {
-      var s = sorular[no], g = s.gorev, deneme = 0, ayar = g.k.map(function (k) { return EK[k] || S.AYAR[s.t].find(function (a) { return a[0] === k; }); });
+      var s = sorular[no], g = s.gorev, deneme = 0, ayar = g.k.map(function (k) { return ayarBul(s.t, k); });
       kur(g.s); olculer(g.g || s.g); ciz();
       yaz(baslik(3, 'Şimdi tasarla') + '<p class="dm-q" tabindex="-1">' + esc(g.q) + '</p><ul class="dm-kos">' + g.c.map(function (x) { return '<li><i aria-hidden="true"></i><span>' + esc(x[3]) + '</span><small></small></li>'; }).join('') + '</ul>'
         + ayar.map(function (a) { return '<div class="sl ps-sl"><span>' + a[1] + '</span><b data-dm-v="' + a[0] + '"></b><div class="slr"><button type="button" class="adm" data-adm="-1" aria-label="' + a[1] + ': bir adım azalt">−</button><input type="range" aria-label="' + a[1] + '" min="' + a[2] + '" max="' + a[3] + '" step="' + a[4] + '" value="' + g.s[a[0]] + '" data-dm-in="' + a[0] + '"><button type="button" class="adm" data-adm="1" aria-label="' + a[1] + ': bir adım artır">+</button></div></div>'; }).join('')
@@ -198,7 +211,7 @@
       };
     }
     function karne() {
-      root.cancelAnimationFrame(yurur);
+      root.cancelAnimationFrame(yurur); if (c.bitti) c.bitti();
       var top = function (k) { return sonuc.reduce(function (a, r) { return a + r[k]; }, 0); }, y = top('yon'), n = top('neden'), t = top('tasarim'), puan = Math.round((y + n + t) / (N * 3) * 100);
       var zayif = [['yon', y, 'Önce formülü yaz, sonra değişeni bul: hangi değer arttı, hangisi sabit kaldı?'], ['neden', n, 'Yönü biliyorsan da gerekçeyi bir cümleyle söylemeyi çalış. Mülakatta puan orada.'], ['tasarim', t, 'Kaydırıcıya dokunmadan önce hedef değeri kâğıtta hesapla.']].sort(function (a, b) { return a[1] - b[1]; })[0];
       var satir = function (ad, v) { return '<div class="dm-top"><span>' + ad + '</span><b>' + String(v).replace('.', ',') + ' / ' + N + '</b><div class="bar" aria-hidden="true"><i style="width:' + v / N * 100 + '%"></i></div></div>'; };
@@ -211,5 +224,5 @@
     }
     soru();
   }
-  return { N: N, SORU: SORU, OLCU: OLCU, EK: EK, olc: olc, kosullar: kosullar, sec: sec, ekran: ekran };
+  return { N: N, SORU: SORU, OLCU: OLCU, ALAN: ALAN, ayarBul: ayarBul, olc: olc, kosullar: kosullar, sec: sec, ekran: ekran };
 }));
