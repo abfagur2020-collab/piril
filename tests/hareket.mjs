@@ -12,7 +12,7 @@ const html = readFileSync(dosya, 'utf8'), css = html.slice(html.indexOf('<style>
 const browser = await chromium.launch(), errors = [];
 
 // Arayüz tepkisi olan animasyonlar: en çok 300 ms
-const UI = 'scr-in q-in hsin rise tpin qdf qdu rcard gpin gpout okpop okglow shake nflash knope nope zap halo dalga pt-in tickpop tick akCkPop goo hkf'.split(' ');
+const UI = 'scr-in q-in hsin rise tpin qdf qdu rcard gpin gpout okpop okglow shake nflash knope nope zap halo dalga dm-gir pt-in tickpop tick akCkPop goo hkf'.split(' ');
 // Süs: kutlama, ödül, Pırıl, açılış kapağı, sürekli döngüler. Dokunmayı engellemez ya da kullanıcı beklemez.
 const SUS = ('flick ignite fly-in bob flap pjump pshade pspin pfloat ppulse pbulb phalo psprk pwig pdizzy pdzs porbit titre titreg kfade kcloud kfall krise kdrift twk kin glow crb ' + // Pırıl, seri alevi, kapak
   'spark cheer zip pfade pdance ring ptitle burst qtoast qspin zflash ucx ucy ucz fin-ignite fin-flick wiggle hop barglow surge ' + // kutlama, uçan XP, ders sonu, dolan çubuk parıltısı

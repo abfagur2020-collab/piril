@@ -21,6 +21,14 @@
 
   var CHANGELOG = [
     {
+      version: '2.10.0',
+      items: [
+        'Yeni: Dalga şekilli mülakat. Ne olur, neden, şimdi tasarla; her cevabın sonucunu osiloskopta gör.',
+        'Tasarım sorularında hedefi kaydırıcılarla tutturursun, uygulama hesapla kontrol eder.',
+        'Osiloskopta eski ve yeni eğri artık hep aynı ölçekte çizilir.'
+      ]
+    },
+    {
       version: '2.9.0',
       items: [
         'Yanlış yaptığın soru dersin sonunda bir kez daha gelir. Düzeltirsen yarın Tekrar’da pekiştirirsin.',

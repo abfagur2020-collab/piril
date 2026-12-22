@@ -277,6 +277,50 @@ nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;border-radiu
 .ps-son:disabled{opacity:.45}
 .ps-iz{fill:none;stroke:#fff;stroke-width:1.5;stroke-dasharray:5 4;opacity:.65}
 .ps-metrics .bak{box-shadow:inset 0 0 0 2px var(--copper)}
+/* Dalga şekilli mülakat (js/dalga-mulakat.js): ekran ve ölçüler üstte yapışık kalır, kaydırıcı oynarken eğri görünür. */
+.dm-ad{margin:0 0 8px;font:800 20px/1.25 var(--disp);outline:0}
+.dm{gap:10px}
+body:has(.dm-ust)::before{height:env(safe-area-inset-top,0px);background:var(--bg);-webkit-mask-image:none;mask-image:none} /* üst bulanıklık yapışık ekranın yazısını örtmesin */
+.dm-ust{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;display:grid;gap:8px;padding-bottom:10px;background:var(--bg)}
+.dm-ust .ps-metrics>div{background:var(--card)}
+.dm .ps-metrics dt{font-size:12px;letter-spacing:-.01em}
+.dm-kart{display:grid;gap:12px;padding-top:4px}
+.dm-gir{animation:dm-gir .2s var(--e-out)}
+@keyframes dm-gir{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.dm-gir{animation:none}}
+.dm-adim,.dm-q,.dm-son{margin:0}
+.dm-adim{font-size:14px;color:var(--soft)}
+.dm-adim b{color:var(--ink);font-variant-numeric:tabular-nums}
+.dm-q{font-size:17px;line-height:1.4;font-weight:600;outline:0}
+.dm-son{font-size:15px;line-height:1.45;color:var(--soft)}
+.dm-son.iyi{color:var(--good);font-weight:600}
+.dm-ned{display:grid;gap:8px}
+.dm-ned button{min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:500 16px/1.35 var(--body);text-align:left;transition:transform .1s var(--e-out)}
+.dm-ned button:active{transform:scale(.98)}
+.dm-ned button:disabled{color:var(--soft)}
+.dm-ned .iyi:disabled{border-color:var(--good);background:var(--goodbg);color:var(--good)}
+.dm-ned .kotu:disabled{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.dm-kos{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.dm-kos li{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:8px;min-height:28px;font-size:15px}
+.dm-kos i{width:14px;height:14px;border:2px solid var(--soft);border-radius:50%}
+.dm-kos small{font-size:14px;font-weight:700}
+.dm-kos .iyi{color:var(--good)}.dm-kos .iyi i{background:var(--good);border-color:var(--good)}
+.dm-kos .kotu{color:var(--bad)}.dm-kos .kotu i{border-color:var(--bad)}
+.dm .slr input[type=range]{grid-column:auto;margin:0}
+.dm input:disabled{opacity:.6}
+.dm-top{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:16px}
+.dm-top b{font-variant-numeric:tabular-nums}
+.dm-top .bar{grid-column:1/-1;height:8px}
+.dm-liste{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.dm-liste li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding:8px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.dm-liste div{display:grid}
+.dm-liste b{font-size:16px}
+.dm-liste small{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.dm-ders{flex:none;max-width:48%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--hi1);color:var(--ink);font:600 14px/1.2 var(--disp);transition:transform .1s var(--e-out)}
+.dm-ders:active{transform:scale(.96)}
+.dm-giris{display:grid;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.dm-giris :is(b,p){margin:0}
+.dm-giris b{font:800 18px var(--disp)}
 /* Katlanır liste: uzun ayrıntı istenince açılır. */
 .acl>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:600;cursor:pointer;list-style:none}
 .acl>summary::-webkit-details-marker{display:none}
@@ -1650,6 +1694,7 @@ label.sel:has(.sw){min-height:48px;cursor:pointer}
 <script src="js/weakness.js"></script>
 <script src="js/interview-sim.js"></script>
 <script src="js/scope-sim.js"></script>
+<script src="js/dalga-mulakat.js"></script>
 <script src="js/cv-interview.js"></script>
 <script src="js/interview-video.js"></script>
 <script src="js/arkadas.js"></script>
@@ -3770,7 +3815,8 @@ function openInterviewSimView(selectedTrack = 'guc', selectedLang = 'tr') {
   const langs = typeof PirilVideoInterview !== 'undefined' ? PirilVideoInterview.LANGUAGES : [{ id: 'tr', label: 'Türkçe', active: true }];
   const tracks = typeof PirilVideoInterview !== 'undefined' ? PirilVideoInterview.TRACKS : [];
   app.innerHTML = `<main class="scr"><div class="top"><button class="x" data-go="ana" aria-label="Geri">${ICON.x}</button><p class="kind">Pırıl Görüntülü Mülakat Odası</p></div>
-  <section class="sec"><h2>Mülakat Dili</h2>
+  <section class="sec"><div class="dm-giris"><b>Dalga şekilli mülakat</b><p class="note">Ne olur, neden, şimdi tasarla. Cevabını osiloskopta görürsün: 5 soru, ücretsiz.</p><button type="button" class="btn alt" data-go="dalga">Osiloskopla başla</button></div>
+  <h2>Mülakat Dili</h2>
   <div class="pt-tabs">${langs.map(l => `<button type="button" class="pt-tab${l.id === selectedLang ? ' is-active' : ''}" data-vlang="${l.id}" ${l.active ? '' : 'disabled'}>${esc(l.label)}</button>`).join('')}</div>
   <h2>Mülakat Alanı Seç${PirilPro.acik() ? '' : ' (Ücretsiz)'}</h2>
   <div class="acts">${tracks.map(t => `<button type="button" class="ak-btn ak-btn--card ${t.id === selectedTrack ? 'ak-btn--emerald' : ''} gopt" data-vtrack="${t.id}" aria-pressed="${t.id === selectedTrack}"><b>${esc(t.title)}</b><small>${esc(t.desc)}</small></button>`).join('')}</div>
@@ -4324,6 +4370,7 @@ function route() {
   if (h === 'araclar') return openToolsView();
   if (h === 'seviye') return openPlacementView();
   if (h === 'mulakat-sim') return openInterviewSimView();
+  if (h === 'dalga') return PirilDalga.ekran(app, { esc: s => escA(s), x: ICON.x, buzz: k => buzz(0, k), ders: id => LESSONS.find(l => l.id === id).name });
   if (/^pro(-|$)/.test(h)) return PirilPro.ekran(h.slice(4));
   shown = h === 'profil' || h === 'ayarlar' ? h : h.startsWith('tekrar') ? 'tekrar' : 'ana';
   if (shown === 'ana' && pledgeTick(S, dayNum())) save(); // seri koptuysa söz biter

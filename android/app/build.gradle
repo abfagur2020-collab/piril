@@ -7,8 +7,8 @@ android {
         applicationId "com.akimli.piril"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 20900 // 2.8.0 → 2*10000 + 8*100 + 0; js/ui-kit.js sürümüyle aynı (tests/yayin.mjs)
-        versionName "2.9.0"
+        versionCode 21000 // 2.10.0 → 2*10000 + 10*100 + 0; js/ui-kit.js sürümüyle aynı (tests/yayin.mjs)
+        versionName "2.10.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

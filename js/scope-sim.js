@@ -138,12 +138,85 @@
   }
   function yol(ps) { return ps.map(function (p, i) { return (i ? 'L' : 'M') + round(p[0], 1) + ' ' + round(p[1], 1); }).join(''); }
 
+  /* Bir devrenin ekrandaki hâli. Yalnız hesap yapar: Cep Araçları'ndaki osiloskop ve dalga şekilli mülakat (js/dalga-mulakat.js) aynı çizimi kullanır.
+   * tepeler: ölçeğe sığması gereken büyüklükler. o: {anahtar: {v: o anki ölçek, h: hedef kademe}} */
+  function buckHesap(val) { return calcBuck(val['b-vin'], val['b-duty'], val['b-f'] || 100, val['b-l'], val['b-il']); }
+  function tepeler(t, val) {
+    if (t === 'buck') return { buck: buckHesap(val).iPeak };
+    if (t === 'rc') return { rct: calcRcStep(val['r-vin'], val['r-r'] * 1000, val['r-c'], 10).fiveTau, rcv: val['r-vin'] };
+    return { op: val['o-vcc'] * 1.15 };
+  }
+  function sahne(t, val, o) {
+    var i, c, s;
+    if (t === 'buck') {
+      var b = buckHesap(val), D = val['b-duty'] / 100, ccm = b.mode === 'CCM', imin = ccm ? 2 * val['b-il'] - b.iPeak : 0;
+      var d2 = ccm ? 1 - D : Math.min(1 - D, (2 * val['b-il']) / b.iPeak - D), T = W / 3, A = [], B = [];
+      s = o.buck;
+      var yi = function (v) { return 128 - v / s.v * 100; }, yv = function (v) { return 188 - v / val['b-vin'] * 36; };
+      for (c = 0; c < 3; c++) {
+        var x = c * T;
+        A.push([x, yi(imin)], [x + D * T, yi(b.iPeak)], [x + (D + d2) * T, yi(imin)]); B.push([x, yv(0)], [x, yv(val['b-vin'])], [x + D * T, yv(val['b-vin'])], [x + D * T, yv(0)], [x + (D + d2) * T, yv(0)]);
+        if (!ccm) { A.push([x + T, yi(0)]); B.push([x + (D + d2) * T, yv(b.vout)], [x + T, yv(b.vout)], [x + T, yv(0)]); }
+      }
+      return { a: yol(A), b: yol(B), l1: 'M0 ' + round(yi(val['b-il']), 1) + 'H' + W, l2: '', n: null, kirp: false, y2: 146,
+        t1: 'Bobin akımı · ekran 0–' + String(s.h).replace('.', ',') + ' A', t2: 'Anahtar gerilimi' + (val['b-f'] ? ' · 3 dönem ' + yazi(3000 / val['b-f'], 1) + ' µs' : ''),
+        m: { vout: yazi(b.vout, 2) + ' V', di: yazi(b.deltaIL, 2) + ' A', ipk: yazi(b.iPeak, 2) + ' A', mod: b.mode }, gecis: b.mode,
+        not: ccm ? 'Sürekli mod: bobin akımı sıfıra inmez. Çıkış, giriş çarpı D’dir.' : 'Kesintili mod: akım her dönemde sıfıra iner. Çıkış, Vin × D’den yüksektir.' };
+    }
+    if (t === 'rc') {
+      var v = val['r-vin'], r = calcRcStep(v, val['r-r'] * 1000, val['r-c'], 10), P = [], z = o.rct;
+      s = o.rcv;
+      var yr = function (q) { return 180 - q / s.v * 150; };
+      for (i = 0; i <= 90; i++) P.push([W * i / 90, yr(v * (1 - Math.exp(-(z.v * i / 90) / r.tau)))]);
+      var xt = W * r.tau / z.v;
+      return { a: yol(P), b: 'M0 180H0V' + round(yr(v), 1) + 'H' + W, l1: 'M' + round(xt, 1) + ' 24V180', l2: '', n: [round(xt, 1), round(yr(v * 0.632), 1)], kirp: false, y2: H - 8,
+        t1: 'Kondansatör gerilimi · ekran 0–' + String(s.h).replace('.', ',') + ' V', t2: 'Ekran genişliği ' + sure(z.h),
+        m: { tau: sure(r.tau), tau5: sure(r.fiveTau), v1: yazi(v * 0.632, 2) + ' V', fc: r.fc >= 100 ? yazi(r.fc, 0) + ' Hz' : yazi(r.fc, 2) + ' Hz' },
+        not: 'Sarı nokta 1τ: gerilim son değerin %63’üne ulaşır. 5τ sonunda dolmuş sayılır.' };
+    }
+    var vi = val['o-vin'], av = val['o-av'], vcc = val['o-vcc'], op = calcOpAmpClip(vi, av, vcc, 16), G = [], C = [];
+    s = o.op;
+    var yo = function (q) { return 100 - q / s.v * 84; };
+    for (i = 0; i <= 120; i++) { var g = vi * Math.sin(i / 120 * 4 * Math.PI); G.push([W * i / 120, yo(g)]); C.push([W * i / 120, yo(clamp(g * av, -vcc, vcc))]); }
+    return { a: yol(C), b: yol(G), l1: 'M0 ' + round(yo(vcc), 1) + 'H' + W, l2: 'M0 ' + round(yo(-vcc), 1) + 'H' + W, n: null, kirp: op.clipped, y2: H - 8,
+      t1: 'Ekran ±' + String(s.h).replace('.', ',') + ' V', t2: 'İnce: giriş · kalın: çıkış',
+      m: { ideal: '±' + yazi(vi * av, 1) + ' V', cikis: '±' + yazi(Math.min(vi * av, vcc), 1) + ' V', sinir: 'en çok ' + yazi(vcc / vi, 1) + '×', durum: op.clipped ? 'Kırpılıyor' : 'Doğrusal' }, gecis: op.clipped,
+      not: op.clipped ? 'Çıkış beslemeyi aşamaz, tepeler düzleşir. Kazancı azalt ya da beslemeyi yükselt.' : 'Çıkış iki besleme çizgisi arasında kalıyor, sinyalin biçimi korunuyor.' };
+  }
+  /* Ekran: SVG'yi günceller. Ölçek 1-2-5 kademelidir; sinyal sığmayınca ya da çok küçülünce kademe değişir, geçiş birkaç karede yumuşak olur.
+   * eski verilirse o değerlerin eğrisi kesik çizgiyle ve AYNI ölçekte çizilir; iki eğri her an karşılaştırılabilir. */
+  function ekranKur(svg, iste, sakin) {
+    var el = {}, olcek = {};
+    Array.prototype.forEach.call(svg.querySelectorAll('[data-ps-p]'), function (e) { el[e.getAttribute('data-ps-p')] = e; });
+    function yaz(e, t) { if (e.textContent !== t) e.textContent = t; }
+    function olc(k, tepe) {
+      var o = olcek[k] || (olcek[k] = { v: 0, h: 0 });
+      if (!o.h || tepe > o.h * 0.97 || tepe < o.h * 0.3) o.h = kademe(tepe * 1.08);
+      o.v = !o.v || sakin.matches || Math.abs(o.h - o.v) < o.h * 0.004 ? o.h : o.v + (o.h - o.v) * 0.24;
+      if (o.v !== o.h) iste();
+      return o;
+    }
+    return function (t, val, eski) {
+      var y = tepeler(t, val), e = eski && tepeler(t, eski), o = {};
+      Object.keys(y).forEach(function (k) { o[k] = olc(k, e ? Math.max(y[k], e[k]) : y[k]); });
+      var s = sahne(t, val, o);
+      ['a', 'b', 'l1', 'l2'].forEach(function (k) { el[k].setAttribute('d', s[k]); });
+      el.iz.setAttribute('d', eski ? sahne(t, eski, o).a : '');
+      el.a.classList.toggle('kirp', s.kirp); el.t2.setAttribute('y', s.y2); yaz(el.t1, s.t1); yaz(el.t2, s.t2);
+      el.n.style.opacity = s.n ? 1 : 0; if (s.n) el.n.setAttribute('transform', 'translate(' + s.n[0] + ' ' + s.n[1] + ')');
+      return s;
+    };
+  }
+  function svgHTML() {
+    return '<svg class="ps-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Canlı osiloskop dalga şekli" data-ps-svg><path class="ps-grid" d="' + gridPath() + '"/>'
+      + '<path class="ps-iz" data-ps-p="iz"/><path class="ps-l2" data-ps-p="l1"/><path class="ps-l2" data-ps-p="l2"/><path class="ps-b" data-ps-p="b"/><path class="ps-a" data-ps-p="a"/><circle class="ps-n" r="5" data-ps-p="n"/><text x="8" y="16" data-ps-p="t1"></text><text class="ps-tb" x="8" y="' + (H - 8) + '" data-ps-p="t2"></text></svg>';
+  }
+
   function renderScopeHTML(initialTab) {
     var tab = AYAR[initialTab] ? initialTab : 'buck', no = SEKME.findIndex(function (s) { return s[0] === tab; });
     return '<div class="ps-root" data-ps-root data-ps-active="' + tab + '"><div class="pt-segs" role="tablist" aria-label="Devre seç" style="--n:3;--i:' + no + '"><i aria-hidden="true"></i>'
       + SEKME.map(function (s, k) { return '<button type="button" class="pt-tab' + (k === no ? ' is-active' : '') + '" data-ps-tab="' + s[0] + '" role="tab" aria-selected="' + (k === no) + '" tabindex="' + (k === no ? 0 : -1) + '">' + s[1] + '</button>'; }).join('')
-      + '</div><div class="ps-screen"><svg class="ps-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Canlı osiloskop dalga şekli" data-ps-svg><path class="ps-grid" d="' + gridPath() + '"/>'
-      + '<path class="ps-iz" data-ps-p="iz"/><path class="ps-l2" data-ps-p="l1"/><path class="ps-l2" data-ps-p="l2"/><path class="ps-b" data-ps-p="b"/><path class="ps-a" data-ps-p="a"/><circle class="ps-n" r="5" data-ps-p="n"/><text x="8" y="16" data-ps-p="t1"></text><text class="ps-tb" x="8" y="' + (H - 8) + '" data-ps-p="t2"></text></svg></div>'
+      + '</div><div class="ps-screen">' + svgHTML() + '</div>'
       + '<section class="ps-th" aria-label="Önce tahmin et"><header><b>Önce tahmin et</b><output data-ps-no></output></header><div class="pt-yigin"><p class="ps-soru" data-ps-soru></p><p class="ps-soru gizli" data-ps-cvp aria-live="polite"></p></div><div class="ps-sec">' + YON.map(function (y, k) { return '<button type="button" data-ps-y="' + k + '">' + y + '</button>'; }).join('') + '</div><button type="button" class="ps-son" data-ps-son disabled>Sonraki soru</button></section>'
       + '<div class="pt-yigin">' + SEKME.map(function (s) {
         var on = s[0] === tab;
@@ -155,64 +228,23 @@
   function bindScope(container, opts) {
     if (!container) return;
     var UI = root.PirilTools, rootEl = container.querySelector('[data-ps-root]') || container, buzz = (opts && opts.buzz) || function () {};
-    var active = rootEl.getAttribute('data-ps-active') || 'buck', el = {}, val = {}, olcek = {}, bekler = 0, durum = {};
+    var active = rootEl.getAttribute('data-ps-active') || 'buck', el = {}, val = {}, bekler = 0, durum = {}, eski = null;
     var sakin = root.matchMedia ? root.matchMedia('(prefers-reduced-motion:reduce)') : { matches: false };
-    Array.prototype.forEach.call(rootEl.querySelectorAll('[data-ps-p],[data-ps-m],[data-ps-v]'), function (e) { el[e.getAttribute('data-ps-p') || e.getAttribute('data-ps-m') || e.getAttribute('data-ps-v')] = e; });
+    Array.prototype.forEach.call(rootEl.querySelectorAll('[data-ps-m],[data-ps-v]'), function (e) { el[e.getAttribute('data-ps-m') || e.getAttribute('data-ps-v')] = e; });
     function yaz(k, t) { if (el[k].textContent !== t) el[k].textContent = t; }
-    function ciz(k, d) { el[k].setAttribute('d', d || ''); }
     function not(t) { var n = rootEl.querySelector('[data-ps-ctrl="' + active + '"] [data-ps-not]'); if (n.textContent !== t) n.textContent = t; }
-    /* Ekran ölçeği 1-2-5 kademeli. Sinyal ekrana sığmayınca ya da çok küçülünce kademe değişir; geçiş birkaç karede yumuşak olur. */
-    function olc(k, tepe) {
-      var o = olcek[k] || (olcek[k] = { v: 0, h: 0 });
-      if (!o.h || tepe > o.h * 0.97 || tepe < o.h * 0.3) o.h = kademe(tepe * 1.08);
-      o.v = !o.v || sakin.matches || Math.abs(o.h - o.v) < o.h * 0.004 ? o.h : o.v + (o.h - o.v) * 0.24;
-      if (o.v !== o.h) iste();
-      return o;
-    }
     function gecti(k, v) { if (durum[k] !== undefined && durum[k] !== v) buzz('select'); durum[k] = v; } // anlamlı geçişte tek tık
 
     function draw() {
       bekler = 0;
       if (!rootEl.isConnected) return;
-      var s, i, c;
-      el.t2.setAttribute('y', active === 'buck' ? 146 : H - 8); // buck'ta alt şerit anahtar dalgasının
-      if (active === 'buck') {
-        var b = calcBuck(val['b-vin'], val['b-duty'], 100, val['b-l'], val['b-il']), D = val['b-duty'] / 100, ccm = b.mode === 'CCM', imin = ccm ? 2 * val['b-il'] - b.iPeak : 0;
-        var d2 = ccm ? 1 - D : Math.min(1 - D, (2 * val['b-il']) / b.iPeak - D), T = W / 3, A = [], B = [];
-        s = olc('buck', b.iPeak);
-        var yi = function (v) { return 128 - v / s.v * 100; }, yv = function (v) { return 188 - v / val['b-vin'] * 36; };
-        for (c = 0; c < 3; c++) {
-          var x = c * T;
-          A.push([x, yi(imin)], [x + D * T, yi(b.iPeak)], [x + (D + d2) * T, yi(imin)]); B.push([x, yv(0)], [x, yv(val['b-vin'])], [x + D * T, yv(val['b-vin'])], [x + D * T, yv(0)], [x + (D + d2) * T, yv(0)]);
-          if (!ccm) { A.push([x + T, yi(0)]); B.push([x + (D + d2) * T, yv(b.vout)], [x + T, yv(b.vout)], [x + T, yv(0)]); }
-        }
-        ciz('a', yol(A)); ciz('b', yol(B)); ciz('l1', 'M0 ' + round(yi(val['b-il']), 1) + 'H' + W); ciz('l2', ''); el.n.style.opacity = 0; el.a.classList.remove('kirp');
-        yaz('t1', 'Bobin akımı · ekran 0–' + String(s.h).replace('.', ',') + ' A'); yaz('t2', 'Anahtar gerilimi');
-        yaz('vout', yazi(b.vout, 2) + ' V'); yaz('di', yazi(b.deltaIL, 2) + ' A'); yaz('ipk', yazi(b.iPeak, 2) + ' A'); yaz('mod', b.mode); gecti('mod', b.mode);
-        not(ccm ? 'Sürekli mod: bobin akımı sıfıra inmez. Çıkış, giriş çarpı D’dir.' : 'Kesintili mod: akım her dönemde sıfıra iner. Çıkış, Vin × D’den yüksektir.');
-      } else if (active === 'rc') {
-        var v = val['r-vin'], r = calcRcStep(v, val['r-r'] * 1000, val['r-c'], 10), P = [], z = olc('rct', r.fiveTau);
-        s = olc('rcv', v);
-        var yr = function (q) { return 180 - q / s.v * 150; };
-        for (i = 0; i <= 90; i++) P.push([W * i / 90, yr(v * (1 - Math.exp(-(z.v * i / 90) / r.tau)))]);
-        var xt = W * r.tau / z.v, yt = yr(v * 0.632);
-        ciz('a', yol(P)); ciz('b', 'M0 180H0V' + round(yr(v), 1) + 'H' + W); ciz('l1', 'M' + round(xt, 1) + ' 24V180'); ciz('l2', ''); el.a.classList.remove('kirp');
-        el.n.style.opacity = 1; el.n.setAttribute('transform', 'translate(' + round(xt, 1) + ' ' + round(yt, 1) + ')');
-        yaz('t1', 'Kondansatör gerilimi · ekran 0–' + String(s.h).replace('.', ',') + ' V'); yaz('t2', 'Ekran genişliği ' + sure(z.h));
-        yaz('tau', sure(r.tau)); yaz('tau5', sure(r.fiveTau)); yaz('v1', yazi(v * 0.632, 2) + ' V'); yaz('fc', r.fc >= 100 ? yazi(r.fc, 0) + ' Hz' : yazi(r.fc, 2) + ' Hz');
-        not('Sarı nokta 1τ: gerilim son değerin %63’üne ulaşır. 5τ sonunda dolmuş sayılır.');
-      } else {
-        var vi = val['o-vin'], av = val['o-av'], vcc = val['o-vcc'], o = calcOpAmpClip(vi, av, vcc, 16), G = [], C = [];
-        s = olc('op', vcc * 1.15);
-        var yo = function (q) { return 100 - q / s.v * 84; };
-        for (i = 0; i <= 120; i++) { var g = vi * Math.sin(i / 120 * 4 * Math.PI); G.push([W * i / 120, yo(g)]); C.push([W * i / 120, yo(clamp(g * av, -vcc, vcc))]); }
-        ciz('a', yol(C)); ciz('b', yol(G)); ciz('l1', 'M0 ' + round(yo(vcc), 1) + 'H' + W); ciz('l2', 'M0 ' + round(yo(-vcc), 1) + 'H' + W); el.n.style.opacity = 0; el.a.classList.toggle('kirp', o.clipped);
-        yaz('t1', 'Ekran ±' + String(s.h).replace('.', ',') + ' V'); yaz('t2', 'İnce: giriş · kalın: çıkış');
-        yaz('ideal', '±' + yazi(vi * av, 1) + ' V'); yaz('cikis', '±' + yazi(Math.min(vi * av, vcc), 1) + ' V'); yaz('sinir', 'en çok ' + yazi(vcc / vi, 1) + '×'); yaz('durum', o.clipped ? 'Kırpılıyor' : 'Doğrusal'); gecti('kirp', o.clipped);
-        not(o.clipped ? 'Çıkış beslemeyi aşamaz, tepeler düzleşir. Kazancı azalt ya da beslemeyi yükselt.' : 'Çıkış iki besleme çizgisi arasında kalıyor, sinyalin biçimi korunuyor.');
-      }
+      var s = ekran(active, val, eski);
+      Object.keys(s.m).forEach(function (k) { yaz(k, s.m[k]); });
+      if (s.gecis !== undefined) gecti(active, s.gecis);
+      not(s.not);
     }
     function iste() { if (!bekler) bekler = requestAnimationFrame(draw); }
+    var ekran = ekranKur(rootEl.querySelector('[data-ps-svg]'), iste, sakin);
 
     Object.keys(AYAR).forEach(function (t) {
       AYAR[t].forEach(function (a) {
@@ -224,7 +256,7 @@
     /* ---------- Tahmin: cevap verilince kaydırıcı kendi yürür, eski eğri kesik çizgi olarak kalır. ---------- */
     var bul = function (q) { return rootEl.querySelector(q); }, sira = { buck: 0, rc: 0, opamp: 0 }, yurur = 0, dugme = rootEl.querySelectorAll('[data-ps-y]');
     function koy(k, v) { var i = bul('[data-ps-in="' + k + '"]'); i.value = v; i.dispatchEvent(new Event('input')); }
-    function temizle() { cancelAnimationFrame(yurur); ciz('iz', ''); Array.prototype.forEach.call(rootEl.querySelectorAll('.ps-metrics .bak'), function (x) { x.classList.remove('bak'); }); }
+    function temizle() { cancelAnimationFrame(yurur); if (eski) { eski = null; iste(); } Array.prototype.forEach.call(rootEl.querySelectorAll('.ps-metrics .bak'), function (x) { x.classList.remove('bak'); }); }
     function sor() {
       var L = TAHMIN[active], q = L[sira[active]];
       temizle();
@@ -234,12 +266,12 @@
     }
     function cevap(n) {
       var q = TAHMIN[active][sira[active]], son = bul('[data-ps-son]'), t0 = 0, a = q.s[q.k], dogru = n === q.d;
-      Object.keys(q.s).forEach(function (k) { koy(k, q.s[k]); }); if (bekler) cancelAnimationFrame(bekler); draw();
+      Object.keys(q.s).forEach(function (k) { koy(k, q.s[k]); }); eski = Object.assign({}, val); if (bekler) cancelAnimationFrame(bekler); draw();
       Array.prototype.forEach.call(dugme, function (b, k) { b.disabled = true; b.className = k === q.d ? 'iyi' : k === n ? 'kotu' : ''; });
       buzz(dogru ? 'correct' : 'wrong');
       bul('[data-ps-soru]').classList.add('gizli'); bul('[data-ps-cvp]').classList.remove('gizli');
       bul('[data-ps-cvp]').textContent = (dogru ? 'Doğru. ' : 'Cevap: ' + YON[q.d].toLocaleLowerCase('tr') + '. ') + q.e;
-      ciz('iz', el.a.getAttribute('d')); el[q.m].parentNode.classList.add('bak'); son.disabled = false;
+      el[q.m].parentNode.classList.add('bak'); son.disabled = false;
       if (sakin.matches) return koy(q.k, q.b);
       yurur = requestAnimationFrame(function f(now) { if (!rootEl.isConnected) return; t0 = t0 || now; var u = Math.min(1, (now - t0) / 1100), y = u * u * (3 - 2 * u); koy(q.k, a + (q.b - a) * y); if (u < 1) yurur = requestAnimationFrame(f); });
     }
@@ -256,7 +288,7 @@
     sor(); draw();
   }
 
-  var api = { calcBuck: calcBuck, calcRcStep: calcRcStep, calcOpAmpClip: calcOpAmpClip, renderScopeHTML: renderScopeHTML, bindScope: bindScope, TAHMIN: TAHMIN };
+  var api = { calcBuck: calcBuck, calcRcStep: calcRcStep, calcOpAmpClip: calcOpAmpClip, renderScopeHTML: renderScopeHTML, bindScope: bindScope, TAHMIN: TAHMIN, YON: YON, AYAR: AYAR, OLCU: OLCU, svgHTML: svgHTML, ekranKur: ekranKur, yazi: yazi };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.PirilScope = api;
 }(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this)));
