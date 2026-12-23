@@ -60,8 +60,8 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   const u = new URL(e.request.url);
   if (e.request.mode === 'navigate') {
-    // Yalnız uygulama kabuğu './' anahtarına yazılır; privacy.html gibi başka sayfalar kabuğu ezmez.
-    const shell = u.pathname.endsWith('/') || u.pathname.endsWith('/index.html');
+    // Yalnız uygulama kabuğu './' anahtarına yazılır; privacy.html ve en/ gibi başka sayfalar kabuğu ezmez.
+    const kok = new URL('./', location).pathname, shell = u.pathname === kok || u.pathname === kok + 'index.html';
     const key = shell ? './' : e.request;
     const net = fetch(e.request.url, { cache: 'no-cache' }).then(r => {
       if (!r.ok) throw r;

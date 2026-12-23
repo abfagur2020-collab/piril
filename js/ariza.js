@@ -166,14 +166,34 @@
   function kayit() { try { var x = JSON.parse(root.localStorage.getItem(YER)); return x && typeof x === 'object' && !Array.isArray(x) ? x : bellek; } catch (_) { return bellek; } }
   function bulunan(k) { var l = kayit()[k.id]; return Array.isArray(l) ? k.a.filter(function (a) { return l.indexOf(a.id) >= 0; }) : []; }
   function kaydet(k, a) { bellek = Object.assign({}, kayit()); bellek[k.id] = bulunan(k).map(function (x) { return x.id; }).filter(function (i) { return i !== a.id; }).concat(a.id); try { root.localStorage.setItem(YER, JSON.stringify(bellek)); } catch (_) {} }
-  function yazi(v) { v = Math.abs(v) < 0.005 ? 0 : v; return (v < 0 ? '−' : '') + Math.abs(v).toFixed(2).replace('.', ',') + ' V'; }
+  function yazi(v) { v = Math.abs(v) < 0.005 ? 0 : v; return (v < 0 ? '−' : '') + Math.abs(v).toFixed(2).replace('.', ondalik) + ' V'; }
 
-  /* app: ana kap · c: {id, esc, tx, x, buzz, ders(id) → ad, bitti()} */
+  // Ekran metinleri. {0}, {1}: f() doldurur. Başka dil paket() ile gelir (en/ariza-en.js).
+  var UI = {
+    geri: 'Geri', ust: 'Ücretsiz · çevrimdışı', ad: 'Arıza masası', giris: 'Devre çalışmıyor. Noktaları ölç, bozuk parçayı bul. Aynı devre her açılışta başka bir arızayla gelir.', bulunan: 'Bulduğun arızalar',
+    sema: 'Devre şeması', basla: 'Siyah uç eksi hatta. Ölçmek için noktaya dokun.', noktalar: 'Ölçüm noktaları', olc: '{0} noktasını ölç: {1}', saglam: 'Sağlam devrede kaç volt olmalı?', soru: 'Hangisi bozuk?',
+    tNokta: 'Nokta', tSaglam: 'Sağlam', tOlculen: 'Ölçülen', dogru: 'Doğru.', cevap: 'Cevap: {0}.', olcmeden: 'Hiç ölçmeden seçtin. Gerçek kartta önce ölç, sonra parça sök.',
+    kanitsiz: 'Ama ölçümlerin bunu kanıtlamıyor: {0} olsaydı aynı değerleri okurdun.', olcumle: '{0} ölçümle buldun.', olcumleCok: '{0} ölçümle buldun; en çok {1} ölçüm yeterdi.', baska: 'Başka arıza', konu: 'Konuya bak: {0}',
+    degilOkudun: 'Bu değil. Öyle olsaydı {0} noktasında {1} okurdun, sen {2} okudun.', degilOlc: 'Bu değil. {0} noktasını ölç: bu arıza olsaydı {1} okurdun.', hak: 'Bir hakkın daha var.'
+  }, T = UI, ondalik = ',';
+  function f(m) { var a = arguments; return m.replace(/\{(\d)\}/g, function (_, i) { return a[+i + 1]; }); }
+  /* p: {ondalik, kayit, ui, etiket: {şema sözcüğü: karşılığı}, alta: [elemanın altına yazılacak şema sözcükleri], vaka: {id: {ad, s, p: {nokta: ad}, a: {id: {ad, n}}}}}. Sayfa başına bir kez, ilk ekrandan önce çağrılır. */
+  function paket(p) {
+    ondalik = p.ondalik; YER = p.kayit; T = p.ui;
+    VAKA.forEach(function (k) {
+      var v = p.vaka[k.id]; k.ad = v.ad; k.s = v.s;
+      k.c.forEach(function (e) { if (p.alta.indexOf(e[5]) >= 0) e[7] = 'b'; e.forEach(function (x, i) { if (typeof x === 'string' && i > 4) e[i] = x.split('\n').map(function (s) { return p.etiket[s] || s.replace(/(\d),(\d)/g, '$1' + ondalik + '$2'); }).join('\n'); }); });
+      k.p.forEach(function (n) { n[3] = v.p[n[0]]; });
+      k.a.forEach(function (a) { a.ad = v.a[a.id].ad; a.n = v.a[a.id].n; });
+    });
+  }
+
+  /* app: ana kap · c: {id, esc, tx, x, buzz, ders(id) → ad, bitti(), tek: listeden geri dönülecek ekran yok}. ders yoksa konu düğmesi çıkmaz. */
   function ekran(app, c) { var k = VAKA.find(function (v) { return v.id === c.id; }); return k ? masa(app, c, k) : liste(app, c); }
   function liste(app, c) {
     var top = VAKA.reduce(function (t, k) { return t + bulunan(k).length; }, 0);
-    app.innerHTML = '<main class="scr dm"><div class="top"><button class="x" data-go="araclar" aria-label="Geri">' + c.x + '</button><p class="kind">Ücretsiz · çevrimdışı</p></div><section class="sec"><h1 tabindex="-1">Arıza masası</h1><p class="dm-son">Devre çalışmıyor. Noktaları ölç, bozuk parçayı bul. Aynı devre her açılışta başka bir arızayla gelir.</p>'
-      + '<div class="dm-top"><span>Bulduğun arızalar</span><b>' + top + ' / ' + VAKA.length * 4 + '</b><div class="bar" aria-hidden="true"><i style="width:' + top / (VAKA.length * 4) * 100 + '%"></i></div></div>'
+    app.innerHTML = '<main class="scr dm"><div class="top">' + (c.tek ? '' : '<button class="x" data-go="araclar" aria-label="' + T.geri + '">' + c.x + '</button>') + '<p class="kind">' + T.ust + '</p></div><section class="sec"><h1 tabindex="-1">' + T.ad + '</h1><p class="dm-son">' + T.giris + '</p>'
+      + '<div class="dm-top"><span>' + T.bulunan + '</span><b>' + top + ' / ' + VAKA.length * 4 + '</b><div class="bar" aria-hidden="true"><i style="width:' + top / (VAKA.length * 4) * 100 + '%"></i></div></div>'
       + '<div class="az-liste">' + VAKA.map(function (k) { return '<button type="button" data-go="ariza-' + k.id + '"><b>' + c.esc(k.ad) + '</b><small>' + bulunan(k).length + ' / 4</small><span>' + c.esc(k.s) + '</span></button>'; }).join('') + '</div></section></main>';
     root.scrollTo(0, 0); app.querySelector('h1').focus({ preventScroll: true });
   }
@@ -184,15 +204,15 @@
     var ariza = havuz[Math.random() * havuz.length | 0], olculen = [], deneme = 0, saglam = okuHepsi(k), deger = okuHepsi(k, ariza), bitik = false;
     k.son = ariza.id;
     var nokta = k.p.map(function (p) { return '<g class="az-n" data-az-n="' + p[0] + '" aria-hidden="true"><circle class="az-h" cx="' + p[1] + '" cy="' + p[2] + '" r="24"/><circle class="az-d" cx="' + p[1] + '" cy="' + p[2] + '" r="11"/><text x="' + p[1] + '" y="' + (p[2] + 4.5) + '" text-anchor="middle">' + p[0] + '</text></g>'; }).join('');
-    app.innerHTML = '<main class="scr dm"><div class="top"><button class="x" data-go="ariza" aria-label="Geri">' + c.x + '</button><p class="kind">Arıza masası</p></div><h1 class="dm-ad" tabindex="-1">' + c.esc(k.ad) + '</h1><p class="dm-q">' + c.esc(k.s) + '</p>'
-      + '<div class="fig az-fig">' + root.PirilCircuits.circuit(k.c).replace('</svg>', nokta + '</svg>') + '</div>'
-      + '<div class="dmm az-dmm"><b data-az-v>– – –</b><span data-az-y>Siyah uç eksi hatta. Ölçmek için noktaya dokun.</span></div>'
-      + '<div class="az-p" role="group" aria-label="Ölçüm noktaları">' + k.p.map(function (p) { return '<button type="button" data-az-p="' + p[0] + '" aria-label="' + c.esc(p[0] + ' noktasını ölç: ' + p[3]) + '"><b>' + p[0] + '</b><span>?</span></button>'; }).join('') + '</div>'
-      + '<button type="button" class="az-ip" data-az-ip aria-expanded="false">Sağlam devrede kaç volt olmalı?</button><div data-az-tablo hidden></div>'
-      + '<h2 class="az-h2">Hangisi bozuk?</h2><div class="dm-ned">' + k.a.map(function (a) { return '<button type="button" data-az-a="' + a.id + '">' + c.tx(a.ad) + '</button>'; }).join('') + '</div><div data-az-son></div></main>';
+    app.innerHTML = '<main class="scr dm"><div class="top"><button class="x" data-go="ariza" aria-label="' + T.geri + '">' + c.x + '</button><p class="kind">' + T.ad + '</p></div><h1 class="dm-ad" tabindex="-1">' + c.esc(k.ad) + '</h1><p class="dm-q">' + c.esc(k.s) + '</p>'
+      + '<div class="fig az-fig">' + root.PirilCircuits.circuit(k.c).replace('Devre şeması', T.sema).replace('</svg>', nokta + '</svg>') + '</div>'
+      + '<div class="dmm az-dmm"><b data-az-v>– – –</b><span data-az-y>' + T.basla + '</span></div>'
+      + '<div class="az-p" role="group" aria-label="' + T.noktalar + '">' + k.p.map(function (p) { return '<button type="button" data-az-p="' + p[0] + '" aria-label="' + c.esc(f(T.olc, p[0], p[3])) + '"><b>' + p[0] + '</b><span>?</span></button>'; }).join('') + '</div>'
+      + '<button type="button" class="az-ip" data-az-ip aria-expanded="false">' + T.saglam + '</button><div data-az-tablo hidden></div>'
+      + '<h2 class="az-h2">' + T.soru + '</h2><div class="dm-ned">' + k.a.map(function (a) { return '<button type="button" data-az-a="' + a.id + '">' + c.tx(a.ad) + '</button>'; }).join('') + '</div><div data-az-son></div></main>';
     var bul = function (q) { return app.querySelector(q); }, hepsi = function (q) { return Array.prototype.slice.call(app.querySelectorAll(q)); };
     function tablo(hep) {
-      bul('[data-az-tablo]').innerHTML = '<table class="az-t"><thead><tr><th>Nokta</th><th>Sağlam</th><th>Ölçülen</th></tr></thead><tbody>' + k.p.map(function (p) { var o = hep || olculen.indexOf(p[0]) >= 0; return '<tr' + (o && Math.abs(saglam[p[0]] - deger[p[0]]) >= 0.3 ? ' class="fark"' : '') + '><th scope="row">' + p[0] + ' <small>' + c.esc(p[3]) + '</small></th><td>' + yazi(saglam[p[0]]) + '</td><td>' + (o ? yazi(deger[p[0]]) : '?') + '</td></tr>'; }).join('') + '</tbody></table>';
+      bul('[data-az-tablo]').innerHTML = '<table class="az-t"><thead><tr><th>' + T.tNokta + '</th><th>' + T.tSaglam + '</th><th>' + T.tOlculen + '</th></tr></thead><tbody>' + k.p.map(function (p) { var o = hep || olculen.indexOf(p[0]) >= 0; return '<tr' + (o && Math.abs(saglam[p[0]] - deger[p[0]]) >= 0.3 ? ' class="fark"' : '') + '><th scope="row">' + p[0] + ' <small>' + c.esc(p[3]) + '</small></th><td>' + yazi(saglam[p[0]]) + '</td><td>' + (o ? yazi(deger[p[0]]) : '?') + '</td></tr>'; }).join('') + '</tbody></table>';
     }
     function olc(ad) {
       var p = k.p.find(function (x) { return x[0] === ad; }), y = yazi(deger[ad]), b = bul('[data-az-p="' + ad + '"]');
@@ -214,8 +234,8 @@
       bul('[data-az-tablo]').hidden = false; tablo(true); bul('[data-az-ip]').hidden = true;
       // Ölçülen noktalarda aynı değeri verecek başka arıza varsa doğru cevap kanıt değil, tahmindir.
       var kalan = k.a.filter(function (a) { var d = okuHepsi(k, a); return a !== ariza && olculen.every(function (p) { return Math.abs(d[p] - deger[p]) < 0.3; }); });
-      var not = !ok ? '' : !n ? ' Hiç ölçmeden seçtin. Gerçek kartta önce ölç, sonra parça sök.' : kalan.length && deneme === 1 ? ' Ama ölçümlerin bunu kanıtlamıyor: ' + c.tx(kalan[0].ad) + ' olsaydı aynı değerleri okurdun.' : ' ' + n + ' ölçümle buldun' + (n > az ? '; en çok ' + az + ' ölçüm yeterdi.' : '.');
-      bul('[data-az-son]').innerHTML = '<p class="dm-son' + (ok ? ' iyi' : '') + '" role="status">' + (ok ? 'Doğru.' : 'Cevap: ' + c.tx(ariza.ad) + '.') + not + '</p><p class="dm-son">' + c.tx(ariza.n) + '</p><div class="bts"><button type="button" class="btn" data-az-yeni>Başka arıza</button><button type="button" class="btn alt" data-go="ref-' + k.ders + '">Konuya bak: ' + c.esc(c.ders(k.ders)) + '</button></div>';
+      var not = !ok ? '' : ' ' + (!n ? T.olcmeden : kalan.length && deneme === 1 ? f(T.kanitsiz, c.tx(kalan[0].ad)) : n > az ? f(T.olcumleCok, n, az) : f(T.olcumle, n));
+      bul('[data-az-son]').innerHTML = '<p class="dm-son' + (ok ? ' iyi' : '') + '" role="status">' + (ok ? T.dogru : f(T.cevap, c.tx(ariza.ad))) + not + '</p><p class="dm-son">' + c.tx(ariza.n) + '</p><div class="bts"><button type="button" class="btn" data-az-yeni>' + T.baska + '</button>' + (c.ders ? '<button type="button" class="btn alt" data-go="ref-' + k.ders + '">' + f(T.konu, c.esc(c.ders(k.ders))) + '</button>' : '') + '</div>';
       bul('[data-az-yeni]').onclick = function () { masa(app, c, k); }; goster();
     }
     function goster() { var e = bul('[data-az-son]'); e.scrollIntoView({ block: 'nearest', behavior: root.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
@@ -226,14 +246,14 @@
         if (ok || deneme > 1) { if (!ok) b.className = 'kotu'; return bitir(ok); }
         b.disabled = true; b.className = 'kotu';
         // Seçilen arızayla çelişen ölçüm: önce kullanıcının ölçtüğü noktalardan.
-        var d = okuHepsi(k, a), f = function (x) { return Math.abs(d[x] - deger[x]) >= 0.3; }, e = olculen.find(f), q = k.p.map(function (p) { return p[0]; }).find(f);
-        bul('[data-az-son]').innerHTML = '<p class="dm-son" role="status">' + (e ? 'Bu değil. Öyle olsaydı ' + e + ' noktasında ' + yazi(d[e]) + ' okurdun, sen ' + yazi(deger[e]) + ' okudun.' : 'Bu değil. ' + q + ' noktasını ölç: bu arıza olsaydı ' + yazi(d[q]) + ' okurdun.') + ' Bir hakkın daha var.</p>'; goster();
+        var d = okuHepsi(k, a), ayri = function (x) { return Math.abs(d[x] - deger[x]) >= 0.3; }, e = olculen.find(ayri), q = k.p.map(function (p) { return p[0]; }).find(ayri);
+        bul('[data-az-son]').innerHTML = '<p class="dm-son" role="status">' + (e ? f(T.degilOkudun, e, yazi(d[e]), yazi(deger[e])) : f(T.degilOlc, q, yazi(d[q]))) + ' ' + T.hak + '</p>'; goster();
       };
     });
     root.scrollTo(0, 0); bul('h1').focus({ preventScroll: true });
   }
 
-  var API = { VAKA: VAKA, coz: coz, akim: akim, oku: oku, okuHepsi: okuHepsi, enAz: enAz, yazi: yazi, ekran: ekran };
+  var API = { VAKA: VAKA, coz: coz, akim: akim, oku: oku, okuHepsi: okuHepsi, enAz: enAz, yazi: yazi, UI: UI, paket: paket, ekran: ekran };
   root.PirilAriza = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 }(typeof globalThis !== 'undefined' ? globalThis : this));
